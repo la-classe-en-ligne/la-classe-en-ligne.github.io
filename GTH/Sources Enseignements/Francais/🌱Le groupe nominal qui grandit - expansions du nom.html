@@ -47,22 +47,26 @@ svg#plante{position:absolute;left:40px;top:200px;width:520px;height:660px}
 .mot.noyau{background:#e8f5e9;border-color:var(--tige)}
 .mot.taille{opacity:.25}
 #lecture{position:absolute;left:600px;right:60px;top:220px;text-align:center;font-size:30px;color:#1b5e20;font-style:italic}
-#outils{position:absolute;left:600px;right:60px;top:620px;height:220px;display:flex;gap:30px;justify-content:center;align-items:center}
+#outils{position:absolute;left:600px;right:60px;top:600px;height:170px;display:flex;gap:30px;justify-content:center;align-items:center}
 .outil{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:grab;touch-action:none;user-select:none;padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.75);border:3px solid #c5e1a5}
 .outil svg{width:90px;height:90px}
 .outil span{font-size:26px;font-weight:700}
 .outil.feuille-adj span{font-size:40px}
 .outil.choisi{outline:6px solid var(--talbot);outline-offset:3px}
 .outil.fane{animation:secoue .45s 2;filter:grayscale(1);opacity:.5}
-#compost{position:absolute;left:600px;right:60px;top:620px;height:200px;display:none;align-items:center;justify-content:center;border:5px dashed #8d6e63;border-radius:20px;background:rgba(255,248,225,.8);font-size:32px;font-weight:700;color:#5d4037}
+#compost{position:absolute;left:600px;right:60px;top:585px;height:170px;display:none;align-items:center;justify-content:center;border:5px dashed #8d6e63;border-radius:20px;background:rgba(255,248,225,.8);font-size:32px;font-weight:700;color:#5d4037}
 .vole{position:fixed;z-index:60;pointer-events:none;opacity:.92;transform-origin:0 0}
 @keyframes secoue{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
-#bas{position:absolute;left:0;right:0;bottom:0;height:120px;display:flex;align-items:center;justify-content:center}
+#bas{position:absolute;left:0;right:0;bottom:0;height:135px;display:flex;align-items:center;justify-content:center}
 #verdict{font-size:36px;font-weight:700;text-align:center;max-width:1700px}
 #verdict:not(:empty){background:rgba(255,255,255,.93);padding:10px 28px;border-radius:16px}
 #verdict.ok{color:var(--vert)} #verdict.ko{color:var(--rouge)}
 #indice{position:absolute;right:26px;top:94px;width:82px;height:82px;padding:0;border-radius:50%;font-size:44px;line-height:1;z-index:20;border:2px solid #d4b106;background:#fff8c4;cursor:pointer}
 #bulle{position:absolute;right:124px;top:98px;max-width:660px;background:#fff8c4;border:2px solid #d4b106;border-radius:18px;padding:16px 26px;font-size:28px;display:none;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:20}
+#regle{position:absolute;left:600px;right:60px;top:780px;height:160px;display:flex;gap:16px;justify-content:center;align-items:stretch}
+.carte{flex:1;max-width:620px;background:#fffef5;border:3px solid #c5e1a5;border-left-width:12px;border-radius:14px;padding:8px 16px;font-size:24px;line-height:1.28;display:flex;flex-direction:column;justify-content:center}
+.carte b.t{font-size:26px}
+.carte.D{border-left-color:var(--pot)} .carte.N{border-left-color:var(--tige)} .carte.A{border-left-color:var(--feuille)} .carte.C{border-left-color:var(--branche)} .carte.G{border-left-color:var(--talbot)}
 </style>
 </head>
 <body>
@@ -78,6 +82,7 @@ svg#plante{position:absolute;left:40px;top:200px;width:520px;height:660px}
   <div id="lecture"></div>
   <div id="gn"></div>
   <div id="outils"></div>
+  <div id="regle"></div>
   <div id="compost">🗑 Le compost : glisse ici ce qu'on peut tailler</div>
   <div id="bulle"></div>
   <button id="indice" title="Indice">💡</button>
@@ -187,7 +192,7 @@ function plante() {   // la plante dit ce qui est trouvé (ou présent) dans le 
 }
 // ---------- un groupe nominal ----------
 function nouvel() {
-  clearTimeout(minuteur); verdict(""); etat.fini = false; etat.lab = {}; etat.taille = {};
+  clearTimeout(minuteur); clearTimeout(nouvel.tv); verdict(""); etat.fini = false; etat.lab = {}; etat.taille = {};
   const E = ex(); etat.blocs = lire(E[0]);
   $("compost").style.display = etat.o === "defi" ? "flex" : "none"; $("outils").style.display = etat.o === "defi" ? "none" : "flex";
   const O = $("outils");
@@ -249,8 +254,14 @@ function arroser(b, m) {
 function etiqueter(b, k, m) {
   if (etat.lab[b.id]) return;
   if (b.r !== k) return non(m, etat.o === "cdn" ? (k === "A" ? "🤪 « " + b.t + " » commence par une préposition : c'est une branche." : "🤪 « " + b.t + " » est un seul mot qui s'accorde avec le nom : c'est une feuille.") : "🤪 « " + b.t + " » n'est pas " + (k === "A" ? "un adjectif" : k === "N" ? "un nom" : "un déterminant") + ".");
-  etat.lab[b.id] = k; verdict(""); dessiner();
-  if (etat.blocs.every(x => etat.lab[x.id])) { etat.fini = true; marque(); verdict("✅ Chaque mot a sa nature.", "ok"); suite(); }
+  etat.lab[b.id] = k; dessiner();
+  const N = etat.blocs.find(x => x.r === "N"), pourquoi = {
+    D: "« " + b.t + " » est le déterminant : il est devant le nom.",
+    N: "« " + b.t + " » est le nom noyau : on ne peut pas l'enlever.",
+    A: "« " + b.t + " » est un adjectif : un seul mot, il précise « " + N.t + " » et s'accorde avec lui.",
+    C: "« " + b.t + " » est un complément du nom : il commence par « " + b.t.split(/[ ']/)[0] + (b.t.includes("'") ? "'" : "") + " » (une préposition), il précise « " + N.t + " » et ne s'accorde pas." };
+  verdict("✅ " + pourquoi[k], "ok");
+  if (etat.blocs.every(x => etat.lab[x.id])) { etat.fini = true; marque(); clearTimeout(nouvel.tv); nouvel.tv = setTimeout(() => verdict("✅ Chaque mot a sa nature : « " + gnTexte(etat.blocs) + " ».", "ok"), 1800); suite(3600); }
 }
 function accroche(forme, el) {
   const E = ex(), F = E[1], col = { ms: 0, fs: 1, mp: 2, fp: 3 }[E[3]];
@@ -269,7 +280,7 @@ function tailler(id) {
   etat.taille[id] = true; verdict(""); dessiner();
   if (etat.blocs.every(x => etat.taille[x.id] || x.r === "N" || x.r === "D")) { etat.fini = true; marque(); verdict("✅ « " + gnTexte(etat.blocs.filter(x => !etat.taille[x.id])) + " » : le groupe nominal minimal, un déterminant et un nom.", "ok"); suite(); }
 }
-function suite() { consigne("Bravo !"); plusTard(() => { etat.i++; nouvel(); }, 2400); }
+function suite(ms) { consigne("Bravo !"); plusTard(() => { etat.i++; nouvel(); }, ms || 2400); }
 // l'indice donne la méthode de la classe, jamais la réponse
 $("indice").onclick = () => {
   const c = {
@@ -281,12 +292,23 @@ $("indice").onclick = () => {
   };
   bulle(c[etat.o]);
 };
+// 14/12 (Karim : « rien n'explique ni ne donne de définition du complément du nom ou de l'adjectif, ça ne va pas ! ») : la règle, toujours à l'écran,
+// selon l'onglet (termes du guide Eduscol « Terminologie grammaticale » : le nom noyau, l'adjectif, le complément du nom introduit par une préposition).
+const DEF = {
+  G: ["Le groupe nominal", "un déterminant + un nom noyau, et parfois des mots qui précisent le nom."],
+  N: ["Le nom noyau (la tige)", "le mot le plus important du groupe : on ne peut pas l'enlever. Tout s'accorde avec lui."],
+  D: ["Le déterminant (le pot)", "un petit mot devant le nom : le, la, un, une, mon, ce… Il donne le genre et le nombre."],
+  A: ["L'adjectif (la feuille)", "UN mot qui précise le nom : il dit comment il est (un chat <u>noir</u>). Il s'accorde avec le nom."],
+  C: ["Le complément du nom (la branche)", "un groupe de mots qui précise le nom. Il commence par une préposition : de, à, en, sans… (un chat <u>de gouttière</u>). Il ne s'accorde pas."]
+};
+const REGLES = { noyau: ["G", "N"], dna: ["D", "N", "A"], adjectif: ["A", "N"], cdn: ["A", "C"], defi: ["G", "N"] };
+function regle() { $("regle").innerHTML = REGLES[etat.o].map(k => '<div class="carte ' + k + '"><b class="t">' + DEF[k][0] + '</b><span>' + DEF[k][1] + '</span></div>').join(""); }
 // ---------- démarrer ----------
 function ouvre(o) {
   etat.o = o; etat.i = 0; etat.score = 0; choisir(null);
   document.querySelectorAll(".onglets button").forEach(b => b.classList.toggle("on", b.dataset.o === o));
   history.replaceState(null, "", "#" + o);
-  afficheScore(); $("bulle").style.display = "none"; nouvel();
+  afficheScore(); $("bulle").style.display = "none"; regle(); nouvel();
 }
 document.querySelectorAll(".onglets button").forEach(b => b.onclick = () => ouvre(b.dataset.o));
 function ajuste() {
