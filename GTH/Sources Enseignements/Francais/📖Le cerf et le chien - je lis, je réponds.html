@@ -38,6 +38,27 @@ footer button{font:inherit;font-size:22px;border:1px solid var(--trait);backgrou
 .heros .suite{font-size:30px;text-align:center;max-width:1050px;margin:22px auto 0;padding:16px 22px;border-radius:14px;background:#fff;border:2px solid var(--accent)}
 .heros .etiquette{display:block;font-size:18px;color:var(--doux);margin-bottom:6px}
 .fin{font-size:40px;text-align:center}
+.heros{display:flex;align-items:center;justify-content:center}
+.heros.tourne .ouvert{transform:perspective(1600px) rotateY(-8deg);opacity:.3}
+.livre-h{width:100%;max-width:1700px;display:flex;flex-direction:column;gap:14px}
+.ouvert{display:grid;grid-template-columns:1fr 1.5fr;background:#fffaf0;border-radius:10px;box-shadow:0 14px 34px rgba(60,40,20,.25),inset 0 0 0 2px #e8dcc4;min-height:620px;transition:transform .26s,opacity .26s;position:relative}
+.ouvert::after{content:"";position:absolute;left:40%;top:0;bottom:0;width:30px;margin-left:-15px;background:linear-gradient(90deg,transparent,rgba(120,90,50,.18),transparent)}
+.pg{padding:36px 44px;display:flex;flex-direction:column}
+.gauche{align-items:center;justify-content:center;gap:10px;border-right:1px solid #eadfc8}
+.gauche .num{font-family:Georgia,serif;font-size:120px;font-weight:700;color:#8d6e63;line-height:1}
+.gauche .img{font-size:130px;line-height:1.1}
+.fin-t{font-family:Georgia,serif;font-size:54px;font-weight:700;text-align:center;padding:10px 24px;border-radius:14px;color:#fff}
+.fin-t small{font-size:28px;font-weight:400}
+.fin-t.heureuse{background:#2e7d32} .fin-t.drole{background:#ef6c00} .fin-t.triste{background:#546e7a}
+.droite .txt{font-family:Georgia,serif;font-size:36px;line-height:1.5;color:#3e2723;margin:0 0 26px}
+.droite .txt::first-letter{font-size:80px;float:left;line-height:.9;margin:6px 10px 0 0;color:#8d6e63;font-weight:700}
+.droite .ch{display:grid;gap:14px;margin-top:auto}
+.droite .ch button{font:inherit;display:flex;justify-content:space-between;align-items:center;gap:20px;text-align:left;font-size:30px;background:#fff;border:2px solid #d7ccc8;border-left:10px solid #8d6e63;border-radius:12px;padding:14px 20px;cursor:pointer;color:#3e2723}
+.droite .ch button .va{font-family:Georgia,serif;font-style:italic;color:#8d6e63;white-space:nowrap;font-size:26px}
+.droite .ch button.rejouer{justify-content:center;background:#8d6e63;color:#fff;border-color:#8d6e63}
+.livre-h .bas{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:22px;color:#6d4c41}
+.livre-h .bas button{font:inherit;font-size:22px;background:#fff;border:1px solid #d7ccc8;border-radius:10px;padding:6px 14px;cursor:pointer}
+.heros ~ footer, body.heros-on footer{display:none !important}
 /* 26/11 (Karim) : « j'ai besoin des repères où arrêter la lecture ; avoir le texte en entier au tableau » ; « pourquoi les flèches sont tout à droite
    et à gauche ? la flèche de droite chevauche un truc » (le feu de Classe). La page du livre à gauche (scan local, jamais en ligne), le passage à lire
    surligné, ✋ à l'arrêt ; la question à droite, cachée jusqu'à l'arrêt ; les flèches au centre, sous la question. */
@@ -107,25 +128,11 @@ var LECTURE = {
 };
 // Le livre dont tu es le héros (Karim, 24/11) : à chaque moment clé, trois choix (ce que fait le conte, un autre possible, un choix incroyable et drôle).
 // La classe vote ; on lit la suite. Les suites autres que le conte sont écrites par moi (ajout).
-var HEROS = [
-  { scene: "Le cerf entre dans la cour et demande du travail aux parents. Que font-ils ?", choix: [
-    ["Ils le prennent à l'essai pour un mois.", "C'est ce qui se passe dans le conte (page 42) : il mange peu, il ne coûtera pas cher.", true],
-    ["Ils le chassent avec un balai.", "Le cerf retourne au bord de la rivière… et la meute n'est pas loin. Les petites sont très inquiètes."],
-    ["Ils l'engagent comme taxi pour aller au marché.", "Le lendemain, les parents arrivent au marché sur son dos, à toute vitesse. Tout le village veut un cerf-taxi !"]] },
-  { scene: "Le bœuf voit les cornes du cerf et rit à n'en plus finir. Que fait le cerf ?", choix: [
-    ["Il ne se fâche pas : « Je compte bien m'y habituer. »", "C'est ce qui se passe dans le conte (page 43) : ils deviennent de grands amis.", true],
-    ["Il se fâche et refuse de travailler avec lui.", "La charrue ne bouge plus. Les parents doivent tirer eux-mêmes !"],
-    ["Il fait sécher le linge des parents sur ses cornes.", "Les draps flottent au vent, le canard s'installe en haut… Le bœuf rit tellement qu'il tombe dans le foin."]] },
-  { scene: "Le cerf rêve de la forêt et n'entend pas l'ordre. Les parents lèvent le bâton. Que se passe-t-il ?", choix: [
-    ["Il part pour toujours, et le bœuf le suit.", "C'est ce qui se passe dans le conte (pages 51 à 53) : le bœuf, lui, revient vite à son champ.", true],
-    ["Il reste, pour les petites.", "Il travaille, mais il devient triste et ne court plus. Les petites décident de parler aux parents."],
-    ["Il pousse les parents avec ses cornes jusque sur le toit de la ferme.", "Ils y restent jusqu'au soir. Le chat leur fait la conversation : « Alors, on a besoin d'un chien ? »"]] },
-  { scene: "Pataud arrive dans la cour, la tête basse : « J'ai une mauvaise nouvelle. » Laquelle ?", choix: [
-    ["Le cerf a été tué à la chasse.", "C'est la fin du conte (pages 56 à 58) : il a laissé une marguerite pour les petites, et Pataud reste avec elles.", true],
-    ["Le cerf est blessé, mais il s'est caché.", "Les petites le soignent en secret ; Pataud entraîne la meute sur une fausse piste, tous les jours."],
-    ["Le cerf a ouvert une école de course pour les lapins.", "Les chasseurs ne trouvent plus jamais un seul lapin : ils courent beaucoup trop vite !"]] }
-];
-// 26/11 : où s'arrête chaque passage sur la page scannée (OCR Windows, vérifié) : [page, y de fin, x de fin, hauteur, largeur de l'image]
+// 29/11 (Karim : « une réponse possible et après c'est fini, c'est ridicule ») : un vrai livre dont tu es le héros : des pages numérotées, chaque choix
+// envoie à une autre page, l'histoire continue ; neuf fins (dont celle du conte) ; le chemin parcouru et les fins trouvées. Texte écrit pour la classe.
+var LIVRE = {"1": {"img": "🌼🦌", "t": "Un matin, Delphine et Marinette cueillent des fleurs au bord du pré. Tout à coup, un cerf sort du bois, à bout de souffle. « Cachez-moi, je vous en prie ! La meute me poursuit ! » Au loin, on entend déjà aboyer les chiens.", "c": [["Les petites le cachent dans leur chambre.", 2], ["Elles le poussent dans la grange, sous le foin.", 3], ["Elles lui crient de courir vers la rivière.", 4]], "fin": null}, "2": {"img": "🏠🐕", "t": "Les petites font monter le cerf dans leur chambre et ferment les volets. Pataud, le chien de la ferme, se couche devant la porte. Bientôt, un grand chien de chasse entre dans la cour, la truffe au sol : « Un cerf est passé par ici. Où est-il ? »", "c": [["Pataud ment au chien de chasse.", 5], ["Les petites répondent elles-mêmes.", 6]], "fin": null}, "3": {"img": "🌾🐂", "t": "Le cerf se glisse sous le foin… mais ses grands bois dépassent ! Le bœuf, qui ruminait dans son coin, découvre ces drôles de branches qui bougent. Il a terriblement envie de rire.", "c": [["Le bœuf se retient et garde le secret.", 7], ["Le bœuf éclate d'un rire énorme.", 8]], "fin": null}, "4": {"img": "🌊🦌", "t": "Le cerf court jusqu'à la rivière et saute dans l'eau. Le courant l'emporte loin ; l'eau efface son odeur. Sur l'autre rive, les chiens tournent en rond : ils ont perdu sa trace. Le cerf est sauvé… mais il est seul, dans un bois qu'il ne connaît pas.", "c": [["Il revient le soir remercier les petites.", 9], ["Il part chercher une nouvelle forêt.", 19]], "fin": null}, "5": {"img": "🐕💬", "t": "« Un cerf ? Il a filé vers le bois de la Croix, tout là-bas », dit Pataud sans ciller. Le chien de chasse repart en courant. Le soir, les parents rentrent des champs… et trouvent un cerf dans la chambre des petites !", "c": [["Les petites supplient : « Gardez-le, il travaillera ! »", 10], ["Le cerf essaie de se cacher sous le lit.", 11]], "fin": null}, "6": {"img": "👧👧", "t": "Les petites rougissent. Delphine bégaie : « Un cerf ? Quel cerf ? » Le chien de chasse renifle la porte de la maison. Il va entrer !", "c": [["Marinette a une idée folle.", 12], ["Delphine éternue, et la porte s'ouvre toute seule.", 8]], "fin": null}, "7": {"img": "🐂🤫", "t": "Le bœuf rit dans sa barbe, mais il ne dit rien. Les chiens passent devant la grange sans rien voir. Quand ils sont partis, le cerf sort du foin : « Merci, l'ami ! » Le bœuf et le cerf deviennent les meilleurs amis du monde.", "c": [["Le cerf propose de travailler à la ferme avec le bœuf.", 10], ["Le cerf repart dans la forêt le soir même.", 13]], "fin": null}, "8": {"img": "🐕🐕🐕", "t": "Trop tard ! Les chiens de la meute ont entendu. Ils entrent dans la cour en aboyant et entourent la cachette. Le cerf tremble.", "c": [["Pataud se jette devant la meute.", 14], ["Le cerf fonce et saute par-dessus le mur.", 4]], "fin": null}, "9": {"img": "🌙🦌", "t": "À la nuit, le cerf frappe à la fenêtre des petites avec le bout de ses bois. « Je suis venu vous dire merci. » Delphine et Marinette sont si heureuses qu'elles n'arrivent plus à parler.", "c": [["Le cerf décide de rester à la ferme.", 10], ["Il leur donne rendez-vous chaque dimanche à la lisière du bois.", 20]], "fin": null}, "10": {"img": "🐂🦌", "t": "Les parents grognent, puis acceptent : « À l'essai, pour un mois. Un cerf, ça ne mange pas beaucoup. » Le cerf laboure avec le bœuf, qui se moque d'abord de ses cornes, puis l'aime bien. Mais le soir, le cerf regarde la forêt… Un jour, il n'entend pas l'ordre des parents. Ils lèvent le bâton !", "c": [["Le cerf part pour toujours.", 15], ["Le cerf reste, pour les petites.", 16], ["Le cerf attrape le bâton avec ses bois.", 17]], "fin": null}, "11": {"img": "🛏️🦌", "t": "Le cerf se glisse sous le lit… et le lit se soulève sur ses bois, avec l'édredon par-dessus ! Les parents crient. La mère tombe assise sur une chaise.", "c": [["Les petites expliquent tout et supplient.", 10], ["Le cerf saute par la fenêtre.", 4]], "fin": null}, "12": {"img": "🧥🦌", "t": "« Ce n'est pas un cerf, dit Marinette. C'est notre nouveau porte-manteau ! » Vite, elle accroche son manteau et le chapeau du père sur les bois. Le cerf ne bouge plus d'un poil. Le chien de chasse regarde, se gratte l'oreille… et s'en va.", "c": [["Les parents rentrent et accrochent leur veste.", 21]], "fin": null}, "13": {"img": "🌲🦌", "t": "Le cerf retrouve sa forêt. Il est libre, il court, il boit aux sources. Les saisons passent. Mais un matin d'automne, il entend au loin le cor des chasseurs.", "c": [["Il court vers la ferme des petites.", 22], ["Il court plus loin dans la forêt.", 18]], "fin": null}, "14": {"img": "🐕🛡️", "t": "Pataud se plante devant la meute et grogne si fort que les chiens reculent. Il tient bon, le temps que le cerf s'enfuie. Il en garde une oreille déchirée.", "c": [["Les petites soignent Pataud.", 23]], "fin": null}, "15": {"img": "🐂🌲", "t": "Le cerf s'en va vers la forêt. Le bœuf, ému, le suit… puis s'arrête au bout du champ : la forêt, ce n'est pas pour un bœuf. Il rentre doucement. Le cerf, lui, retrouve la liberté. Mais la saison de la chasse arrive.", "c": [["Le cerf entend la meute.", 18]], "fin": null}, "16": {"img": "😔🦌", "t": "Le cerf reste pour les petites. Il travaille bien, mais il ne court plus, il ne joue plus. Il devient tout triste.", "c": [["Les petites lui ouvrent la barrière.", 15], ["Il reste à la ferme, coûte que coûte.", 24]], "fin": null}, "17": {"img": "🦆💦", "t": "Le cerf attrape le bâton avec ses bois et le lance dans la mare. Plouf ! Le canard le ramène fièrement… et le donne au bœuf, qui le mange comme une carotte.", "c": [["Les parents se mettent à rire.", 25]], "fin": null}, "18": {"img": "🎺🐕", "t": "La meute approche. Parmi les chiens de chasse, il y a… Pataud, que le chasseur a emmené ce jour-là. Pataud reconnaît son ami.", "c": [["Pataud aboie dans la mauvaise direction pour tromper la meute.", 26], ["Le cerf ne court pas assez vite.", 27]], "fin": null}, "19": {"img": "🌲", "t": "Le cerf trouve une grande forêt, loin de tout. Il y vit libre, sans chasseurs. Mais parfois, au printemps, il pense à deux petites filles qui cueillaient des fleurs.", "c": null, "fin": ["Libre, mais seul", "triste"]}, "20": {"img": "🌼", "t": "Chaque dimanche, les petites retrouvent le cerf à la lisière du bois. Il leur apprend le nom des plantes ; elles lui racontent l'école. Personne ne sait leur secret, sauf Pataud.", "c": null, "fin": ["Le rendez-vous du dimanche", "heureuse"]}, "21": {"img": "🎩", "t": "Le père accroche sa veste sur le porte-manteau. Le porte-manteau éternue. Depuis ce jour, à la ferme, c'est le seul porte-manteau du monde qui mange des pommes.", "c": null, "fin": ["Le porte-manteau qui mange des pommes", "drôle"]}, "22": {"img": "🏠", "t": "Le cerf frappe à la fenêtre des petites, comme au premier jour. Elles le cachent, Pataud ment encore, et les chasseurs repartent bredouilles. Le cerf comprend que la ferme sera toujours son refuge.", "c": null, "fin": ["Le refuge", "heureuse"]}, "23": {"img": "🩹", "t": "Les petites soignent Pataud pendant des jours. Il garde une oreille de travers, et il en est très fier : c'est l'oreille du héros de la ferme.", "c": null, "fin": ["L'oreille du héros", "heureuse"]}, "24": {"img": "🍂", "t": "Le cerf vieillit à la ferme, fidèle et gentil. Il ne revoit jamais la forêt. Les petites l'aiment beaucoup, mais elles savent qu'un cerf est fait pour courir.", "c": null, "fin": ["Le cerf qui ne courait plus", "triste"]}, "25": {"img": "😂", "t": "Les parents rient tellement qu'ils en oublient d'être fâchés. Depuis ce jour, ils ne lèvent plus jamais le bâton : ils parlent gentiment aux bêtes, et les bêtes travaillent deux fois mieux.", "c": null, "fin": ["Le bâton dans la mare", "drôle"]}, "26": {"img": "🐕", "t": "Pataud aboie vers la colline : « Par là ! » Toute la meute part du mauvais côté. Le cerf est sauvé. Ce soir-là, Pataud décide qu'il ne chassera plus jamais : il reste avec les petites.", "c": null, "fin": ["Pataud le malin", "heureuse"]}, "27": {"img": "🌼", "t": "Les chasseurs rattrapent le cerf. Pataud ne veut plus chasser : il rentre à la ferme, auprès des petites. Sur la tombe du cerf, une marguerite pousse. C'est la fin que Marcel Aymé a choisie.", "c": null, "fin": ["La fin du conte", "la fin du livre"]}};
+var HEROS = [0];
+var chemin = [1], finsVues = {};
 var POS = {"jeudi": [[39, 1137, 761, 1296, 850, 1.0], [40, 364, 278, 1445, 850, 1.0], [40, 769, 346, 1445, 850, 1.0], [40, 1130, 180, 1445, 850, 0.88], [41, 606, 171, 1445, 850, 1.0], [41, 969, 752, 1445, 850, 1.0], [41, 1334, 747, 1445, 850, 1.0], [42, 802, 345, 1522, 850, 1.0], [42, 1097, 790, 1522, 850, 1.0], [42, 1182, 762, 1522, 850, 1.0], [43, 876, 720, 1522, 850, 1.0], [44, 714, 262, 1522, 850, 1.0], [44, 1389, 197, 1522, 850, 1.0], [45, 1138, 700, 1522, 850, 1.0], [46, 1378, 193, 1522, 850, 1.0]], "vendredi": [[47, 505, 536, 1522, 850, 1.0], [47, 753, 772, 1522, 850, 1.0], [48, 747, 684, 1522, 850, 1.0], [49, 1092, 582, 1522, 850, 1.0], [50, 359, 691, 1275, 850, 1.0], [50, 950, 338, 1275, 850, 1.0], [51, 707, 365, 1275, 850, 1.0], [51, 1160, 211, 1275, 850, 1.0], [52, 674, 222, 1275, 850, 1.0], [53, 1057, 598, 1275, 850, 0.91], [53, 1164, 775, 1275, 850, 1.0], [56, 633, 793, 1360, 850, 1.0], [57, 967, 442, 1360, 850, 1.0], [58, 1024, 513, 1522, 850, 1.0]]};
 var HAUT = {"28": 42, "29": 75, "30": 74, "31": 536, "32": 72, "33": 111, "34": 105, "35": 240, "36": 117, "37": 123, "38": 81, "39": 112, "40": 112, "41": 136, "42": 121, "43": 128, "44": 115, "45": 433, "46": 108, "47": 128, "48": 452, "49": 136, "50": 107, "51": 112, "52": 106, "53": 107, "56": 97, "57": 117, "58": 108, "59": 162};
 var qVue = false;
@@ -291,18 +298,8 @@ function texteLivre(page, i) {
 }
 function dessiner() {
   [].forEach.call(document.querySelectorAll(".onglets button"), function (b) { b.classList.toggle("actif", b.dataset.m === mode); });
-  var z = el("zone"); z.innerHTML = ""; z.className = mode === "heros" ? "heros" : "";
-  if (mode === "heros") {
-    var h = HEROS[i], d = document.createElement("div");
-    d.innerHTML = '<div class="scene ba"></div><div class="choix"></div><div class="suite" hidden><span class="etiquette">La suite</span><span></span></div>';
-    d.querySelector(".scene").textContent = h.scene;
-    h.choix.forEach(function (c, k) {
-      var b = document.createElement("button"); b.innerHTML = '<span class="l">' + "ABC"[k] + "</span>"; b.appendChild(document.createTextNode(c[0]));
-      b.addEventListener("click", function () { [].forEach.call(d.querySelectorAll(".choix button"), function (x) { x.classList.remove("juste"); }); b.classList.add("juste"); var s = d.querySelector(".suite"); s.hidden = false; s.lastChild.textContent = c[1]; vu[mode + i] = 1; points(HEROS.length); });
-      d.querySelector(".choix").appendChild(b);
-    });
-    z.appendChild(d); points(HEROS.length); return;
-  }
+  var z = el("zone"); z.innerHTML = ""; z.className = mode === "heros" ? "heros" : ""; document.body.classList.toggle("heros-on", mode === "heros");
+  if (mode === "heros") { livre(z); return; }
   var L = LECTURE[mode], a = L[i], p = POS[mode][i], page = p[0], y1 = p[1], x1 = p[2], H = p[3], W = p[4];
   var prec = i > 0 && POS[mode][i - 1][0] === page ? POS[mode][i - 1][1] + 4 : (HAUT[page] || 60) - 6;
   var q = document.createElement("div"); q.className = "lecture";
@@ -321,7 +318,25 @@ function dessiner() {
   q.querySelector(".voir-q").addEventListener("click", function () { this.hidden = true; q.querySelector(".question").hidden = false; q.querySelector(".choix").hidden = false; });
   z.appendChild(q); points(L.length);
 }
-function n() { return mode === "heros" ? HEROS.length : LECTURE[mode].length; }
+function livre(z) {
+  var num = chemin[chemin.length - 1], P = LIVRE[num], NF = Object.keys(LIVRE).filter(function (k) { return LIVRE[k].fin; }).length;
+  if (P.fin) finsVues[num] = 1;
+  var d = document.createElement("div"); d.className = "livre-h";
+  var g = '<div class="pg gauche"><div class="num">' + num + '</div><div class="img">' + P.img + '</div>' + (P.fin ? '<div class="fin-t ' + (P.fin[1] === "drôle" ? "drole" : P.fin[1] === "triste" ? "triste" : "heureuse") + '">FIN<br><small>' + P.fin[0] + "</small></div>" : "") + "</div>";
+  var dr = '<div class="pg droite"><p class="txt"></p>';
+  if (P.c) dr += '<div class="ch">' + P.c.map(function (c, k) { return '<button data-p="' + c[1] + '"><span class="q">' + c[0] + '</span><span class="va">va à la page ' + c[1] + " ›</span></button>"; }).join("") + "</div>";
+  else dr += '<div class="ch"><button data-r="1" class="rejouer">📖 Recommencer : trouver une autre fin</button></div>';
+  dr += "</div>";
+  d.innerHTML = '<div class="ouvert">' + g + dr + '</div><div class="bas"><span class="chemin">Notre chemin : ' + chemin.join(" → ") + '</span>'
+    + (chemin.length > 1 ? '<button data-b="1">↩ Revenir au choix d\'avant</button>' : "") + '<span class="fins">Fins trouvées : <b>' + Object.keys(finsVues).length + " / " + NF + "</b></span></div>";
+  d.querySelector(".txt").textContent = P.t;
+  [].forEach.call(d.querySelectorAll("[data-p]"), function (b) { b.addEventListener("click", function () { chemin.push(+b.dataset.p); tourne(z); }); });
+  [].forEach.call(d.querySelectorAll("[data-r]"), function (b) { b.addEventListener("click", function () { chemin = [1]; tourne(z); }); });
+  [].forEach.call(d.querySelectorAll("[data-b]"), function (b) { b.addEventListener("click", function () { chemin.pop(); tourne(z); }); });
+  z.appendChild(d);
+}
+function tourne(z) { z.classList.add("tourne"); setTimeout(function () { z.innerHTML = ""; livre(z); z.classList.remove("tourne"); }, 260); }
+function n() { return mode === "heros" ? 1 : LECTURE[mode].length; }
 el("avant").addEventListener("click", function () { if (i > 0) { i--; dessiner(); } });
 el("apres").addEventListener("click", function () { if (i < n() - 1) { i++; dessiner(); } });
 document.addEventListener("keydown", function (e) { if (e.key === "ArrowRight") el("apres").click(); if (e.key === "ArrowLeft") el("avant").click(); });

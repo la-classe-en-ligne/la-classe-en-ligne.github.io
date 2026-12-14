@@ -76,12 +76,16 @@
   .secoue{animation:secoue .4s ease;} @keyframes secoue{0%,100%{transform:none}25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
 
   /* 26/11 (Karim) : à la correction, les bonds : jusqu'au nombre rond, puis jusqu'à la cible (comme l'ascenseur) */
-  .bonds{position:relative; height:150px; margin-top:-6px;} .bonds svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible;}
-  .bonds .lb{font-family:"Baloo 2",cursive; font-weight:800; font-size:2.6rem; fill:var(--rouge);}
-  .bonds .ar{fill:none; stroke:var(--rouge); stroke-width:6; stroke-linecap:round;}
-  .bonds .pt{fill:var(--encre);}
-  .bonds .nb{font-family:"Baloo 2",cursive; font-weight:800; font-size:1.8rem; fill:var(--encre);}
-  .phrase-bonds{font-family:"Baloo 2",cursive; font-weight:800; font-size:2.6rem; color:var(--rouge); min-height:3rem; text-align:center;}
+  /* 29/11 (Karim : « les bonds sont très moches, il faudrait un truc vert, pas des lignes ») : chaque bond est un morceau de barre vert,
+     de la même forme que la piste (arrondi, ombre dessous), posé sous la partie rouge qu'il remplit ; le + écrit dedans en blanc */
+  .bonds{position:relative; height:132px; margin-top:4px;}
+  .saut-lb{position:absolute; top:0; transform:translateX(-50%); font-family:"Baloo 2",cursive; font-weight:800; font-size:2.4rem; color:#43a047; line-height:1;}
+  .saut{position:absolute; top:46px; height:78px; border-radius:20px; display:flex; align-items:center; justify-content:center;
+    font-family:"Baloo 2",cursive; font-weight:800; font-size:2.6rem; color:#fff; box-shadow:inset 0 -8px 0 rgba(0,0,0,.14), 0 6px 14px rgba(0,0,0,.08);
+    transform-origin:left center; animation:pousse .5s ease-out both;}
+  .saut.v1{background:#43a047;} .saut.v2{background:#2e7d32;}
+  @keyframes pousse{from{transform:scaleX(0); opacity:.3;} to{transform:scaleX(1); opacity:1;}}
+  .phrase-bonds{font-family:"Baloo 2",cursive; font-weight:800; font-size:2.6rem; color:#2e7d32; min-height:3rem; text-align:center;}
   .bas{display:flex; align-items:center; justify-content:center; gap:18px; padding:6px 0 14px; min-height:70px;}
   .btn-indice{font:inherit; font-weight:700; font-size:1.2rem; padding:6px 16px; border-radius:999px; cursor:pointer; background:#fff8dc; border:2px solid #f1d27a; color:#7a5b00;}
   .verdict{min-height:3rem; font-family:"Baloo 2",cursive; font-size:2rem; font-weight:800; text-align:center;}
@@ -201,16 +205,15 @@
     var B = el("bonds"), P = el("phraseBonds");
     if (!bondsVisibles || v >= cible) { B.hidden = true; B.innerHTML = ""; P.textContent = ""; return; }
     var pts = [v], a = arrondi(v); if (a > v && a < cible) pts.push(a); pts.push(cible);
-    B.hidden = false; var W = el("zone").clientWidth, H = 150, X = function (x) { return W * x / cible; };
-    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '">', sauts = [];
+    B.hidden = false; var W = el("piste").clientWidth, X = function (x) { return W * x / cible; }, html = "", sauts = [];
+    var dx = el("piste").getBoundingClientRect().left - B.getBoundingClientRect().left;
     for (var i = 0; i < pts.length - 1; i++) {
-      var x1 = X(pts[i]), x2 = X(pts[i + 1]), m = (x1 + x2) / 2, h = Math.min(110, 40 + (x2 - x1) / 4), d = pts[i + 1] - pts[i]; sauts.push(d);
-      svg += '<path class="ar" d="M' + x1 + ' 8 Q' + m + ' ' + (8 + 2 * h) + ' ' + x2 + ' 8"/>' +
-        '<path class="ar" d="M' + (x2 - 14) + ' 22 L' + x2 + ' 8 L' + (x2 + 4) + ' 26"/>' +
-        '<text class="lb" text-anchor="middle" x="' + m + '" y="' + (8 + h + 30) + '">+' + n(d) + '</text>';
+      var x1 = X(pts[i]) + dx, x2 = X(pts[i + 1]) + dx, d = pts[i + 1] - pts[i]; sauts.push(d);
+      var w = Math.max(24, x2 - x1 - 6), etroit = w < 110;   // trop étroit : le nombre au-dessus du morceau
+      html += '<div class="saut v' + (i % 2 + 1) + '" style="left:' + (x1 + 3) + 'px;width:' + w + 'px;animation-delay:' + (i * .45) + 's">' + (etroit ? "" : "+" + n(d)) + '</div>'
+        + (etroit ? '<div class="saut-lb" style="left:' + ((x1 + x2) / 2) + 'px">+' + n(d) + '</div>' : "");
     }
-    pts.forEach(function (p) { svg += '<circle class="pt" cx="' + X(p) + '" cy="8" r="8"/>'; });
-    B.innerHTML = svg + "</svg>";
+    B.innerHTML = html;
     P.textContent = pts.map(n).join(" → ") + (sauts.length > 1 ? "   ·   " + sauts.map(n).join(" + ") + " = " + n(cible - v) : "");
   }
   // ---------- Je bouge : glisser le curseur ou toucher la barre ----------

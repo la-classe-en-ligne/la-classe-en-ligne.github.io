@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>🎁 La grille mystère du Père Noël</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<!-- 📅 7 (13/12, Karim : des problèmes plutôt que des calculs posés ; une grille ; il reste un code ; une énigme pour ceux qui finissent).
+     Chaque table (A à E) a 20 problèmes et une grille ; le nombre qui reste est le code de son coffre. Le lutin de la table vient le taper ici.
+     Faux : on ne donne jamais la réponse, on dit seulement dans quelle couleur chercher l'erreur (le nombre tapé aurait dû être rayé dans cette ligne).
+     Les énigmes : ⭐ 1, 2, 3 par table. 5 coffres ouverts = le traîneau décolle.
+     Les codes sont écrits par .claude/outils/photocopies/grille_pere_noel.py (entre DONNEES et FIN). ☰ : annuler, tout remettre à zéro (appui long). -->
+<style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",Calibri,Arial,sans-serif;user-select:none;background:#0b1d3a}
+#scene{position:absolute;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:linear-gradient(#0b1d3a 0%,#1d3b6e 60%,#3b5f95 100%);color:#fff}
+h1{position:absolute;left:110px;top:18px;margin:0;font-size:46px}
+#menuB{position:absolute;right:110px;top:18px;font:inherit;font-size:40px;width:76px;height:66px;border-radius:16px;border:0;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;z-index:9}
+#menu{position:absolute;top:92px;right:110px;background:#fff;color:#263238;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.4);padding:10px;z-index:9;display:none}
+#menu.ouvert{display:block}#menu button{display:block;width:100%;text-align:left;font:inherit;font-size:28px;padding:12px 22px;border:0;background:none;border-radius:12px;cursor:pointer}
+#menu small{display:block;font-size:18px;color:#90a4ae;padding:4px 22px}
+/* les coffres */
+#coffres{position:absolute;left:110px;top:120px;width:1000px;display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
+.cof{background:rgba(255,255,255,.08);border-radius:26px;padding:14px 0 12px;text-align:center;cursor:pointer;border:4px solid transparent}
+.cof.choisi{border-color:#ffd54f;background:rgba(255,213,79,.15)}
+.cof b{display:block;font-size:40px}
+.cof .ic{font-size:92px;line-height:1.1;display:block;transition:transform .5s}
+.cof.ouvert .ic{transform:scale(1.12)}
+.cof .et{font-size:34px;letter-spacing:4px;min-height:44px}
+.cof .et i{font-style:normal;opacity:.18}.cof .et i.on{opacity:1}
+/* le traîneau */
+#ciel{position:absolute;left:110px;right:110px;bottom:40px;height:420px;border-radius:30px;background:linear-gradient(#16305d,#2b5187);overflow:hidden}
+#sol{position:absolute;left:0;right:0;bottom:0;height:110px;background:#eef4fb;border-radius:50% 50% 0 0/40px 40px 0 0}
+#train{position:absolute;left:120px;bottom:80px;font-size:120px;white-space:nowrap;transition:transform 6s ease-in}
+#train span{opacity:.15;transition:opacity 1s, filter 1s;display:inline-block}
+#train span.on{opacity:1;filter:drop-shadow(0 0 18px #ffd54f)}
+#train.part{transform:translate(1900px,-520px) scale(.5)}
+#msg{position:absolute;right:60px;top:40px;font-size:40px;font-weight:800;color:#ffd54f;text-align:right;max-width:700px}
+/* le pavé */
+#pave{position:absolute;right:110px;top:110px;width:620px}
+#modes{display:flex;gap:14px;margin-bottom:14px}
+#modes button{flex:1;font:inherit;font-size:30px;font-weight:800;height:70px;border-radius:18px;border:0;background:rgba(255,255,255,.15);color:#fff;cursor:pointer}
+#modes button.on{background:#ffd54f;color:#5d2b00}
+#ecran{height:96px;border-radius:20px;background:#fff8e1;color:#8b1e1e;font-size:64px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+#touches{display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:84px;gap:12px}
+#touches button{font:inherit;font-size:46px;font-weight:900;border-radius:20px;border:0;background:#fff;color:#8b1e1e;box-shadow:0 6px 0 #b0bec5;cursor:pointer}
+#touches button:active{transform:translateY(4px);box-shadow:0 2px 0 #b0bec5}
+#touches .ok{background:#2e8b57;color:#fff;box-shadow:0 6px 0 #1b5e20;grid-column:span 2}
+#rep{pointer-events:none;position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.3);background:#fff;color:#263238;border-radius:36px;padding:34px 64px;font-size:58px;font-weight:900;opacity:0;transition:all .45s;z-index:10;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);max-width:1300px}
+#rep.on{opacity:1;transform:translate(-50%,-50%) scale(1)}#rep.vert{background:#2e7d32;color:#fff}#rep.rouge{background:#c62828;color:#fff}#rep.vert small,#rep.rouge small{color:#fff}#rep .fam{background:#fff;border-radius:16px;padding:0 14px}#ecran.vert{background:#c8e6c9}#ecran.rouge{background:#ffcdd2}#minuB{position:absolute;top:18px;right:200px;width:76px;height:64px;border:0;border-radius:16px;background:#2b3d5c;color:#fff;font-size:34px;cursor:pointer}#minu{position:absolute;top:14px;left:900px;font-size:56px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;display:none}#minu.fin{color:#ff5252}#minu.bientot{color:#ffca28}#minuMenu{position:absolute;top:92px;right:190px;background:#fff;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.4);padding:10px;z-index:9;display:none}#minuMenu.ouvert{display:block}#minuMenu button{display:block;width:100%;font:inherit;font-size:28px;padding:12px 26px;border:0;background:none;border-radius:12px;cursor:pointer;color:#263238;text-align:left}#rep small{display:block;font-size:32px;color:#546e7a;font-weight:700;margin-top:8px}
+.neige{position:absolute;top:-20px;color:#fff;opacity:.7;pointer-events:none;animation:tombe linear infinite}
+@keyframes tombe{to{transform:translateY(1120px)}}
+</style></head><body><div id="scene">
+<h1>🎁 La grille mystère du Père Noël</h1>
+<button id="menuB">☰</button><button id="minuB">⏱</button><div id="minu"></div><div id="minuMenu"><button data-min="10">⏱ 10 min</button><button data-min="15">⏱ 15 min</button><button data-min="20">⏱ 20 min</button><button data-min="30">⏱ 30 min</button><button data-min="0">⏹ Arrêter</button></div>
+<div id="menu"><button id="annule">↩ Annuler le dernier essai réussi</button><button id="zero">🗑 Tout remettre à zéro</button><small>(appui long)</small></div>
+<div id="coffres"></div>
+<div id="pave"><div id="modes"><button data-m="code" class="on">🔒 Le code</button><button data-m="enigme">⭐ Une énigme</button></div>
+<div id="ecran">…</div><div id="touches"></div></div>
+<div id="ciel"><div id="sol"></div><div id="train"><span id="t1">🦌</span><span id="t2">🦌</span><span id="t3">🛷</span><span id="t4">🎅</span><span id="t5">🎁</span></div><div id="msg"></div></div>
+<div id="rep"></div>
+</div>
+<script>
+"use strict";
+const D=/*DONNEES*/{"A": {"code": 554586, "fam": {"108": "rouge", "805": "rouge", "100": "rouge", "2635": "rouge", "60": "rouge", "3": "bleu", "24": "bleu", "7": "bleu", "11": "bleu", "8": "bleu", "18": "vert", "12": "vert", "26": "vert", "14": "vert", "10": "vert", "8203": "jaune", "260": "jaune", "76": "jaune", "908020": "jaune", "1800": "jaune"}, "enigmes": [8, 363, 15]}, "B": {"code": 3468, "fam": {"552": "rouge", "120": "rouge", "90": "rouge", "68": "rouge", "3525": "rouge", "3": "bleu", "8": "bleu", "11": "bleu", "7": "bleu", "24": "bleu", "13": "vert", "15": "vert", "10": "vert", "28": "vert", "36": "vert", "470": "jaune", "806060": "jaune", "8606": "jaune", "69": "jaune", "5900": "jaune"}, "enigmes": [9, 442, 12]}, "C": {"code": 1950, "fam": {"64": "rouge", "288": "rouge", "136": "rouge", "60": "rouge", "2145": "rouge", "16": "bleu", "24": "bleu", "5": "bleu", "22": "bleu", "3": "bleu", "12": "vert", "28": "vert", "48": "vert", "9": "vert", "15": "vert", "210": "jaune", "8200": "jaune", "4107": "jaune", "602060": "jaune", "51": "jaune"}, "enigmes": [6, 584, 18]}, "D": {"code": 22, "fam": {"96": "rouge", "72": "rouge", "208": "rouge", "64": "rouge", "2940": "rouge", "6": "bleu", "7": "bleu", "23": "bleu", "16": "bleu", "3": "bleu", "36": "vert", "4": "vert", "42": "vert", "10": "vert", "12": "vert", "310": "jaune", "6700": "jaune", "6403": "jaune", "807090": "jaune", "80": "jaune"}, "enigmes": [11, 621, 9]}, "E": {"code": 9, "fam": {"135": "rouge", "88": "rouge", "3080": "rouge", "40": "rouge", "300": "rouge", "24": "bleu", "3": "bleu", "17": "bleu", "5": "bleu", "8": "bleu", "13": "vert", "48": "vert", "20": "vert", "34": "vert", "10": "vert", "109040": "jaune", "7800": "jaune", "38": "jaune", "8401": "jaune", "130": "jaune"}, "enigmes": [7, 763, 21]}}/*FIN*/;
+const $=id=>document.getElementById(id), T=["A","B","C","D","E"];
+const COUL={rouge:["rouges","#e53935"],bleu:["bleus","#1e88e5"],vert:["verts","#43a047"],jaune:["jaunes","#fbc02d"]};
+const NOMF={rouge:"la multiplication",bleu:"les fractions",vert:"le cercle et les figures",jaune:"les nombres"};
+let S={ouverts:[],etoiles:{},hist:[]}; try{S=Object.assign(S,JSON.parse(localStorage.getItem("grille-noel")||"{}"));}catch(e){}
+const garde=()=>{try{localStorage.setItem("grille-noel",JSON.stringify(S));}catch(e){}};
+let table=null, mode="code", saisie="";
+function dessine(){
+  $("coffres").innerHTML=T.map(t=>{const o=S.ouverts.includes(t), e=S.etoiles[t]||[];
+    return '<div class="cof'+(o?" ouvert":"")+(t===table?" choisi":"")+'" data-t="'+t+'"><b>Table '+t+'</b><span class="ic">'+(o?"🎁":"🔒")+'</span><div class="et">'+[1,2,3].map(k=>'<i class="'+(e.includes(k)?"on":"")+'">⭐</i>').join("")+'</div></div>';}).join("");
+  document.querySelectorAll(".cof").forEach(c=>c.onclick=e=>{e.stopPropagation();table=c.dataset.t;saisie="";montre();dessine();});
+  S.ouverts.forEach((t,i)=>$("t"+(i+1))&&$("t"+(i+1)).classList.add("on"));
+  for(let i=S.ouverts.length+1;i<=5;i++)$("t"+i).classList.remove("on");
+  const n=S.ouverts.length;
+  $("msg").innerHTML=n>=5?"Le traîneau décolle !<br>Joyeux Noël, la classe !":n+" coffre"+(n>1?"s":"")+" ouvert"+(n>1?"s":"")+" sur 5";
+  $("train").classList.toggle("part",n>=5);
+}
+function montre(){$("ecran").textContent=table?(mode==="code"?"🔒 "+table+" : ":"⭐ "+table+" : ")+(saisie||"…"):"Je touche ma table";}
+let tA=null;function annonce(t,s,ms,k){const r=$("rep");r.innerHTML=t+(s?"<small>"+s+"</small>":"");r.className="on"+(k?" "+k:"");$("ecran").className=k||"";clearTimeout(tA);tA=setTimeout(()=>{r.classList.remove("on");$("ecran").className="";},ms||3600);}
+function valide(){
+  if(!table){annonce("Touche d'abord ta table","A, B, C, D ou E");return;}
+  const v=+saisie; if(!saisie)return; saisie=""; montre();
+  if(mode==="enigme"){if(!S.ouverts.includes(table)){annonce("🔒 D'abord le coffre","Les énigmes sont dans le coffre : finissez votre grille.",4000,"rouge");return;}
+    const k=D[table].enigmes.indexOf(v)+1, e=S.etoiles[table]||(S.etoiles[table]=[]);
+    if(k&&!e.includes(k)){e.push(k);S.hist.push(["et",table,k]);garde();dessine();annonce("⭐ Énigme "+k+" : bravo, table "+table+"\u00a0!","",3600,"vert");}
+    else if(k)annonce("Cette énigme est déjà résolue");
+    else annonce("Pas encore…","Relisez l'énigme, faites un dessin ou un tableau.",4000,"rouge");
+    return;}
+  const d=D[table]; if(!d)return;
+  if(S.ouverts.includes(table)){annonce("Votre coffre est déjà ouvert 🎁","Essayez les énigmes ⭐");return;}
+  if(v===d.code){S.ouverts.push(table);S.hist.push(["cof",table]);garde();dessine();
+    annonce(S.ouverts.length>=5?"🛷 Le traîneau décolle !":"🎁 Le coffre de la table "+table+" s'ouvre\u00a0!",S.ouverts.length>=5?"Toute la classe a réussi.":"Le maître vous donne l'enveloppe du coffre : 3 énigmes ⭐",6000,"vert");return;}
+  const f=d.fam[String(v)];
+  if(f)annonce("🔒 Pas encore : il y a une erreur dans les problèmes <span class='fam' style='color:"+COUL[f][1]+"'>"+COUL[f][0]+"</span>","Revérifiez ensemble "+NOMF[f]+" : un nombre de cette ligne a été rayé par erreur.",6000,"rouge");
+  else annonce("🔒 Ce nombre n'est pas dans votre grille","Relisez le nombre qui reste.",4000,"rouge");
+}
+for(const k of [1,2,3,4,5,6,7,8,9,0]){const b=document.createElement("button");b.textContent=k;b.onclick=e=>{e.stopPropagation();if(saisie.length<6){saisie=(saisie+k).replace(/^0+/,"");montre();}};$("touches").appendChild(b);}
+$("touches").insertAdjacentHTML("beforeend",'<button id="efface">⌫</button><button class="ok" id="ok">✔</button>');
+$("efface").onclick=e=>{e.stopPropagation();saisie=saisie.slice(0,-1);montre();};
+$("ok").onclick=e=>{e.stopPropagation();valide();};
+document.querySelectorAll("#modes button").forEach(b=>b.onclick=e=>{e.stopPropagation();mode=b.dataset.m;document.querySelectorAll("#modes button").forEach(x=>x.classList.toggle("on",x===b));saisie="";montre();});
+$("menuB").onclick=e=>{e.stopPropagation();$("menu").classList.toggle("ouvert");};
+$("annule").onclick=e=>{e.stopPropagation();const h=S.hist.pop();if(h){if(h[0]==="cof")S.ouverts=S.ouverts.filter(t=>t!==h[1]);else S.etoiles[h[1]]=(S.etoiles[h[1]]||[]).filter(k=>k!==h[2]);}garde();dessine();$("menu").classList.remove("ouvert");};
+let tz=null;$("zero").onpointerdown=()=>{tz=setTimeout(()=>{S={ouverts:[],etoiles:{},hist:[]};garde();dessine();$("menu").classList.remove("ouvert");},1200);};
+$("zero").onpointerup=$("zero").onpointerleave=()=>clearTimeout(tz);
+document.addEventListener("click",()=>{$("menu").classList.remove("ouvert");$("minuMenu").classList.remove("ouvert");});
+// ⏱ le minuteur (Karim, 13/12 : celui de Classe ne se voit pas quand l'activité est ouverte)
+let finM=0,iM=null;
+function bip(){try{const a=new AudioContext();[0,0.35,0.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.3,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.3);o.start(a.currentTime+t);o.stop(a.currentTime+t+.3);});}catch(e){}}
+function tic(){const r=Math.max(0,Math.round((finM-Date.now())/1000)),m=$("minu");m.textContent="⏱ "+Math.floor(r/60)+":"+String(r%60).padStart(2,"0");m.className=r===0?"fin":r<=60?"bientot":"";if(r===0){clearInterval(iM);iM=null;m.textContent="⏰ C'est fini !";bip();}}
+$("minuB").onclick=e=>{e.stopPropagation();$("menu").classList.remove("ouvert");$("minuMenu").classList.toggle("ouvert");};
+document.querySelectorAll("#minuMenu button").forEach(b=>b.onclick=e=>{e.stopPropagation();$("minuMenu").classList.remove("ouvert");clearInterval(iM);iM=null;const n=+b.dataset.min;if(!n){$("minu").style.display="none";return;}finM=Date.now()+n*60000;$("minu").style.display="block";tic();iM=setInterval(tic,500);});
+for(let i=0;i<60;i++){const f=document.createElement("div");f.className="neige";f.textContent="❄";f.style.left=Math.random()*1920+"px";f.style.fontSize=(10+Math.random()*20)+"px";f.style.animationDuration=(8+Math.random()*12)+"s";f.style.animationDelay=(-Math.random()*20)+"s";$("scene").appendChild(f);}
+function ajuste(){const e=Math.min(innerWidth/1920,innerHeight/1080),s=$("scene");s.style.transform="scale("+e+")";s.style.left=((innerWidth-1920*e)/2)+"px";s.style.top=((innerHeight-1080*e)/2)+"px";}
+addEventListener("resize",ajuste);ajuste();dessine();montre();
+</script></body></html>

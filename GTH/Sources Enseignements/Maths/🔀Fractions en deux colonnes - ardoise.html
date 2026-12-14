@@ -10,7 +10,9 @@
   /* Écran de questions à l'ardoise, deux niveaux côte à côte : la fiche NUM 6 de la banque (exercices différenciés P1, p. 6),
      même exercice, même item, nombres CM1 à gauche et CM2 à droite. Une seule consigne pour tous. */
   :root{ --encre:#1c2b3a; --gris:#6b7785; --bord:#d5dde6; --num:#e8792a; --den:#1f5fbf; --bien:#1a8f5c;
-    --g:#c2571a; --g-bg:#fff4ea; --d:#1f5fbf; --d-bg:#eef4fd; }
+    --g:#1976d2; --g-bg:#f1f7fd; --d:#7b1fa2; --d-bg:#f8f1fb; }
+  /* 6/12 (Karim) : « les CM2 sont à gauche » → la colonne CM2 passe devant */
+  .col.d{order:-1;}
   *{box-sizing:border-box;}
   html,body{height:100%;}
   body{margin:0; color:var(--encre); font-family:"Quicksand",system-ui,sans-serif; overflow:hidden; height:100vh; display:flex; flex-direction:column; background:#f3f6f9;
@@ -45,6 +47,7 @@
     display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center; max-width:100%;}
   .rep.long{font-size:1.9rem; gap:6px;}
   body:not(.correction) .rep{visibility:hidden;}
+  body.ex5 .rep{flex-direction:column !important; gap:6px;} body.ex5 .rep .dessin.droite svg{height:95px !important; width:auto;} body.ex5 .rep .enc{display:flex; align-items:center; gap:10px;} body.ex4 .q{gap:14px;} body.ex4 .q .texte{font-size:3.2rem;} body.ex4 .rep{font-size:2.4rem;} body.ex4 .rep .dessin.bandes svg{height:44px;} body.ex4 .rep .dessin{display:flex; flex-direction:column; gap:6px;}
 
   .fr{display:inline-flex; flex-direction:column; align-items:center; font-family:"Baloo 2",cursive; font-weight:800; line-height:.95; vertical-align:middle; font-size:1.25em;}
   .fr b{color:var(--num);} .fr i{font-style:normal; color:var(--den); border-top:5px solid var(--encre); padding:0 8px;}
@@ -57,10 +60,45 @@
   .dessin.bandes svg{height:64px;}
   .rep .dessin.bandes svg{height:56px;}
 
+  /* 6/12 (Karim : « on voit plein de demis ; il faut qu'on voie les pizzas, que ça s'anime, que quand ça complète une pizza ça fasse 1 ») :
+     la correction des exercices 3, 4, 5 : les parts arrivent une à une dans les pizzas ; une pizza pleine s'entoure de vert et affiche 1. */
+  .pzs{display:flex; gap:18px; justify-content:center; flex-wrap:wrap;}
+  .pzs svg{height:170px; width:auto; overflow:visible;}
+  .pz .sl{transform-box:fill-box; transform-origin:center; opacity:0;}
+  .pz .un{opacity:0;}
+  .rep .fin{opacity:0;}
+  body.correction .pz .sl{animation:part .4s ease-out both; animation-delay:calc(var(--i) * .5s);}
+  body.correction .pz .un{animation:un .5s ease-out both; animation-delay:calc(var(--i) * .5s); transform-box:fill-box; transform-origin:center;}
+  body.correction .rep .fin{animation:un .5s ease-out both; animation-delay:calc(var(--i) * .5s);}
+  @keyframes part{from{opacity:0; transform:scale(.3) rotate(-40deg);} to{opacity:1; transform:none;}}
+  @keyframes un{0%{opacity:0; transform:scale(.4);} 70%{opacity:1; transform:scale(1.15);} 100%{opacity:1; transform:none;}}
+  .rep.pizza{flex-direction:column !important; gap:10px; font-size:2.8rem; background:#fff; padding:10px 18px;}
+  .rep-pz{display:flex; flex-direction:column; align-items:center; gap:10px;}
+  /* 7/12 : exercice 6, je compare : deux lignes (la fraction, ses pizzas), puis le signe */
+  .cmp{display:flex; flex-direction:column; align-items:center; gap:6px;}
+  .cmp-l{display:flex; align-items:center; gap:16px; font-size:2.6rem;}
+  .cmp-l .pzs svg{height:118px;}
+  .cmp .fin{flex-direction:column; gap:2px !important;}
+  .cmp-s{font-size:3.4rem;}
+  body.ex6 .q .texte{gap:.5em;}
+  .cmp small{font-family:"Quicksand",sans-serif; font-size:1.45rem; color:#1f2a33; font-weight:700;}
+  .rep .fin{display:flex; align-items:center; gap:12px;}
   .bas{display:flex; justify-content:center; align-items:center; gap:16px; padding:6px 0 16px;}
   .bas button{font:inherit; font-weight:700; font-size:1.3rem; padding:8px 22px; border-radius:999px; cursor:pointer; background:#fff; border:2px solid var(--bord); color:var(--encre);}
   .bas button.corr{background:#eaf7f1; border-color:var(--bien); color:var(--bien);}
   body.correction .bas button.corr{background:var(--bien); color:#fff;}
+  /* 9/12 (Karim : « pas assez épurée, trop de choses à l'écran ») : ni titre, ni lettres, ni cadre dans le cadre ; les fractions au centre, en grand */
+  .barre{background:transparent !important; border:0 !important; box-shadow:none !important; min-height:0 !important; padding:6px 14px 0 !important}
+  .barre .titre{display:none !important}
+  .consigne{border:0 !important; background:transparent !important; box-shadow:none !important; padding:0 !important; margin:0 auto 6px !important}
+  .consigne #consigne{font-size:1.5rem !important; color:#546e7a !important}
+  .col .lettre{display:none !important}
+  .col{background:#fff !important; border-width:0 !important; border-top:8px solid !important; border-radius:14px !important}
+  .col.d{border-top-color:#7b1fa2 !important} .col.g{border-top-color:#1e88e5 !important}   /* la colonne .d est à gauche : CM2 */
+  .col .q .texte{font-size:5.5rem !important}
+  .col h2{margin-bottom:22px !important}
+  .consigne *{border:0 !important; background:transparent !important; box-shadow:none !important}
+  .rep, .corrige, .col .cadre{border:0 !important; background:transparent !important; box-shadow:none !important}
 </style>
 </head>
 <body>
@@ -126,15 +164,67 @@
     s += '<rect x="3" y="3" width="' + n * t + '" height="40" fill="none" stroke="#1c2b3a" stroke-width="5"/>';
     return svg(n * t + 6, 46, s);
   }
+  function bandeDeux(n, k1, k2) {
+    var s = '', t = 40;
+    for (var p = 0; p < n; p++) s += '<rect x="' + (3 + p * t) + '" y="3" width="' + t + '" height="40" fill="' + (p < k1 ? '#38b6ff' : p < k1 + k2 ? '#ff9a1f' : '#fff') + '" stroke="#3a2b10" stroke-width="2.5"/>';
+    s += '<rect x="3" y="3" width="' + n * t + '" height="40" fill="none" stroke="#1c2b3a" stroke-width="5"/>';
+    return D(svg(n * t + 6, 46, s), "bandes");
+  }
   function D(h, cls) { return '<div class="dessin' + (cls ? ' ' + cls : '') + '">' + h + '</div>'; }
   // plusieurs unités : k parts coloriées en tout, unité après unité
   function bandes(unites, parts, k) { var h = ''; for (var u = 0; u < unites; u++) h += bande(parts, Math.max(0, Math.min(parts, k - u * parts))); return D(h, "bandes"); }
   // décomposition comme dans l'exemple de la fiche : n/d = 1/d + 1/d + … = n × 1/d
+  // ---- les pizzas (6/12) : k parts de 1/n, n parts par pizza ; chaque part arrive à son tour, une pizza pleine affiche 1 ----
+  function pizzas(k, n, o) {
+    o = o || 0;
+    var P = Math.max(1, Math.ceil(k / n)), h = "", R = 70, c = 82, j, a0, a1;
+    for (var u = 0; u < P; u++) {
+      var s = '<circle cx="' + c + '" cy="' + c + '" r="' + (R + 6) + '" fill="#f6e7c8" stroke="#c99a5b" stroke-width="3"/>';
+      for (j = 0; j < n; j++) {   // l'assiette : les parts vides, en pointillé
+        a0 = j * 360 / n; a1 = (j + 1) * 360 / n;
+        s += '<path d="M' + c + ' ' + c + ' L' + pt(c, c, R, a0) + ' A' + R + ' ' + R + ' 0 0 1 ' + pt(c, c, R, a1) + ' Z" fill="#fff" stroke="#b0a090" stroke-width="2" stroke-dasharray="6 5"/>';
+      }
+      for (j = 0; j < n; j++) {
+        var i = u * n + j; if (i >= k) break;
+        a0 = j * 360 / n; a1 = (j + 1) * 360 / n; var am = (a0 + a1) / 2, p1 = pt(c, c, R * .55, am).split(" "), p2 = pt(c, c, R * .8, am - 360 / n / 5).split(" ");
+        s += '<g class="sl" style="--i:' + (i + o) + '"><path d="M' + c + ' ' + c + ' L' + pt(c, c, R, a0) + ' A' + R + ' ' + R + ' 0 0 1 ' + pt(c, c, R, a1) + ' Z" fill="#ffb74d" stroke="#8d4a12" stroke-width="3"/>'
+          + '<circle cx="' + p1[0] + '" cy="' + p1[1] + '" r="' + Math.max(4, 11 - n) + '" fill="#d84315"/>' + (n <= 6 ? '<circle cx="' + p2[0] + '" cy="' + p2[1] + '" r="5" fill="#d84315"/>' : "") + '</g>';
+      }
+      if (k >= (u + 1) * n) s += '<g class="un" style="--i:' + ((u + 1) * n - .3 + o) + '"><circle cx="' + c + '" cy="' + c + '" r="' + (R + 9) + '" fill="none" stroke="#2e7d32" stroke-width="8"/>'
+        + '<circle cx="' + (c + 62) + '" cy="' + (c - 62) + '" r="26" fill="#2e7d32"/><text x="' + (c + 62) + '" y="' + (c - 51) + '" font-size="34" font-weight="900" fill="#fff" text-anchor="middle" font-family="Arial">1</text></g>';
+      h += svg(2 * c + 14, 2 * c + 4, s);
+    }
+    return '<div class="pzs pz">' + h + '</div>';
+  }
+  // 7/12 (Karim : « la séance pour comparer est incompréhensible ») : exercice 6, je compare. La 1re fraction arrive en pizzas,
+  // puis la 2e, puis le signe et la raison (l'ordre de la banque : même dénominateur, même numérateur, dénominateur multiple, unités entières ; CM2 : dénominateur commun).
+  function compare(a, b, c, d, signe, raison) {
+    var n1 = Math.max(1, Math.ceil(a / b)) * b, fin = n1 + Math.max(1, Math.ceil(c / d)) * d;
+    var S = { "<": "&lt;", ">": "&gt;", "=": "=" }[signe];
+    return '<div class="cmp"><div class="cmp-l">' + F(a, b) + pizzas(a, b) + '</div><div class="cmp-l">' + F(c, d) + pizzas(c, d, a + 1) + '</div>'
+      + '<div class="fin" style="--i:' + (a + c + 1.5) + '"><span class="cmp-s">' + F(a, b) + ' ' + S + ' ' + F(c, d) + '</span><small>' + raison + '</small></div></div>';
+  }
+  function mixte(k, n) { var q = Math.floor(k / n), r = k % n; return q === 0 ? F(r, n) : r === 0 ? String(q) : q + " + " + F(r, n); }
+  function corrPizza(k, n, texte) { return '<div class="rep-pz">' + pizzas(k, n) + '<div class="fin" style="--i:' + (k + .4) + '">' + texte + '</div></div>'; }
   function decompose(n, d) {
     var t = []; for (var i = 0; i < n; i++) t.push(F(1, d));
     return F(n, d) + " = " + t.join(" + ") + " = " + n + " × " + F(1, d);
   }
 
+  // la droite graduée de 🧩 La fabrique des fractions : U unités de n parts, la bande orange de 0 au point k, un 1 vert sur chaque unité pleine (3/12)
+  function droite(n, k, U) {
+    var W = 620, x0 = 24, x1 = W - 34, y = 92, p = (x1 - x0) / (n * U), s = '';
+    for (var i = 0; i < k; i++) s += '<rect x="' + (x0 + i * p).toFixed(1) + '" y="' + (y - 58) + '" width="' + p.toFixed(1) + '" height="34" fill="#ff9a1f" stroke="#3a2b10" stroke-width="2"/>';
+    for (var q = 0; q < Math.floor(k / n); q++) s += '<rect x="' + (x0 + q * n * p + 2).toFixed(1) + '" y="' + (y - 61) + '" width="' + (n * p - 4).toFixed(1) + '" height="40" fill="none" stroke="#2e7d32" stroke-width="4" rx="4"/>'
+      + '<circle cx="' + (x0 + (q + .5) * n * p).toFixed(1) + '" cy="' + (y - 76) + '" r="13" fill="#2e7d32"/><text x="' + (x0 + (q + .5) * n * p).toFixed(1) + '" y="' + (y - 70) + '" font-size="18" font-weight="800" fill="#fff" text-anchor="middle">1</text>';
+    s += '<line x1="' + (x0 - 10) + '" y1="' + y + '" x2="' + (x1 + 18) + '" y2="' + y + '" stroke="#17252b" stroke-width="3.5"/>';
+    for (var j = 0; j <= n * U; j++) { var x = x0 + j * p, e = j % n === 0;
+      s += '<line x1="' + x.toFixed(1) + '" y1="' + (y - (e ? 15 : 9)) + '" x2="' + x.toFixed(1) + '" y2="' + (y + (e ? 15 : 9)) + '" stroke="#17252b" stroke-width="' + (e ? 3.5 : 2) + '"/>';
+      if (e) s += '<text x="' + x.toFixed(1) + '" y="' + (y + 42) + '" font-size="28" font-weight="800" fill="#17252b" text-anchor="middle">' + (j / n) + '</text>'; }
+    s += '<circle cx="' + (x0 + k * p).toFixed(1) + '" cy="' + y + '" r="8" fill="#c62828"/>';
+    return D(svg(W, 140, s), "droite");
+  }
+  function encadre(k, n, U) { var q = Math.floor(k / n); return corrPizza(k, n, q + " &lt; " + F(k, n) + " &lt; " + (q + 1)); }   // 6/12 : les pizzas
   var ROSE = "#f23d6c", VERT = "#37b34a", ORANGE = "#ff9a1f", BLEU = "#38b6ff", JAUNE = "#ffd84d";
   // NUM 6 « Je sais lire, écrire et représenter les fractions » — banque, exercices différenciés P1, page 6.
   // Les dessins de l'exercice 1 reproduisent ceux de la fiche (mêmes partages, mêmes parts coloriées).
@@ -158,12 +248,53 @@
       { l: "d", g: { q: F(4, 3), r: bandes(2, 3, 4) }, d: { q: F(11, 3), r: bandes(4, 3, 11) } },
       { l: "⭐e", g: { q: F(9, 5), r: bandes(2, 5, 9) }, d: { q: F(17, 6), r: bandes(3, 6, 17) } }
     ] },
-    { nom: "Exercice 3", consigne: "Décompose la fraction comme dans l'exemple", exemple: "ex : " + decompose(7, 4), items: [
-      { l: "a", g: { q: F(4, 2), r: decompose(4, 2) }, d: { q: F(5, 2), r: decompose(5, 2) } },
-      { l: "b", g: { q: F(5, 3), r: decompose(5, 3) }, d: { q: F(6, 4), r: decompose(6, 4) } },
-      { l: "c", g: { q: F(8, 6), r: decompose(8, 6) }, d: { q: F(8, 6), r: decompose(8, 6) } },
-      { l: "d", g: { q: F(6, 5), r: decompose(6, 5) }, d: { q: F(9, 3), r: decompose(9, 3) } },
-      { l: "⭐e", g: { q: F(10, 3), r: decompose(10, 3) }, d: { q: F(14, 5), r: decompose(14, 5) } }
+    { nom: "Exercice 3", consigne: "Combien d'unités entières ? Je décompose", exemple: "ex : " + F(7, 4) + " = 1 + " + F(3, 4), items: [   // correction 6/12 (Karim : « plein de demis, ils vont péter un câble ») : la fiche NUM 6 écrit 7/4 = 1/4 + 1/4 + … ; ici, les unités entières, vues sur les pizzas
+      { l: "a", g: { q: F(4, 2), r: corrPizza(4, 2, F(4, 2) + " = " + mixte(4, 2)) }, d: { q: F(5, 2), r: corrPizza(5, 2, F(5, 2) + " = " + mixte(5, 2)) } },
+      { l: "b", g: { q: F(5, 3), r: corrPizza(5, 3, F(5, 3) + " = " + mixte(5, 3)) }, d: { q: F(6, 4), r: corrPizza(6, 4, F(6, 4) + " = " + mixte(6, 4)) } },
+      { l: "c", g: { q: F(8, 6), r: corrPizza(8, 6, F(8, 6) + " = " + mixte(8, 6)) }, d: { q: F(8, 6), r: corrPizza(8, 6, F(8, 6) + " = " + mixte(8, 6)) } },
+      { l: "d", g: { q: F(6, 5), r: corrPizza(6, 5, F(6, 5) + " = " + mixte(6, 5)) }, d: { q: F(9, 3), r: corrPizza(9, 3, F(9, 3) + " = " + mixte(9, 3)) } },
+      { l: "⭐e", g: { q: F(10, 3), r: corrPizza(10, 3, F(10, 3) + " = " + mixte(10, 3)) }, d: { q: F(14, 5), r: corrPizza(14, 5, F(14, 5) + " = " + mixte(14, 5)) } }
+    ] },
+    // 1/12 (Karim, 30/11 : « un entraînement au calcul mental qui permette de faire le problème ») : le calcul mental de 10h50 prépare
+    // la séance de 11h (ma-s2-nombres, séance 2 : mesurer des segments avec la bande-unité, lire 1 u + 3/4 u sur la demi-droite).
+    // Le geste : regrouper les parts pour faire des unités (4 quarts = 1 unité ; 7/4 = 1 + 3/4). La correction montre les bandes, unité après unité.
+    { nom: "Exercice 4", consigne: "Combien d'unités ? Je regroupe les parts", items: [
+      { l: "a", g: { q: "1 = " + F("…", 4), r: corrPizza(4, 4, "1 = " + F(4, 4)) }, d: { q: "1 = " + F("…", 8), r: corrPizza(8, 8, "1 = " + F(8, 8)) } },
+      { l: "b", g: { q: "2 = " + F("…", 4), r: corrPizza(8, 4, "2 = " + F(8, 4)) }, d: { q: "2 = " + F("…", 3), r: corrPizza(6, 3, "2 = " + F(6, 3)) } },
+      { l: "c", g: { q: F(5, 4) + " = 1 + …", r: corrPizza(5, 4, F(5, 4) + " = 1 + " + F(1, 4)) }, d: { q: F(11, 8) + " = 1 + …", r: corrPizza(11, 8, F(11, 8) + " = 1 + " + F(3, 8)) } },
+      { l: "d", g: { q: F(7, 4) + " = 1 + …", r: corrPizza(7, 4, F(7, 4) + " = 1 + " + F(3, 4)) }, d: { q: F(13, 8) + " = 1 + …", r: corrPizza(13, 8, F(13, 8) + " = 1 + " + F(5, 8)) } },
+      { l: "e", g: { q: "1 + " + F(1, 2) + " = " + F("…", 2), r: corrPizza(3, 2, "1 + " + F(1, 2) + " = " + F(3, 2)) }, d: { q: "2 + " + F(1, 4) + " = " + F("…", 4), r: corrPizza(9, 4, "2 + " + F(1, 4) + " = " + F(9, 4)) } },
+      { l: "f", g: { q: "1 + " + F(3, 4) + " = " + F("…", 4), r: corrPizza(7, 4, "1 + " + F(3, 4) + " = " + F(7, 4)) }, d: { q: F(9, 4) + " = 2 + …", r: corrPizza(9, 4, F(9, 4) + " = 2 + " + F(1, 4)) } },
+      { l: "⭐g", g: { q: F(9, 4) + " = … + …", r: corrPizza(9, 4, F(9, 4) + " = 2 + " + F(1, 4)) }, d: { q: F(17, 8) + " = … + …", r: corrPizza(17, 8, F(17, 8) + " = 2 + " + F(1, 8)) } }
+    ] }
+,
+    // 4/12 (Karim, 3/12 : « ils ont encore pas mal de mal avec l'unité supérieure à 1 ; on a commencé sur ardoise à placer une fraction sur la droite graduée ») :
+    // le calcul mental de 10h15 prépare la séance de 10h50 (ma-s3-nombres, séance 1, remise) : entre quels entiers ? La correction : la droite de la fabrique.
+    { nom: "Exercice 5", consigne: "Entre quels nombres entiers ?", items: [
+      { l: "a", g: { q: "… &lt; " + F(5, 4) + " &lt; …", r: encadre(5, 4, 3) }, d: { q: "… &lt; " + F(7, 4) + " &lt; …", r: encadre(7, 4, 3) } },
+      { l: "b", g: { q: "… &lt; " + F(3, 2) + " &lt; …", r: encadre(3, 2, 3) }, d: { q: "… &lt; " + F(11, 8) + " &lt; …", r: encadre(11, 8, 3) } },
+      { l: "c", g: { q: "… &lt; " + F(7, 4) + " &lt; …", r: encadre(7, 4, 3) }, d: { q: "… &lt; " + F(9, 4) + " &lt; …", r: encadre(9, 4, 3) } },
+      { l: "d", g: { q: "… &lt; " + F(9, 4) + " &lt; …", r: encadre(9, 4, 3) }, d: { q: "… &lt; " + F(7, 3) + " &lt; …", r: encadre(7, 3, 3) } },
+      { l: "e", g: { q: "… &lt; " + F(5, 3) + " &lt; …", r: encadre(5, 3, 3) }, d: { q: "… &lt; " + F(17, 8) + " &lt; …", r: encadre(17, 8, 3) } },
+      { l: "⭐f", g: { q: "… &lt; " + F(11, 4) + " &lt; …", r: encadre(11, 4, 3) }, d: { q: "… &lt; " + F(13, 5) + " &lt; …", r: encadre(13, 5, 3) } }
+    ] },
+    // 7/12 : je compare deux fractions (banque, guide P2 semaine 1 séance 3 ; mémo NUM 9). g = CM1, d = CM2. Fractions de moi (ajout), dans l'ordre du guide.
+    { nom: "Exercice 6", consigne: "Je compare : <, > ou = ?", items: [
+      { l: "a", g: { q: F(3, 4) + " … " + F(5, 4), r: compare(3, 4, 5, 4, "<", "même taille de parts : 3 parts &lt; 5 parts") }, d: { q: F(7, 8) + " … " + F(5, 8), r: compare(7, 8, 5, 8, ">", "même taille de parts : 7 parts &gt; 5 parts") } },
+      { l: "b", g: { q: F(1, 2) + " … " + F(1, 4), r: compare(1, 2, 1, 4, ">", "1 part chacun : une pizza en 2 fait de plus grosses parts") }, d: { q: F(3, 4) + " … " + F(3, 8), r: compare(3, 4, 3, 8, ">", "3 parts chacun : les quarts sont plus gros que les huitièmes") } },
+      { l: "c", g: { q: F(1, 2) + " … " + F(3, 4), r: compare(1, 2, 3, 4, "<", "1/2 = 2/4, et 2/4 &lt; 3/4") }, d: { q: F(5, 4) + " … " + F(3, 2), r: compare(5, 4, 3, 2, "<", "3/2 = 6/4, et 5/4 &lt; 6/4") } },
+      { l: "d", g: { q: F(7, 4) + " … " + F(3, 2), r: compare(7, 4, 3, 2, ">", "7/4 = 1 + 3/4 et 3/2 = 1 + 1/2 : 3/4 &gt; 1/2") }, d: { q: F(9, 4) + " … " + F(5, 2), r: compare(9, 4, 5, 2, "<", "9/4 = 2 + 1/4 et 5/2 = 2 + 1/2 : 1/4 &lt; 1/2") } },
+      { l: "e", g: { q: F(5, 3) + " … " + F(5, 6), r: compare(5, 3, 5, 6, ">", "5 parts chacun : les tiers sont plus gros que les sixièmes") }, d: { q: F(3, 2) + " … " + F(4, 3), r: compare(3, 2, 4, 3, ">", "en sixièmes : 3/2 = 9/6 et 4/3 = 8/6") } },
+      { l: "⭐f", g: { q: F(9, 4) + " … " + F(8, 4), r: compare(9, 4, 8, 4, ">", "2 = 8/4, et 9/4 = 2 + 1/4") }, d: { q: F(3, 4) + " … " + F(4, 5), r: compare(3, 4, 4, 5, "<", "en vingtièmes : 3/4 = 15/20 et 4/5 = 16/20") } }
+    ] },
+    // 7/12 : le calcul mental de 10h50 prépare la séance de 11h (comparer) : plus petit, égal ou plus grand que 1 ? (ajout ; mémo NUM 9 : comparer à 1)
+    { nom: "Exercice 7", consigne: "Plus petit que 1, égal à 1, ou plus grand ?", items: [
+      { l: "a", g: { q: F(3, 4) + " … 1", r: corrPizza(3, 4, F(3, 4) + " &lt; 1") }, d: { q: F(7, 8) + " … 1", r: corrPizza(7, 8, F(7, 8) + " &lt; 1") } },
+      { l: "b", g: { q: F(5, 4) + " … 1", r: corrPizza(5, 4, F(5, 4) + " &gt; 1") }, d: { q: F(9, 8) + " … 1", r: corrPizza(9, 8, F(9, 8) + " &gt; 1") } },
+      { l: "c", g: { q: F(4, 4) + " … 1", r: corrPizza(4, 4, F(4, 4) + " = 1") }, d: { q: F(5, 6) + " … 1", r: corrPizza(5, 6, F(5, 6) + " &lt; 1") } },
+      { l: "d", g: { q: F(2, 3) + " … 1", r: corrPizza(2, 3, F(2, 3) + " &lt; 1") }, d: { q: F(6, 6) + " … 1", r: corrPizza(6, 6, F(6, 6) + " = 1") } },
+      { l: "e", g: { q: F(5, 2) + " … 1", r: corrPizza(5, 2, F(5, 2) + " &gt; 1") }, d: { q: F(11, 6) + " … 1", r: corrPizza(11, 6, F(11, 6) + " &gt; 1") } },
+      { l: "⭐f", g: { q: F(7, 4) + " … 1", r: corrPizza(7, 4, F(7, 4) + " &gt; 1") }, d: { q: F(12, 5) + " … 1", r: corrPizza(12, 5, F(12, 5) + " &gt; 1") } }
     ] }
   ];
 
@@ -177,11 +308,12 @@
     exo = e; item = it;
     var E = EXOS[exo], I = E.items[item];
     document.body.classList.remove("correction");
+    document.body.classList.toggle("ex4", exo >= 3); document.body.classList.toggle("ex5", exo === 4); document.body.classList.toggle("ex6", exo >= 5);
     el("consigne").textContent = E.consigne;
     el("exemple").innerHTML = E.exemple || "";
     el("lg").textContent = el("ld").textContent = I.l + ".";
     [["qg", I.g], ["qd", I.d]].forEach(function (c) {
-      el(c[0]).innerHTML = '<div class="texte">' + c[1].q + '</div><div class="rep' + (exo === 2 ? ' long' : '') + '">' + c[1].r + '</div>';
+      el(c[0]).innerHTML = '<div class="texte">' + c[1].q + '</div><div class="rep' + (exo >= 2 ? ' pizza' : '') + '">' + c[1].r + '</div>';
     });
     Array.prototype.forEach.call(el("onglets").children, function (b, k) { b.classList.toggle("actif", k === exo); });
     el("items").innerHTML = "";
@@ -219,7 +351,7 @@
    cacher = ce qui part dans le menu (sinon : tout ce qui, dans « .barre .droite », n'est pas un score).
    Installé par .claude/outils/menu-outil/injecter.py ; ne pas modifier dans l'outil, mais dans ce fichier. */
 (function () {
-  var CONF = {"ancre": ".barre", "cacher": ["#onglets"]};
+  var CONF = {"ancre": ".barre", "cacher": ["#onglets", "#items"]};   // 9/12 : les lettres a à f partent aussi dans ☰ (◀ ▶ suffisent)
   var st = document.createElement("style");
   st.textContent =
     ".menu-btn{width:58px; height:58px; border-radius:16px; border:2px solid rgba(0,0,0,.15); background:#fff; color:#1f2a33; font-size:2rem; line-height:1; cursor:pointer; flex:none; padding:0;}" +
@@ -254,5 +386,91 @@
 })();
 </script>
 <!-- /MENU -->
+<!-- ½ fractions écrites (début) -->
+<script>
+/* ½ Les fractions écrites comme au cahier (Karim, 3/12 : « il faut absolument qu'elles soient écrites avec le dénominateur en bas,
+   le numérateur en haut et la barre de fraction, pareil pour les APC ») : jamais « 3/4 » sur une ligne, dans aucune activité.
+   Copié tel quel dans chaque activité qui affiche des fractions (.claude/outils/activites_fractions_ecrites.js) : il guette ce qui
+   s'écrit à l'écran (texte HTML et texte des dessins SVG) et remplace chaque « a/b » par la fraction superposée.
+   Le « / » reste caché dans la fraction : le texte lu par le programme (textContent) ne change pas. */
+(function () {
+  "use strict";
+  if (window.__fractionsEcrites) return; window.__fractionsEcrites = 1;
+  var RE = /(\d+|…+|\?|_+|\.{2,})\s*\/\s*(\d+|…+|\?)(?![\d\/])/g;
+  var SAUTE = /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|TITLE|NOSCRIPT|CODE)$/;
+  var NS = "http://www.w3.org/2000/svg";
+  var ZONE = window.FRACTIONS_ZONE || "";   // Classe.html : seulement l'écran des élèves (#ec-contenu), jamais les dates de l'Agenda
+  function dansZone(n) { if (!ZONE) return true; var e = n.nodeType === 1 ? n : n.parentElement; return !!(e && e.closest && e.closest(ZONE)); }
+  var st = document.createElement("style");
+  st.textContent = ".fxe{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.02;margin:0 .1em;font-size:.82em;font-weight:inherit;white-space:nowrap}"
+    + ".fxe>.fxh{border-bottom:max(2px,.08em) solid currentColor;padding:0 .14em .04em;align-self:stretch;text-align:center}"
+    + ".fxe>.fxb{padding:.04em .14em 0}.fxe>.fxs{font-size:0;width:0;height:0;overflow:hidden;position:absolute}";
+  (document.head || document.documentElement).appendChild(st);
+  function date(txt, i) {   // « le 30/11 » : une date, pas une fraction
+    var av = txt.slice(Math.max(0, i - 4), i).toLowerCase();
+    return /(le|du|au|ce) $/.test(av) || txt.charAt(i - 1) === "/";
+  }
+  function texteHTML(n) {
+    if (!dansZone(n)) return;
+    var t = n.nodeValue; RE.lastIndex = 0; if (!RE.test(t)) return; RE.lastIndex = 0;
+    var frag = document.createDocumentFragment(), k = 0, m, touche = false;
+    while ((m = RE.exec(t))) {
+      if (date(t, m.index)) continue;
+      touche = true;
+      if (m.index > k) frag.appendChild(document.createTextNode(t.slice(k, m.index)));
+      var s = document.createElement("span"); s.className = "fxe";
+      s.innerHTML = '<span class="fxh"></span><span class="fxs">/</span><span class="fxb"></span>';
+      s.firstChild.textContent = m[1]; s.lastChild.textContent = m[2];
+      frag.appendChild(s); k = m.index + m[0].length;
+    }
+    if (!touche) return;
+    if (k < t.length) frag.appendChild(document.createTextNode(t.slice(k)));
+    n.parentNode.replaceChild(frag, n);
+  }
+  function texteSVG(el) {   // <text>3/4</text> → le numérateur, la barre, le dénominateur, centrés au même endroit
+    if (el.getAttribute("data-fxe") || el.children.length || !dansZone(el)) return;
+    var t = el.textContent, m = /^\s*(\d+|…+|\?)\s*\/\s*(\d+|…+|\?)\s*$/.exec(t);
+    if (!m) return;
+    var fs = parseFloat(el.getAttribute("font-size") || getComputedStyle(el).fontSize) || 20;
+    var x = parseFloat(el.getAttribute("x") || 0), y = parseFloat(el.getAttribute("y") || 0);
+    var anc = el.getAttribute("text-anchor") || getComputedStyle(el).textAnchor || "start";
+    var f = fs * 0.8, larg = Math.max(m[1].length, m[2].length) * f * 0.62 + f * 0.3;
+    var cx = anc === "middle" ? x : anc === "end" ? x - larg / 2 : x + larg / 2;
+    var g = document.createElementNS(NS, "g"); g.setAttribute("data-fxe", "1");
+    var haut = el.cloneNode(false), bas = el.cloneNode(false);
+    [haut, bas].forEach(function (e) { e.setAttribute("data-fxe", "1"); e.setAttribute("font-size", f); e.setAttribute("text-anchor", "middle"); e.setAttribute("x", cx); e.removeAttribute("dx"); });
+    var yBarre = y - fs * 0.32;
+    haut.setAttribute("y", yBarre - f * 0.14); haut.textContent = m[1];
+    bas.setAttribute("y", yBarre + f * 0.86); bas.textContent = m[2];
+    var l = document.createElementNS(NS, "line");
+    l.setAttribute("x1", cx - larg / 2); l.setAttribute("x2", cx + larg / 2); l.setAttribute("y1", yBarre); l.setAttribute("y2", yBarre);
+    l.setAttribute("stroke", el.getAttribute("fill") || getComputedStyle(el).fill || "#17252b"); l.setAttribute("stroke-width", Math.max(2, fs * 0.07)); l.setAttribute("stroke-linecap", "round");
+    g.appendChild(haut); g.appendChild(l); g.appendChild(bas);
+    el.parentNode.replaceChild(g, el);
+  }
+  function parcourt(racine) {
+    if (!racine) return;
+    if (racine.nodeType === 3) { var p = racine.parentNode; if (p && !SAUTE.test(p.nodeName) && !(p.closest && p.closest("svg, .fxe, [contenteditable]"))) texteHTML(racine); else if (p && p.nodeName.toLowerCase() === "text") texteSVG(p); return; }
+    if (racine.nodeType !== 1 || SAUTE.test(racine.nodeName) || racine.isContentEditable) return;
+    if (racine.nodeName.toLowerCase() === "text") { texteSVG(racine); return; }
+    if (racine.classList && racine.classList.contains("fxe")) return;
+    var svgs = racine.querySelectorAll ? racine.querySelectorAll("text:not([data-fxe])") : [];
+    for (var i = 0; i < svgs.length; i++) texteSVG(svgs[i]);
+    var w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, null), n, a = [];
+    while ((n = w.nextNode())) { var q = n.parentNode; if (q && !SAUTE.test(q.nodeName) && !(q.closest && q.closest("svg, .fxe, [contenteditable]"))) a.push(n); }
+    a.forEach(texteHTML);
+  }
+  var occupe = false;
+  function lance() {
+    parcourt(document.body);
+    new MutationObserver(function (ms) {
+      if (occupe) return; occupe = true;
+      try { ms.forEach(function (m) { if (m.type === "characterData") parcourt(m.target); else m.addedNodes.forEach(parcourt); }); } finally { occupe = false; }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.body) lance(); else document.addEventListener("DOMContentLoaded", lance);
+})();
+</script>
+<!-- ½ fractions écrites (fin) -->
 </body>
 </html>

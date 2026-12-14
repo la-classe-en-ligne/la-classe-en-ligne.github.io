@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🔷 Le cube en origami</title>
+<!--
+  🔷 Le cube en origami (Karim, 2/12 : « origami modulaire ? un pliage simple, de tous, qui, assemblé, fait un truc bien »). Le module Sonobe (pliage
+  traditionnel japonais, attribué à Mitsunobu Sonobe) : un carré de papier, six plis, un module ; six modules s'emboîtent en un cube, sans colle.
+  Une étape par écran, dessinée (schémas faits par moi, ajout) : le pli à faire en pointillés, une flèche qui montre où va le papier.
+  ◀ ▶ (ou les flèches du clavier) ; #1 … #8 ouvre une étape ; #cube ouvre l'assemblage.
+  Programme d'arts plastiques, cycle 3 : « L'espace en trois dimensions : expérimentation du travail en volume (modelage, assemblage, construction…) » ;
+  « Identifier et assumer sa part de responsabilité dans un processus coopératif de création ».
+-->
+<style>
+* { box-sizing:border-box; }
+html,body { margin:0; height:100%; overflow:hidden; background:#f3f7f8; font-family:"Segoe UI",Calibri,Arial,sans-serif; color:#17252b; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+#scene { position:absolute; width:1920px; height:1080px; transform-origin:0 0; }
+#barre { position:absolute; top:0; left:0; right:0; height:84px; display:flex; align-items:center; gap:18px; padding:0 34px; background:#fff; border-bottom:3px solid #e0e7ea; }
+#barre h1 { margin:0; font-size:38px; font-weight:800; color:#1f7a8c; }
+#points { margin-left:auto; display:flex; gap:10px; }
+#points span { width:24px; height:24px; border-radius:50%; background:#cfd8dc; cursor:pointer; }
+#points span.on { background:#1f7a8c; transform:scale(1.25); }
+#points span.vu { background:#80cbc4; }
+#consigne { position:absolute; top:104px; left:60px; right:60px; text-align:center; font-size:46px; font-weight:700; line-height:1.2; min-height:112px; }
+#consigne .n { display:inline-block; min-width:64px; height:64px; line-height:64px; border-radius:50%; background:#1f7a8c; color:#fff; margin-right:16px; font-size:38px; vertical-align:4px; }
+#dessin { position:absolute; top:240px; left:310px; width:1300px; height:800px; }
+#dessin svg { width:100%; height:100%; }
+.nav { position:absolute; top:520px; width:150px; height:150px; border-radius:50%; border:0; background:#1f7a8c; color:#fff; font-size:70px; cursor:pointer; box-shadow:0 8px 20px rgba(0,0,0,.2); }
+.nav:disabled { background:#cfd8dc; box-shadow:none; cursor:default; }
+#avant { left:60px; } #apres { right:60px; }
+#astuce { position:absolute; left:60px; bottom:24px; font-size:28px; color:#546e7a; max-width:1500px; }
+.pli { stroke:#17252b; stroke-width:.06; stroke-dasharray:.22 .14; animation:pointille 1s linear infinite; fill:none; }
+@keyframes pointille { to { stroke-dashoffset:-.72; } }
+.marque { stroke:#90a4ae; stroke-width:.03; fill:none; }
+.bord { stroke:#17252b; stroke-width:.06; stroke-linejoin:round; }
+.fleche { stroke:#e65100; stroke-width:.09; fill:none; stroke-linecap:round; }
+.fleche-g { animation:battre 1.4s ease-in-out infinite; }
+@keyframes battre { 50% { opacity:.35; } }
+.etiq { font-size:.42px; font-weight:700; fill:#17252b; font-family:"Segoe UI",Arial; }
+</style>
+</head>
+<body>
+<div id="scene">
+  <div id="barre"><h1>🔷 Le cube en origami</h1><div id="points"></div></div>
+  <div id="consigne"></div>
+  <div id="dessin"></div>
+  <button class="nav" id="avant">◀</button><button class="nav" id="apres">▶</button>
+  <div id="astuce"></div>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+// le carré de papier : 8 × 8 unités ; x vers la droite, y vers le bas. Couleur dessous (le côté coloré), blanc dessus.
+const C = "#e53935", B = "#ffffff";
+const P = pts => pts.map(p => p.join(",")).join(" ");
+const poly = (pts, f, cl) => '<polygon class="' + (cl || "bord") + '" points="' + P(pts) + '" fill="' + f + '"/>';
+const ligne = (a, b, cl) => '<line class="' + cl + '" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"/>';
+// une flèche courbe de a vers b (la pointe en b)
+const fleche = (a, b, courbe) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], k = courbe || .35;
+  const cx = mx - dy * k, cy = my + dx * k, ang = Math.atan2(b[1] - cy, b[0] - cx), t = .38;
+  const p1 = [b[0] - t * Math.cos(ang - .45), b[1] - t * Math.sin(ang - .45)], p2 = [b[0] - t * Math.cos(ang + .45), b[1] - t * Math.sin(ang + .45)];
+  return '<g class="fleche-g"><path class="fleche" d="M' + a + " Q" + cx + "," + cy + " " + b + '"/><path class="fleche" d="M' + p1 + " L" + b + " L" + p2 + '"/></g>'; };
+const svg = (vb, s) => '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg">' + s + "</svg>";
+const VB = "-5 -0.6 18 9.2";
+const ETAPES = [
+  { c: "Je pose mon carré, la couleur en dessous. Je le plie en deux, puis je le déplie.", a: "Je marque bien le pli avec l'ongle : tous les plis serviront.",
+    d: () => svg(VB, poly([[0,0],[8,0],[8,8],[0,8]], B) + ligne([4,-.3], [4,8.3], "pli") + fleche([.6,4], [7.4,4], .3)) },
+  { c: "Je plie les deux bords jusqu'au pli du milieu.", a: "Les deux bords se touchent au milieu, sans se chevaucher.",
+    d: () => svg(VB, poly([[0,0],[8,0],[8,8],[0,8]], B) + ligne([4,0], [4,8], "marque") + ligne([2,-.3], [2,8.3], "pli") + ligne([6,-.3], [6,8.3], "pli")
+      + fleche([.4,3], [3.6,3], .35) + fleche([7.6,5], [4.4,5], .35)) },
+  { c: "Je plie deux petits coins jusqu'au milieu : en bas à gauche, en haut à droite.", a: "Seulement le rabat : le petit coin vient se poser sur le pli du milieu.",
+    d: () => svg(VB, poly([[2,0],[4,0],[4,8],[2,8]], C) + poly([[4,0],[6,0],[6,8],[4,8]], C) + ligne([2,6], [4,8], "pli") + ligne([4,0], [6,2], "pli")
+      + fleche([2.25,7.75], [3.6,6.4], .4) + fleche([5.75,.25], [4.4,1.6], .4)) },
+  { c: "Je plie deux grands coins : celui d'en bas monte jusqu'au bord droit, celui d'en haut descend jusqu'au bord gauche.", a: "Le bas du papier se pose le long du bord droit ; le haut, le long du bord gauche.",
+    d: () => svg(VB, poly([[2,0],[4,0],[4,8],[2,6]], C) + poly([[4,0],[6,2],[6,8],[4,8]], C) + poly([[2,6],[4,8],[2,8]], "#ffcdd2") + poly([[4,0],[6,0],[6,2]], "#ffcdd2")
+      + ligne([2,4], [6,8], "pli") + ligne([2,0], [6,4], "pli") + fleche([2.5,7.6], [5.6,4.6], .3) + fleche([5.5,.4], [2.4,3.4], .3)) },
+  { c: "Je déplie les grands coins. Je les replie en les glissant SOUS les rabats.", a: "C'est l'étape difficile : j'ouvre un peu le rabat avec le doigt, le coin passe dessous.",
+    d: () => svg(VB, poly([[2,0],[6,4],[6,8],[2,4]], C) + ligne([4,2], [4,6], "marque")
+      + '<polygon points="' + P([[2,4],[6,8],[4,8]]) + '" fill="none" stroke="#e65100" stroke-width=".05" stroke-dasharray=".12 .1"/>'
+      + '<polygon points="' + P([[2,0],[6,4],[4,0]]) + '" fill="none" stroke="#e65100" stroke-width=".05" stroke-dasharray=".12 .1"/>'
+      + '<text class="etiq" x="7" y="7.2">le coin passe</text><text class="etiq" x="7" y="7.75">sous le rabat</text>') },
+  { c: "Je retourne mon module. Je plie chaque pointe sur le coin d'en face, puis je déplie.", a: "Les deux plis dessinent un carré au milieu : ce sera une face du cube.",
+    d: () => svg(VB, poly([[6,0],[6,4],[2,8],[2,4]], C) + ligne([4,2], [6,4], "pli") + ligne([2,4], [4,6], "pli")
+      + fleche([5.8,.5], [2.4,4], -.35) + fleche([2.2,7.5], [5.6,4], -.35)) },
+  { c: "Mon module est prêt : un carré au milieu, et deux pointes. Je plie le deuxième pareil.", a: "Je mets mes deux modules à plat sur la table, bien marqués.",
+    d: () => svg(VB, poly([[2,4],[4,2],[6,4],[4,6]], C) + poly([[4,2],[6,0],[6,4]], "#ef9a9a") + poly([[2,4],[4,6],[2,8]], "#ef9a9a")
+      + '<text class="etiq" x="3.15" y="4.15">le carré</text><text class="etiq" x="6.4" y="1.2">une pointe</text><text class="etiq" x="-1.9" y="7.6">une pointe</text>') },
+  { c: "Par trois, on assemble six modules : chaque pointe entre dans une poche. Un cube !", a: "Les poches sont les fentes sous les rabats. À chaque coin du cube, trois modules se rencontrent. Deux modules de la même couleur vont face à face.",
+    d: () => { const iso = (x, y, z) => [6 + (x - y) * 1.7, 4.4 + (x + y) * 1 - z * 2.1];
+      const face = (pts, f) => poly(pts.map(p => iso(...p)), f);
+      const diag = (a, b) => ligne(iso(...a), iso(...b), "marque");
+      return svg(VB, face([[0,0,2],[2,0,2],[2,2,2],[0,2,2]], "#e53935") + face([[2,0,0],[2,2,0],[2,2,2],[2,0,2]], "#1e88e5") + face([[0,2,0],[2,2,0],[2,2,2],[0,2,2]], "#fdd835")
+        + diag([0,0,2], [2,2,2]) + diag([2,0,0], [2,2,2]) + diag([0,2,2], [2,2,0])
+        + '<text class="etiq" x="-4.6" y="8.2">6 modules · 3 couleurs · sans colle</text>'); } }
+];
+let n = 0; const vus = new Set();
+function montre(k) {
+  n = Math.max(0, Math.min(ETAPES.length - 1, k)); vus.add(n); const e = ETAPES[n];
+  $("consigne").innerHTML = '<span class="n">' + (n + 1) + "</span>" + e.c; $("dessin").innerHTML = e.d(); $("astuce").textContent = "💡 " + e.a;
+  $("avant").disabled = n === 0; $("apres").disabled = n === ETAPES.length - 1;
+  $("points").innerHTML = ETAPES.map((_, i) => '<span class="' + (i === n ? "on" : vus.has(i) ? "vu" : "") + '" data-i="' + i + '"></span>').join("");
+  $("points").querySelectorAll("span").forEach(s => s.onclick = () => montre(+s.dataset.i));
+  history.replaceState(null, "", "#" + (n === ETAPES.length - 1 ? "cube" : n + 1));
+}
+$("avant").onclick = () => montre(n - 1); $("apres").onclick = () => montre(n + 1);
+addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === " ") montre(n + 1); if (e.key === "ArrowLeft") montre(n - 1); });
+function ajuste() { const e = Math.min(innerWidth / 1920, innerHeight / 1080), s = $("scene"); s.style.transform = "scale(" + e + ")"; s.style.left = ((innerWidth - 1920 * e) / 2) + "px"; s.style.top = ((innerHeight - 1080 * e) / 2) + "px"; }
+addEventListener("resize", ajuste); ajuste();
+const h = location.hash.slice(1); montre(h === "cube" ? ETAPES.length - 1 : (+h || 1) - 1);
+</script>
+</body>
+</html>

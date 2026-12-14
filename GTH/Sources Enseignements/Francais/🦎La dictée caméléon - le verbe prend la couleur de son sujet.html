@@ -32,6 +32,7 @@ html,body { margin:0; height:100%; background:var(--fond); color:var(--encre); f
 .ph .cams .cameleon { font-size:62px; }
 .ph .suj { padding:0 4px; border-bottom:8px solid currentColor; }
 .ph.sg .suj, .ph.sg .fin { color:var(--sg); } .ph.pl .suj, .ph.pl .fin { color:var(--pl); }
+.ph .cdn { color:#90a4ae; }
 .ph .trou { display:inline-block; min-width:130px; border-bottom:6px dashed #b0bec5; color:transparent; }
 .ph .fin.pose { display:inline-block; animation:pose .5s ease; }
 @keyframes pose { 0%{transform:scale(1.6)} 100%{transform:none} }
@@ -62,7 +63,7 @@ html,body { margin:0; height:100%; background:var(--fond); color:var(--encre); f
 </head>
 <body>
 <div id="haut"><span id="cam-titre"></span><h1>La dictée caméléon</h1>
-  <div class="ong"><button data-o="n4-ardoise">À l'ardoise</button><button data-o="n4-cahier">Au cahier du jour</button><button data-o="n3">Jeudi 26</button></div></div>
+  <div class="ong"><button data-o="n5-ardoise">À l'ardoise</button><button data-o="n5-cahier">Au cahier du jour</button><button data-o="n4-cahier">Vendredi 27</button></div></div>
 <div id="phrases"></div>
 <div id="outil"></div>
 <div id="bas"><button id="avant">◀</button><div class="points" id="points"></div><button id="go">▶ Le groupe</button><button id="apres">▶▶</button></div>
@@ -130,6 +131,19 @@ const GROUPES = [
 const NOM_P = ["1re personne du singulier", "2e personne du singulier", "3e personne du singulier", "1re personne du pluriel", "2e personne du pluriel", "3e personne du pluriel"];
 // une paire : [avant, sujet 1, radical, fin 1, suite, sujet 2, fin 2, infinitif, groupe (0, 1, 2), personne 1, personne 2]
 const P = {
+  // lundi 30/11 : la n° 5 (Karim, 29/11, progression validée) : 1er et 2e groupe ; le sujet devient un groupe nominal plus long (nom + complément du nom).
+  // Pour accorder, je trouve le nom noyau : « Le chien de Léo et Nina » → le chien → il → -e (le piège : Léo et Nina ne sont pas le sujet).
+  // Le pluriel se fait par « et » (pas d'accord du GN à écrire en plus : la difficulté de trop du 23/11).
+  "n5-ardoise": [
+    ["", "Le chat de Léo", "jou", "e", ".", "Le chat et le chien de Léo", "ent", "jouer", 0, 2, 5],
+    ["", "Il", "saut", "e", ".", "Le chien de Léo et Nina", "e", "sauter", 0, 2, 2]
+  ],
+  "n5-cahier": [
+    ["", "La sœur de Tom", "grand", "it", ".", "La sœur et le frère de Tom", "issent", "grandir", 1, 2, 5],
+    ["", "Elles", "chois", "issent", " un livre.", "La maîtresse de Léo et Nina", "it", "choisir", 1, 5, 2],
+    ["", "Le chat de Léa", "mang", "e", ".", "Le chat et la chienne de Léa", "ent", "manger", 0, 2, 5],
+    ["Défi · ", "Il", "roug", "it", ".", "Le frère de Margot et Sami", "it", "rougir", 1, 2, 2]
+  ],
   "n4-ardoise": [
     ["", "Il", "chant", "e", ".", "Ils", "ent", "chanter", 0, 2, 5],
     ["", "Elle", "grand", "it", ".", "Elles", "issent", "grandir", 1, 2, 5]
@@ -147,7 +161,7 @@ const P = {
     ["Défi · ", "Tu", "rempl", "is", " le verre.", "Vous", "issez", "remplir", 1, 1, 4]
   ]
 };
-let o = "n4-ardoise", i = 0, etape = 0, ctx = null;
+let o = "n5-ardoise", i = 0, etape = 0, ctx = null;
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const pron = (s, p) => /^(je|tu|il|elle|nous|vous|ils|elles)$/i.test(s) ? "" : "= " + ["je", "tu", "il", "nous", "vous", "ils"][p] + " · ";
@@ -184,11 +198,14 @@ function dessiner() {
   document.querySelectorAll(".ong button").forEach(b => b.classList.toggle("on", b.dataset.o === o));
   $("fleches").innerHTML = ""; $("outil").innerHTML = "";
   const L = P[o], [av, s1, rad, f1, suite, s2, f2, inf, g, p1, p2] = L[i];
-  const n2 = /^(nous|vous|ils|elles)$/i.test(s2) || / et /.test(s2) ? 2 : 1;
+  // 29/11 : la couleur suit la PERSONNE, pas la place de la phrase (« Le chien de Léo et Nina saute » : singulier, 1 caméléon vert) ;
+  // un sujet long : seul le nom noyau est souligné et coloré, le complément du nom reste en gris
+  const cl = k => k < 3 ? "sg" : "pl", cam = k => k < 3 ? C("vert", 1) : C("orange", 2);
+  const suj = (x, id) => { const m = x.match(/^(.+?)( (?:de|du|des|d') .+)$/); return m ? '<span class="suj" id="' + id + '">' + esc(m[1]) + '</span><span class="cdn">' + esc(m[2]) + "</span>" : '<span class="suj" id="' + id + '">' + esc(x) + "</span>"; };
   $("phrases").innerHTML =
-    '<div class="ph sg"><span class="cams">' + C("vert", 1) + '</span><span>' + esc(av) + '<span class="suj" id="suj1">' + esc(s1) + '</span> ' + esc(rad) + '<span class="fin">' + esc(f1) + '</span>' + esc(suite) + '</span>'
+    '<div class="ph ' + cl(p1) + '"><span class="cams">' + cam(p1) + '</span><span>' + esc(av) + suj(s1, "suj1") + ' ' + esc(rad) + '<span class="fin">' + esc(f1) + '</span>' + esc(suite) + '</span>'
     + '</div>'
-    + '<div class="ph pl"><span class="cams">' + C("orange", n2) + '</span><span>' + esc(av) + '<span class="suj" id="suj2">' + esc(s2) + '</span> ' + esc(rad)
+    + '<div class="ph ' + cl(p2) + '"><span class="cams">' + cam(p2) + '</span><span>' + esc(av) + suj(s2, "suj2") + ' ' + esc(rad)
     + (etape >= 3 ? '<span class="fin" id="fin2">' + esc(f2) + '</span>' : '<span class="trou" id="trou">' + esc(f2) + '</span>') + esc(suite) + '</span>'
     + '</div>';
   $("points").innerHTML = L.map((_, k) => '<span class="' + (k === i ? "ici" : "") + '"></span>').join("");
@@ -203,7 +220,7 @@ function dessiner() {
   if (etape >= 2) {
     const rx = Math.max(20, Math.min(x0 - 165, innerWidth - 360));
     out.insertAdjacentHTML("beforeend", '<div id="roue" class="cache" style="left:' + rx + 'px;top:' + (gy - 10) + 'px">' + roue(G, p1) + '</div>'
-      + '<div style="position:absolute;' + (rx + 350 + 560 < innerWidth ? 'left:' + (rx + 350) + 'px' : 'right:' + (innerWidth - rx + 20) + 'px;text-align:right') + ';top:' + (gy + 110) + 'px;font-size:30px;line-height:1.5;white-space:nowrap"><div style="color:var(--pl);font-weight:700">« ' + esc(s2) + ' » ' + pron(s2, p2) + NOM_P[p2] + '</div><div style="color:var(--sg)">« ' + esc(s1) + ' » ' + pron(s1, p1) + NOM_P[p1] + '</div></div>');
+      + '<div style="position:absolute;' + (rx + 350 + 560 < innerWidth ? 'left:' + (rx + 350) + 'px' : 'right:' + (innerWidth - rx + 20) + 'px;text-align:right') + ';top:' + (gy + 110) + 'px;font-size:30px;line-height:1.5;white-space:nowrap"><div style="color:' + (p2 < 3 ? "var(--sg)" : "var(--pl)") + ';font-weight:700">« ' + esc((s2.match(/^(.+?) (?:de|du|des|d') /) || [, s2])[1]) + ' » ' + pron(s2, p2) + NOM_P[p2] + '</div><div style="color:var(--sg)">« ' + esc(s1) + ' » ' + pron(s1, p1) + NOM_P[p1] + '</div></div>');
     requestAnimationFrame(() => { $("roue").classList.remove("cache"); setTimeout(() => { const f = $("fente"); if (f) f.style.transform = "rotate(" + (p2 * 60) + "deg)"; }, etape === 2 ? 500 : 0); });
     if (etape >= 3) { const f = $("fente"); f.style.transition = "none"; f.style.transform = "rotate(" + (p2 * 60) + "deg)"; }
   }
@@ -230,7 +247,7 @@ $("go").onclick = avancer; $("phrases").onclick = avancer;
 $("avant").onclick = () => { if (etape > 0) etape = 0; else if (i > 0) i--; dessiner(); };
 $("apres").onclick = () => { if (i < P[o].length - 1) { i++; etape = 0; dessiner(); } };
 document.querySelectorAll(".ong button").forEach(b => b.onclick = () => { location.hash = b.dataset.o; });
-function lien() { const h = decodeURIComponent(location.hash.slice(1)); o = P[h] ? h : "n4-ardoise"; i = 0; etape = 0; dessiner(); }
+function lien() { const h = decodeURIComponent(location.hash.slice(1)); o = P[h] ? h : "n5-ardoise"; i = 0; etape = 0; dessiner(); }
 window.addEventListener("hashchange", lien); window.addEventListener("resize", dessiner); lien();
 </script>
 </body>

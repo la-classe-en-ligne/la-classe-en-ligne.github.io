@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🔍 The hidden picture · Noël</title>
+<!-- 5/12 (Karim) : « inventer des choses visuelles : une image presque cachée dont on ne montre qu'un petit bout, à deviner ».
+     Univers : une fenêtre givrée, un soir de Noël ; derrière la vitre, une chose de Noël. On essuie la buée du doigt (un petit rond à chaque fois) ;
+     la classe dit « It's a … ! ». Onglets : Je devine (trois cartes-mots à toucher) · À l'oral (pas de cartes, le maître touche 👀 pour montrer).
+     Niveaux : #noel (les 6 mots de la séance an-s5, Classeur S05 + snowman) · #noelplus (+ bell, star, candle, gingerbread man : ajouts, à valider par Karim).
+     6/12 (Karim) : « de vraies photos, pas des émojis : un émoji du Père Noël, on voit un truc jaune » ; « trop chargé en écrit » ; « l'indice est trop petit ».
+     → photos libres de Wikimedia Commons (img-noel/, crédits en bas du fichier), ronds deux fois plus grands, presque plus de texte.
+     Le mot juste est dit à voix haute par la voix anglaise de l'ordinateur, s'il en a une. -->
+<style>
+:root { --talbot: #1f7a8c; --nuit: #10233f; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; font-family: "Segoe UI", Calibri, Arial, sans-serif; background: linear-gradient(#0d1f3a, #1d3f6e 70%, #e8f1fa 70.2%, #fff); color: #10233f; user-select: none; }
+#neige { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+header { position: relative; z-index: 3; display: flex; align-items: center; gap: 18px; padding: 10px 22px; color: #fff; }
+header h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: .5px; }
+header h1 span { color: #ffd54f; }
+.onglets { display: flex; gap: 8px; margin-left: 24px; }
+.onglets button, .niveaux button { font: inherit; font-size: 20px; padding: 6px 16px; border-radius: 22px; border: 2px solid #ffffff80; background: transparent; color: #fff; cursor: pointer; }
+.onglets button.on, .niveaux button.on { background: #fff; color: var(--nuit); border-color: #fff; font-weight: 700; }
+.coin { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 18px; }
+.niveaux { display: flex; gap: 6px; } .niveaux button { font-size: 15px; padding: 3px 10px; }
+#consigne { position: relative; z-index: 3; text-align: center; color: #fff; font-size: 40px; font-weight: 700; margin: 2px 0 8px; text-shadow: 0 2px 8px #0008; }
+main { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 46px; height: calc(100% - 210px); }
+/* la fenêtre : un cadre de bois, une guirlande, la vitre givrée */
+#fenetre { position: relative; width: min(70vh, 760px); aspect-ratio: 1; border: 26px solid #7a4a2a; border-radius: 22px; box-shadow: 0 0 0 6px #4e2e18, 0 18px 50px #0009; background: radial-gradient(circle at 50% 40%, #fff8e1, #ffe0b2 60%, #ffcc80); overflow: hidden; touch-action: none; }
+#chose img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#chose { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: min(44vh, 460px); line-height: 1; font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+#givre { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; cursor: crosshair; }
+.guirlande { position: absolute; top: 6px; left: 10px; right: 10px; height: 26px; z-index: 5; display: flex; justify-content: space-around; pointer-events: none; }
+.guirlande i { width: 16px; height: 22px; border-radius: 50%; animation: brille 1.6s infinite alternate; }
+@keyframes brille { from { opacity: .45; } to { opacity: 1; box-shadow: 0 0 14px currentColor; } }
+#cote { display: flex; flex-direction: column; gap: 22px; width: 520px; }
+.carte { font: inherit; font-size: 50px; font-weight: 700; padding: 18px 26px; border-radius: 22px; border: 4px solid #fff; background: #ffffffee; color: var(--nuit); cursor: pointer; box-shadow: 0 8px 22px #0005; text-align: left; }
+.carte:hover { border-color: #ffd54f; }
+.carte.bon { background: #2e7d32; color: #fff; } .carte.faux { background: #c62828; color: #fff; opacity: .7; }
+#verdict { min-height: 72px; font-size: 42px; font-weight: 800; color: #fff; text-align: center; text-shadow: 0 2px 8px #000a; }
+.bas { display: flex; gap: 14px; justify-content: center; }
+.bas button { font: inherit; font-size: 24px; padding: 10px 22px; border-radius: 16px; border: none; background: #ffd54f; color: var(--nuit); font-weight: 700; cursor: pointer; }
+.bas button.discret { background: #ffffffcc; }
+#indice { display: none; font-size: 26px; background: #fffde7; border-radius: 16px; padding: 12px 18px; color: #5d4037; }
+.sapin { position: fixed; bottom: 0; z-index: 1; font-size: 140px; line-height: 1; pointer-events: none; font-family: "Segoe UI Emoji", sans-serif; }
+</style>
+</head>
+<body>
+<canvas id="neige"></canvas>
+<div class="sapin" style="left:1%">🎄</div><div class="sapin" style="left:9%;font-size:100px">🎄</div><div class="sapin" style="right:2%">🎄</div><div class="sapin" style="right:11%;font-size:90px">⛄</div>
+<header>
+  <h1>🔍 The <span>hidden</span> picture</h1>
+  <div class="onglets"><button data-o="devine" class="on">Je devine</button><button data-o="oral">À l'oral</button></div>
+  <div class="coin">
+    <span title="Images trouvées dans cette partie">🎁 <b id="score">0</b></span>
+    <span title="Record : le moins de ronds essuyés pour trouver une image">🏆 <b id="record">–</b></span>
+    <div class="niveaux"><button data-n="noel" class="on">Noël</button><button data-n="noelplus">Noël +</button></div>
+  </div>
+</header>
+<div id="consigne">What's behind the window?</div>
+<main>
+  <div id="fenetre">
+    <div class="guirlande" id="guirlande"></div>
+    <div id="chose"></div>
+    <canvas id="givre"></canvas>
+  </div>
+  <div id="cote">
+    <div id="cartes" style="display:flex;flex-direction:column;gap:18px"></div>
+    <div id="verdict"></div>
+    <div class="bas">
+      <button id="voir" class="discret" title="Montrer toute l'image">👀 Show me!</button>
+      <button id="suivant">Next ➜</button>
+      <button id="btnIndice" class="discret" title="Indice">💡</button>
+    </div>
+    <div id="indice">It's a … ! · They're … !</div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+// les mots : la séance an-s5 (Classeur S05 : Christmas tree, Santa Claus, presents, reindeer, stockings ; ajout : snowman) ; Noël + : ajouts
+const MOTS = {
+  noel: [["tree", "a Christmas tree", "It's a Christmas tree!"], ["santa", "Santa Claus", "It's Santa Claus!"], ["presents", "presents", "They're presents!"],
+         ["reindeer", "a reindeer", "It's a reindeer!"], ["stockings", "stockings", "They're stockings!"], ["snowman", "a snowman", "It's a snowman!"]],
+  noelplus: [["bells", "bells", "They're bells!"], ["candle", "a candle", "It's a candle!"], ["gingerbread", "gingerbread men", "They're gingerbread men!"]]
+};
+const etat = { onglet: "devine", niveau: "noel", score: 0, ronds: 0, rondsPartie: 0, fini: false, pile: [], courant: null };
+const liste = () => etat.niveau === "noel" ? MOTS.noel : MOTS.noel.concat(MOTS.noelplus);
+const melange = L => L.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+const cleRecord = () => "hidden-picture-record-" + etat.niveau;
+
+// la voix anglaise de l'ordinateur (s'il en a une)
+function dire(t) { try { const u = new SpeechSynthesisUtterance(t), v = speechSynthesis.getVoices().find(v => /^en(-|_)GB/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/i.test(v.lang)); if (!v) return; u.voice = v; u.lang = v.lang; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+
+// la buée : un canvas givré qu'on efface au doigt
+const givre = $("givre"), g = givre.getContext("2d");
+function geler() {
+  const r = givre.getBoundingClientRect(); givre.width = r.width; givre.height = r.height;
+  g.globalCompositeOperation = "source-over";
+  const grad = g.createLinearGradient(0, 0, givre.width, givre.height); grad.addColorStop(0, "#dfeaf3"); grad.addColorStop(1, "#c7d9e8");
+  g.fillStyle = grad; g.fillRect(0, 0, givre.width, givre.height);
+  for (let n = 0; n < 900; n++) { g.fillStyle = "rgba(255,255,255," + (Math.random() * .5) + ")"; const x = Math.random() * givre.width, y = Math.random() * givre.height, s = Math.random() * 5 + 1; g.fillRect(x, y, s, s); }
+  // un petit bout montré au départ, quelque part sur la chose
+  const a = Math.random() * Math.PI * 2, d = givre.width * (.08 + Math.random() * .14);
+  essuyer(givre.width / 2 + Math.cos(a) * d, givre.height / 2 + Math.sin(a) * d, false);
+}
+function essuyer(x, y, compte = true) {
+  const R = givre.width * .13;   // 6/12 : deux fois plus grand (Karim : « l'indice est trop petit »)
+  g.globalCompositeOperation = "destination-out";
+  const rg = g.createRadialGradient(x, y, R * .55, x, y, R); rg.addColorStop(0, "rgba(0,0,0,1)"); rg.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = rg; g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2); g.fill();
+  if (compte) etat.ronds++;
+}
+let appui = false, dernier = null;
+givre.addEventListener("pointerdown", ev => { if (etat.fini) return; appui = true; const r = givre.getBoundingClientRect(); dernier = [ev.clientX - r.left, ev.clientY - r.top]; essuyer(...dernier); });
+givre.addEventListener("pointermove", ev => { if (!appui || etat.fini) return; const r = givre.getBoundingClientRect(), p = [ev.clientX - r.left, ev.clientY - r.top];
+  if (Math.hypot(p[0] - dernier[0], p[1] - dernier[1]) > givre.width * .06) { essuyer(...p); dernier = p; } });
+addEventListener("pointerup", () => appui = false);
+function degeler() { g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, givre.width, givre.height); }
+
+function nouvelle() {
+  if (!etat.pile.length) etat.pile = melange(liste());
+  etat.courant = etat.pile.pop(); etat.fini = false; etat.ronds = 0;
+  $("chose").innerHTML = '<img src="img-noel/' + etat.courant[0] + '.jpg" alt="">';
+  $("verdict").textContent = ""; $("indice").style.display = "none";
+  geler();
+  const C = $("cartes"); C.innerHTML = "";
+  if (etat.onglet === "devine") {
+    const autres = melange(liste().filter(m => m !== etat.courant)).slice(0, 2);
+    melange([etat.courant, ...autres]).forEach(m => { const b = document.createElement("button"); b.className = "carte"; b.textContent = m[1]; b.onclick = () => repondre(m, b); C.appendChild(b); });
+    $("consigne").textContent = "What's behind the window?";
+  } else $("consigne").textContent = "What's behind the window? Say it!";
+  $("voir").style.display = etat.onglet === "oral" ? "" : "none";
+}
+function trouve() {
+  etat.fini = true; degeler(); etat.score++; etat.rondsPartie += etat.ronds; $("score").textContent = etat.score;
+  $("verdict").textContent = "✅ " + etat.courant[2]; dire(etat.courant[2]);
+  // record : le moins de ronds essuyés pour une image trouvée (au niveau)
+  const r = +localStorage.getItem(cleRecord()) || Infinity; if (etat.onglet === "devine" && etat.ronds < r) { localStorage.setItem(cleRecord(), etat.ronds); }
+  montrerRecord();
+}
+function repondre(m, b) {
+  if (etat.fini) return;
+  if (m === etat.courant) { b.classList.add("bon"); trouve(); }
+  else { b.classList.add("faux"); b.disabled = true; $("verdict").textContent = "🤪 No!"; }
+}
+function montrerRecord() { const r = localStorage.getItem(cleRecord()); $("record").textContent = r === null ? "–" : r; }
+$("voir").onclick = () => { if (!etat.fini) trouve(); };
+$("suivant").onclick = nouvelle;
+$("btnIndice").onclick = () => $("indice").style.display = $("indice").style.display === "block" ? "none" : "block";
+document.querySelectorAll(".onglets button").forEach(b => b.onclick = () => { etat.onglet = b.dataset.o; document.querySelectorAll(".onglets button").forEach(x => x.classList.toggle("on", x === b)); nouvelle(); });
+document.querySelectorAll(".niveaux button").forEach(b => b.onclick = () => choisirNiveau(b.dataset.n));
+function choisirNiveau(n) { etat.niveau = MOTS[n] ? n : "noel"; etat.pile = []; etat.score = 0; $("score").textContent = 0;
+  document.querySelectorAll(".niveaux button").forEach(x => x.classList.toggle("on", x.dataset.n === etat.niveau)); montrerRecord(); nouvelle(); }
+
+// la guirlande et la neige
+["#e53935", "#fdd835", "#43a047", "#1e88e5", "#e53935", "#fdd835", "#43a047", "#1e88e5", "#e53935"].forEach((c, k) => { const i = document.createElement("i"); i.style.background = c; i.style.color = c; i.style.animationDelay = (k * .2) + "s"; $("guirlande").appendChild(i); });
+const ne = $("neige"), nc = ne.getContext("2d"); let flocons = [];
+function tailleNeige() { ne.width = innerWidth; ne.height = innerHeight; flocons = Array.from({ length: 140 }, () => ({ x: Math.random() * ne.width, y: Math.random() * ne.height, r: Math.random() * 3.5 + 1, v: Math.random() * .8 + .4, d: Math.random() * 2 })); }
+function neige() { nc.clearRect(0, 0, ne.width, ne.height); nc.fillStyle = "#fff";
+  for (const f of flocons) { f.y += f.v; f.x += Math.sin(f.y / 40 + f.d) * .5; if (f.y > ne.height) { f.y = -5; f.x = Math.random() * ne.width; } nc.beginPath(); nc.arc(f.x, f.y, f.r, 0, Math.PI * 2); nc.fill(); }
+  requestAnimationFrame(neige); }
+addEventListener("resize", () => { tailleNeige(); if (!etat.fini) geler(); });
+tailleNeige(); neige();
+// #noel, #noelplus, #oral (À l'oral, niveau Noël), #noelplus/oral
+const h = decodeURIComponent(location.hash.slice(1)).split("/");
+if (h.includes("oral")) { etat.onglet = "oral"; document.querySelectorAll(".onglets button").forEach(x => x.classList.toggle("on", x.dataset.o === "oral")); }
+choisirNiveau(h[0] === "noelplus" ? "noelplus" : "noel");
+</script>
+<!-- Crédits des photos (Wikimedia Commons) : tree « Decorated christmas tree (america) » CC0 · santa « Santa Claus at JMRC (8145235) » domaine public (recadrée, 7/12) ·
+     presents « Christmas gifts or presents » CC0 · reindeer « Reindeer Ljungris October 2014 02 » CC BY-SA 4.0 · stockings « Stockings Hung by the Fireplace with Care » CC BY-SA 4.0 ·
+     snowman « Bonhomme de neige 2 » CC BY-SA 4.0 · bells « Sleigh Bells » CC BY-SA 3.0 · candle « Candle flame closeup » CC BY 4.0 · gingerbread « Gingerbread men » CC BY 2.0 -->
+</body>
+</html>

@@ -30,6 +30,7 @@ html,body { margin:0; height:100%; overflow:hidden; background:#fff; font-family
 .l { position:relative; }
 .tombe { display:inline-block; }
 .coupe { position:absolute; width:0; }
+#trace { position:absolute; width:8px; margin-left:-4px; background:#e53935; border-radius:4px; box-shadow:0 0 12px #e53935; pointer-events:none; z-index:40; }
 .coupe::before { content:""; position:absolute; left:-22px; width:44px; top:0; bottom:0; cursor:pointer; z-index:2; }
 .coupe:hover::after, .coupe.vise::after { content:""; position:absolute; left:-2px; top:10px; bottom:0; border-left:4px dashed #90a4ae; }
 .fin { color:#1565c0; }   /* Karim, 21/11 : le bleu suffit, pas de soulignement */
@@ -71,29 +72,42 @@ html,body { margin:0; height:100%; overflow:hidden; background:#fff; font-family
   <div id="tableau"></div>
   <div id="pers"></div>
   <button id="encore">↺ Recommencer</button>
-  <button id="suite">▶</button>
+  <button id="suite" hidden style="display:none">▶</button><!-- 9/12 (Karim) : plus de bouton ▶ : on coupe du doigt, on glisse la terminaison -->
 </div>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
 // les verbes des dictées de morceaux (21/11) ; g : le groupe
-const VERBES = { jouer: 1, regarder: 1, crier: 1, chanter: 1, saluer: 1, fermer: 1, arriver: 1, sauter: 1, parler: 1, couper: 1, finir: 2, grandir: 2, applaudir: 2, choisir: 2, remplir: 2, rougir: 2, "obéir": 2, aller: 1 };
+const VERBES = { jouer: 1, regarder: 1, crier: 1, chanter: 1, saluer: 1, fermer: 1, arriver: 1, sauter: 1, parler: 1, couper: 1, finir: 2, grandir: 2, applaudir: 2, choisir: 2, remplir: 2, rougir: 2, "obéir": 2, aller: 1, "être": 3, avoir: 3 };
+// Karim, 3/12 : « tu ajoutes l'imparfait, pour être et avoir notamment, et les verbes du 1er groupe ». Le 3e mot de l'adresse donne le temps :
+// #jouer/nous/imparfait, #être/je/imparfait. À l'imparfait, tous les verbes ont les mêmes terminaisons (-ais, -ais, -ait, -ions, -iez, -aient) ;
+// le 2e groupe garde -iss- (nous finissions) ; être est à part : radical ét- à apprendre (j'étais ; Karim, 5/12 : jamais « le ê devient é ») ; avoir se coupe après av- (j'avais).
+// À l'étape des terminaisons, deux colonnes : le présent (le piège) et l'imparfait. Être et avoir n'existent qu'en mode imparfait (au présent, ils sont à part).
 // Karim, 25/11 : « le verbe aller, on peut aussi le faire dans l'activité, comme un verbe du 1er groupe, et montrer que ça ne fonctionne pas de la même manière »
 // aller se coupe comme un verbe en -er ; quand on colle la terminaison, l'activité montre la vraie forme : seuls nous et vous suivent la règle.
 const IRR = { aller: { je: "vais", tu: "vas", il: "va", elle: "va", nous: "allons", vous: "allez", ils: "vont", elles: "vont" } };
 const PERS = ["je", "tu", "il", "elle", "nous", "vous", "ils", "elles"];
 const TERM = { 1: { je: "e", tu: "es", il: "e", elle: "e", nous: "ons", vous: "ez", ils: "ent", elles: "ent" },
                2: { je: "is", tu: "is", il: "it", elle: "it", nous: "issons", vous: "issez", ils: "issent", elles: "issent" } };
-let V = "jouer", P = "nous", E = 0;
-const g = () => VERBES[V], rad = () => V.slice(0, -2), fin = () => V.slice(-2);
-const elide = (p, r) => p === "je" && /^[aeiouyh]/.test(r) ? "j'" : p;
+const IMP = { je: "ais", tu: "ais", il: "ait", elle: "ait", nous: "ions", vous: "iez", ils: "aient", elles: "aient" };
+const TERM_IMP = { 1: IMP, 3: IMP, 2: Object.fromEntries(Object.entries(IMP).map(([p, t]) => [p, "iss" + t])) };
+let V = "jouer", P = "nous", E = 0, TPS = "pres";
+const FIN3 = { "être": "re", avoir: "oir" };
+const g = () => VERBES[V], fin = () => FIN3[V] || V.slice(-2), rad = () => V.slice(0, V.length - fin().length);
+const radC = () => TPS === "imp" && V === "être" ? "ét" : rad();   // le radical auquel on colle la terminaison
+const term = p => (TPS === "imp" ? TERM_IMP : TERM)[g()][p];
+const H = (v, p) => v + "/" + p + (TPS === "imp" ? "/imparfait" : "");
+const NOMG = () => g() === 1 ? "1er groupe" : g() === 2 ? "2e groupe" : "un verbe à part";
+const pronH = x => '<span class="pron"' + (x.endsWith("'") ? ' style="margin-right:0"' : "") + ">" + x + "</span>";   // j'avais : pas d'espace après l'apostrophe (3/12)
+const elide = (p, r) => p === "je" && /^[aeiouyhéèêâîô]/.test(r) ? "j'" : p;
 function choix() {
   // Karim, 21/11 : les 18 boutons saturaient l'écran ; un seul petit bouton « jouer · nous ▾ », le choix se déplie quand je le touche
-  $("quoi").textContent = V + " · " + P + " ▾";
-  $("choix").innerHTML = '<div>' + Object.keys(VERBES).map(v => '<button data-v="' + v + '" class="' + (v === V ? "on" : "") + '">' + v + '</button>').join("") + '</div><div>'
+  $("quoi").textContent = V + " · " + P + (TPS === "imp" ? " · imparfait" : "") + " ▾";
+  $("choix").innerHTML = '<div><button data-t="pres" class="' + (TPS === "pres" ? "on" : "") + '">présent</button><button data-t="imp" class="' + (TPS === "imp" ? "on" : "") + '">imparfait</button></div><div>' + Object.keys(VERBES).filter(v => TPS === "imp" || VERBES[v] !== 3).map(v => '<button data-v="' + v + '" class="' + (v === V ? "on" : "") + '">' + v + '</button>').join("") + '</div><div>'
     + PERS.map(p => '<button data-p="' + p + '" class="' + (p === P ? "on" : "") + '">' + p + '</button>').join("") + '</div>';
-  $("choix").querySelectorAll("[data-v]").forEach(b => b.onclick = () => { location.hash = b.dataset.v + "/" + P; });
-  $("choix").querySelectorAll("[data-p]").forEach(b => b.onclick = () => { location.hash = V + "/" + b.dataset.p; });
+  $("choix").querySelectorAll("[data-v]").forEach(b => b.onclick = () => { location.hash = H(b.dataset.v, P); });
+  $("choix").querySelectorAll("[data-p]").forEach(b => b.onclick = () => { location.hash = H(V, b.dataset.p); });
+  $("choix").querySelectorAll("[data-t]").forEach(b => b.onclick = () => { const v = b.dataset.t === "pres" && VERBES[V] === 3 ? "jouer" : V; location.hash = v + "/" + P + (b.dataset.t === "imp" ? "/imparfait" : ""); });
 }
 // le mot, lettre par lettre ; entre deux lettres, une zone où l'on peut couper
 // Karim, 21/11 : « le verbe a ses lettres séparées, ça fait pas naturel » : le mot s'écrit d'un seul trait (le radical, puis la fin en bleu) ;
@@ -106,32 +120,68 @@ function zonesDeCoupe() {
   for (let i = 1; i < V.length; i++) {
     const a = pos(i - 1), b = pos(i), x = ((a.right + b.left) / 2 - r0.left) / e, z = document.createElement("span");
     z.className = "coupe"; z.dataset.i = i; z.style.left = x + "px"; z.style.top = "0px"; z.style.height = (r0.height / e) + "px";
-    z.onclick = () => essaieCoupe(i, z); M.appendChild(z);
+    z.onclick = () => { if (Date.now() - (window.__balaye || 0) < 400) return; essaieCoupe(i, z); }; M.appendChild(z);
   }
 }
+// Karim, 9/12 : « je veux couper moi-même en balayant l'écran, comme dans les autres activités » : je trace un trait de haut en bas à travers le mot ;
+// le trait rouge suit le doigt ; au lâcher, on coupe entre les deux lettres les plus proches (le toucher d'une zone marche toujours)
+(function balayage() {
+  let d = null, tr = null;
+  const sc = () => { const s = $("scene").getBoundingClientRect(); return { s, e: s.width / 1920 }; };
+  addEventListener("pointerdown", ev => {
+    const M = $("mot"); if (E > 1 || !M || !M.querySelector(".coupe")) return;
+    const r = M.getBoundingClientRect(); if (ev.clientX < r.left - 40 || ev.clientX > r.right + 40 || ev.clientY > r.bottom + 120 || ev.clientY < r.top - 220) return;
+    d = { x: ev.clientX, y: ev.clientY, y2: ev.clientY };
+    const { s, e } = sc(); tr = document.createElement("div"); tr.id = "trace"; $("scene").appendChild(tr);
+    tr.style.left = ((ev.clientX - s.left) / e) + "px"; tr.style.top = ((ev.clientY - s.top) / e) + "px"; tr.style.height = "0px";
+  });
+  addEventListener("pointermove", ev => {
+    if (!d) return; const { s, e } = sc(); d.y2 = ev.clientY; d.x2 = ev.clientX;
+    const y0 = Math.min(d.y, ev.clientY), y1 = Math.max(d.y, ev.clientY);
+    tr.style.left = (((d.x + ev.clientX) / 2 - s.left) / e) + "px"; tr.style.top = ((y0 - s.top) / e) + "px"; tr.style.height = ((y1 - y0) / e) + "px";
+  });
+  addEventListener("pointerup", ev => {
+    if (!d) return; const D = d; d = null; const t0 = tr; tr = null;
+    const M = $("mot"), r = M.getBoundingClientRect(), y0 = Math.min(D.y, ev.clientY), y1 = Math.max(D.y, ev.clientY);
+    if (y1 - y0 < r.height * 0.5 || y0 > r.top + r.height * 0.5 || y1 < r.bottom - r.height * 0.5) { t0.remove(); return; }   // pas un vrai trait à travers le mot : un simple toucher
+    const x = (D.x + ev.clientX) / 2; let best = null, bd = 1e9;
+    M.querySelectorAll(".coupe").forEach(z => { const zr = z.getBoundingClientRect(), dx = Math.abs((zr.left + zr.right) / 2 - x); if (dx < bd) { bd = dx; best = z; } });
+    setTimeout(() => t0.remove(), 600);
+    window.__balaye = Date.now(); if (best) essaieCoupe(+best.dataset.i, best);
+  });
+})();
 function dessine() {
   $("mot").classList.remove("faux");
   $("termes").innerHTML = ""; $("tableau").innerHTML = ""; $("ciseaux").hidden = true; $("suite").hidden = false;
   // Karim, 21/11 : une fois la fin coupée, je change de personne d'un toucher, sans recommencer (il grandit → nous grandissons)
   $("pers").innerHTML = E >= 2 ? PERS.map(p => '<button data-p="' + p + '" class="' + (p === P ? "on" : "") + '">' + p + "</button>").join("") : "";
-  $("pers").querySelectorAll("button").forEach(b => b.onclick = () => { P = b.dataset.p; history.replaceState(null, "", "#" + V + "/" + P); choix(); dessine(); });
-  const G = g() === 1 ? "1er groupe" : "2e groupe";
-  if (E === 0 && IRR[V]) {
+  $("pers").querySelectorAll("button").forEach(b => b.onclick = () => { P = b.dataset.p; history.replaceState(null, "", "#" + H(V, P)); choix(); dessine(); });
+  const G = NOMG(), AUTREF = TPS === "imp" ? "<b>Autrefois</b>, " : "";
+  if (E === 0 && TPS === "imp" && g() === 3) {
+    $("texte").innerHTML = "« Il faut <b>" + V + "</b> » : c'est son <b>infinitif</b>. Il finit par <span class=\"fin\">-" + fin() + "</span> : un verbe à part. Mais à l'<b>imparfait</b>, les ciseaux marchent aussi !";
+    $("mot").innerHTML = motLie(); requestAnimationFrame(zonesDeCoupe);   // 9/12 : on coupe tout de suite, du geste, sans ▶
+  } else if (E === 0 && TPS === "imp") {
+    $("texte").innerHTML = "« Il faut <b>" + V + "</b> » : c'est son <b>infinitif</b>, il finit par <span class=\"fin\">-" + fin() + "</span> : " + G + ". Je le mets à l'<b>imparfait</b> : autrefois, hier, quand j'étais petit.";
+    $("mot").innerHTML = motLie(); requestAnimationFrame(zonesDeCoupe);   // 9/12 : on coupe tout de suite, du geste, sans ▶
+  } else if (E === 0 && IRR[V]) {
     $("texte").innerHTML = "« Il faut <b>" + V + "</b> » : son infinitif finit par <span class=\"fin\">-" + fin() + "</span>, comme un verbe du 1er groupe. On essaie comme d'habitude ?";
-    $("mot").innerHTML = motLie();
+    $("mot").innerHTML = motLie(); requestAnimationFrame(zonesDeCoupe);   // 9/12 : on coupe tout de suite, du geste, sans ▶
   } else if (E === 0) {
     $("texte").innerHTML = "« Il faut <b>" + V + "</b> » : c'est le nom du verbe, son <b>infinitif</b>. Il finit par <span class=\"fin\">-" + fin() + "</span> : " + G + ".";
-    $("mot").innerHTML = motLie();
+    $("mot").innerHTML = motLie(); requestAnimationFrame(zonesDeCoupe);   // 9/12 : on coupe tout de suite, du geste, sans ▶
   } else if (E === 1) {
     $("texte").innerHTML = "Pour conjuguer, je <b>coupe la fin</b>. Où ?";
     $("mot").innerHTML = motLie(); requestAnimationFrame(zonesDeCoupe);
   } else if (E === 2) {
-    $("texte").innerHTML = "Quelle terminaison pour « " + P + " » ?";
-    $("mot").innerHTML = '<span class="pron">' + elide(P, rad()) + '</span><span class="l">' + rad() + '</span><span class="l term" id="vide"></span>';
+    $("texte").innerHTML = AUTREF + "quelle terminaison pour « " + P + " » ?";
+    if (!AUTREF) $("texte").innerHTML = "Quelle terminaison pour « " + P + " » ?";
+    $("mot").innerHTML = pronH(elide(P, radC())) + '<span class="l">' + radC() + '</span><span class="l term" id="vide"></span>';
     // Karim, 21/11 : à droite du verbe coupé, les terminaisons du 1er groupe, puis celles du 2e groupe, en deux colonnes,
     // les six de chaque (une par personne) : « on va utiliser quelle terminaison ? »
     const ORD = ["je", "tu", "il", "nous", "vous", "ils"];
-    $("termes").innerHTML = [1, 2].map(n => '<div class="gr"><div class="titre">' + (n === 1 ? "1er groupe (-er)" : "2e groupe (-ir)") + "</div>"
+    if (TPS === "imp") $("termes").innerHTML = [["pres", "Présent", TERM[g() === 2 ? 2 : 1]], ["imp", "Imparfait", TERM_IMP[g()]]].map(([k, t, T]) => '<div class="gr"><div class="titre">' + t + "</div>"
+      + ORD.map(p => '<button class="etiq" data-tps="' + k + '" data-g="' + g() + '" data-t="' + T[p] + '">' + T[p] + "</button>").join("") + "</div>").join("");
+    else $("termes").innerHTML = [1, 2].map(n => '<div class="gr"><div class="titre">' + (n === 1 ? "1er groupe (-er)" : "2e groupe (-ir)") + "</div>"
       + ORD.map(p => '<button class="etiq" data-g="' + n + '" data-t="' + TERM[n][p] + '">' + TERM[n][p] + "</button>").join("") + "</div>").join("");
     $("termes").querySelectorAll(".etiq").forEach(b => geste(b));
     // tout l'ensemble (pronom, verbe, case, deux colonnes) est recentré dans l'écran
@@ -146,33 +196,34 @@ function dessine() {
     T.style.left = ((r.right - s.left) / e + ecart) + "px";
     T.style.top = Math.max(200, ((r.top + r.bottom) / 2 - s.top) / e - T.offsetHeight / 2) + "px";
     $("vide").onclick = () => { const c = $("termes").querySelector(".choisie"); if (c) depose(c); };
-  } else if (IRR[V]) {
+  } else if (IRR[V] && TPS === "pres") {
     $("texte").innerHTML = "<b>" + V[0].toUpperCase() + V.slice(1) + "</b> ne suit pas la règle : seuls <b>nous</b> et <b>vous</b> marchent avec les ciseaux. C'est un verbe <b>irrégulier</b> : ses formes s'apprennent par cœur.";
-    $("mot").innerHTML = '<span class="pron">' + elide(P, IRR[V][P]) + '</span><span class="l vrai">' + IRR[V][P] + "</span>";
+    $("mot").innerHTML = pronH(elide(P, IRR[V][P])) + '<span class="l vrai">' + IRR[V][P] + "</span>";
     $("mot").style.fontSize = "100px";
     $("tableau").innerHTML = ["je", "tu", "il", "nous", "vous", "ils"].map(p => { const r = rad() + TERM[1][p], ok = r === IRR[V][p];
       return '<div>' + (ok ? '<span class="p">' + elide(p, r) + " </span>" + rad() + '<span class="term">' + TERM[1][p] + "</span> ✅"
         : '<span class="faux">' + elide(p, r) + " " + r + '</span> → <span class="p">' + elide(p, IRR[V][p]) + ' </span><span class="vrai">' + IRR[V][p] + "</span>") + "</div>"; }).join("");
     $("suite").hidden = true;
   } else {
-    $("texte").innerHTML = "Je garde <b>" + rad() + "</b> ; chaque personne colle sa terminaison.";
-    $("mot").innerHTML = '<span class="pron">' + elide(P, rad()) + '</span><span class="l">' + rad() + '</span><span class="l term">' + TERM[g()][P] + "</span>";
+    $("texte").innerHTML = TPS === "imp" ? "Je garde <b>" + radC() + "</b>" + (V === "être" ? " : être est à part, <b>ét-</b> s'apprend par cœur" : ", le même radical qu'au présent avec nous : nous <b>" + rad() + "</b>" + (V === "avoir" || IRR[V] || g() !== 2 ? "ons" : "issons")) + " ; à l'<b>imparfait</b>, chaque personne colle sa terminaison, la même pour tous les verbes." + (g() === 2 ? " Le 2e groupe garde <b>-iss-</b>." : "")
+      : "Je garde <b>" + rad() + "</b> ; chaque personne colle sa terminaison.";
+    $("mot").innerHTML = pronH(elide(P, radC())) + '<span class="l">' + radC() + '</span><span class="l term">' + term(P) + "</span>";
     $("mot").style.fontSize = "130px";
-    $("tableau").innerHTML = ["je", "tu", "il", "nous", "vous", "ils"].map(p => '<div><span class="p">' + elide(p, rad()) + " </span>" + rad() + '<span class="term">' + TERM[g()][p] + "</span></div>").join("");
+    $("tableau").innerHTML = ["je", "tu", "il", "nous", "vous", "ils"].map(p => '<div><span class="p">' + elide(p, radC()) + (elide(p, radC()).endsWith("'") ? "" : " ") + "</span>" + radC() + '<span class="term">' + term(p) + "</span></div>").join("");
     $("suite").hidden = true;
   }
   if (E !== 3 && E !== 2) $("mot").style.fontSize = "";
   if (E !== 2) { $("mot").style.justifyContent = ""; $("mot").style.paddingLeft = ""; $("mot").style.top = ""; }
 }
 function essaieCoupe(i, z) {
-  if (i !== V.length - 2) { $("mot").classList.remove("secoue"); void $("mot").offsetWidth; $("mot").classList.add("secoue"); $("texte").innerHTML = "Pas là : je coupe seulement <b>la fin de l'infinitif</b>, -" + fin() + "."; return; }
+  if (i !== V.length - fin().length) { $("mot").classList.remove("secoue"); void $("mot").offsetWidth; $("mot").classList.add("secoue"); $("texte").innerHTML = "Pas là : je coupe seulement <b>la fin de l'infinitif</b>, -" + fin() + "."; return; }
   coupe();
 }
 function coupe() {
-  const z = $("mot").querySelector('.coupe[data-i="' + (V.length - 2) + '"]'), r = z.getBoundingClientRect(), s = $("scene").getBoundingClientRect(), e = s.width / 1920;
+  const z = $("mot").querySelector('.coupe[data-i="' + (V.length - fin().length) + '"]'), r = z.getBoundingClientRect(), s = $("scene").getBoundingClientRect(), e = s.width / 1920;
   const c = $("ciseaux"); c.hidden = false; c.style.left = ((r.left - s.left) / e - 50) + "px"; c.style.top = "120px";
   setTimeout(() => { c.style.top = ((r.top - s.top) / e + 40) + "px"; }, 30);
-  setTimeout(() => { c.classList.add("clac"); $("mot").querySelectorAll(".fin").forEach(x => x.classList.add("tombe")); $("texte").innerHTML = "Je coupe <span class=\"fin\">-" + fin() + "</span> : il reste <b>" + rad() + "</b>."; }, 900);
+  setTimeout(() => { c.classList.add("clac"); $("mot").querySelectorAll(".fin").forEach(x => x.classList.add("tombe")); $("texte").innerHTML = "Je coupe <span class=\"fin\">-" + fin() + "</span> : il reste <b>" + rad() + "</b>." + (radC() !== rad() ? " Mais être est à part : à l'imparfait, son radical est <b>" + radC() + "-</b>, je l'apprends par cœur (j'étais, nous étions)." : ""); }, 900);
   setTimeout(() => { c.classList.remove("clac"); c.hidden = true; }, 1900);
   setTimeout(() => { E = 2; dessine(); }, 2600);
 }
@@ -196,20 +247,23 @@ function geste(b) {
 }
 function dessus(e) { const v = $("vide"); if (!v) return false; const r = v.getBoundingClientRect(); return e.clientX > r.left - 40 && e.clientX < r.right + 40 && e.clientY > r.top - 40 && e.clientY < r.bottom + 40; }
 function depose(b) {
-  if (+b.dataset.g === g() && b.dataset.t === TERM[g()][P]) { colle(); return; }
+  const bon = TPS === "imp" ? b.dataset.tps === "imp" && b.dataset.t === term(P) : +b.dataset.g === g() && b.dataset.t === term(P);
+  if (bon) { colle(); return; }
   b.classList.remove("secoue"); void b.offsetWidth; b.classList.add("secoue");
+  if (TPS === "imp" && b.dataset.tps !== "imp") { $("texte").innerHTML = "🤪 Ça, c'est le <b>présent</b> : aujourd'hui. Autrefois, c'est l'<b>imparfait</b>."; return; }
+  if (TPS === "imp") { $("texte").innerHTML = "🤪 Pas avec « " + P + " ». Écoute : autrefois, " + elide(P, radC()) + " " + radC() + "…"; return; }
   if (+b.dataset.g !== g()) { $("texte").innerHTML = "🤪 " + V[0].toUpperCase() + V.slice(1) + " finit par -" + fin() + " : c'est un verbe du " + (g() === 1 ? "1er" : "2e") + " groupe."; return; }
   $("texte").innerHTML = "🤪 Pas avec « " + P + " ». Écoute : " + elide(P, rad()) + " " + rad() + "…";
 }
 function colle() {
-  const t = TERM[g()][P]; $("termes").innerHTML = "";
+  const t = term(P); $("termes").innerHTML = "";
   const v = $("vide"); v.textContent = t; v.classList.add("colle", "plein");
-  if (IRR[V]) { const r = rad() + t, vrai = IRR[V][P];
+  if (IRR[V] && TPS === "pres") { const r = rad() + t, vrai = IRR[V][P];
     if (r === vrai) { $("texte").innerHTML = "✅ " + P[0].toUpperCase() + P.slice(1) + " → <b>" + elide(P, r) + " " + r + "</b> : là, ça marche !"; return; }
     $("mot").classList.add("faux");
     $("texte").innerHTML = "🤪 On ne dit pas « <span class=\"faux\">" + elide(P, r) + " " + r + "</span> » ! On dit <b class=\"vrai\">" + elide(P, vrai) + " " + vrai + "</b>. Les ciseaux ne marchent pas : <b>" + V + "</b> est <b>irrégulier</b>.";
     return; }
-  $("texte").innerHTML = P[0].toUpperCase() + P.slice(1) + " → <span class=\"term\">-" + t + "</span> : <b>" + elide(P, rad()) + " " + rad() + t + "</b>";
+  $("texte").innerHTML = (TPS === "imp" ? "Autrefois : " : "") + P[0].toUpperCase() + P.slice(1) + " → <span class=\"term\">-" + t + "</span> : <b>" + elide(P, radC()) + " " + radC() + t + "</b>";
 }
 $("suite").onclick = () => {
   if (E === 1) { coupe(); return; }
@@ -219,7 +273,7 @@ $("suite").onclick = () => {
 $("encore").onclick = () => { E = 0; dessine(); };
 $("quoi").onclick = ev => { ev.stopPropagation(); $("choix").classList.toggle("ouvert"); };
 addEventListener("pointerdown", ev => { if (!$("choix").contains(ev.target) && ev.target !== $("quoi")) $("choix").classList.remove("ouvert"); });
-function lien() { const [v, p] = decodeURIComponent(location.hash.slice(1)).split("/"), v2 = VERBES[v] ? v : "jouer", garde = v2 === V && E >= 2;   // même verbe, fin déjà coupée : seule la personne change
+function lien() { const [v, p, t] = decodeURIComponent(location.hash.slice(1)).split("/"), v2 = VERBES[v] ? v : "jouer", t2 = t === "imparfait" || VERBES[v2] === 3 ? "imp" : "pres", garde = v2 === V && E >= 2 && t2 === TPS; TPS = t2;   // même verbe, fin déjà coupée : seule la personne change
   V = v2; P = PERS.includes(p) ? p : "nous"; if (!garde) E = 0; $("choix").classList.remove("ouvert"); choix(); dessine(); }
 function ajuste() { const e = Math.min(innerWidth / 1920, innerHeight / 1080), s = $("scene"); s.style.transform = "scale(" + e + ")"; s.style.left = ((innerWidth - 1920 * e) / 2) + "px"; s.style.top = ((innerHeight - 1080 * e) / 2) + "px"; }
 addEventListener("resize", ajuste); ajuste();

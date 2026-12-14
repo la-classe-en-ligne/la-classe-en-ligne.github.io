@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🧰 La trousse de l'écrivain · notre livre à embranchements</title>
+<!-- 5/12 (Karim) : « une diapo trousse à outils, avec plein de documents cliquables » pour écrire le livre à embranchements (fr-s6-livre-1 à 3).
+     Une tuile = un outil ; on la touche, il s'ouvre en grand ; ✕ pour revenir. Ancres : #plan #debuts #choix #mots #relier #fins #relire.
+     Contenu : 9/12, après « deux fins, ça n'a rien d'une histoire à embranchements » (Karim, 7/12) : deux choix à la suite, 7 pages, 4 fins (à « tu », au présent) ; phrases et mots : ajouts. -->
+<style>
+:root { --fr: #c62828; --talbot: #1f7a8c; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; font-family: "Segoe UI", Calibri, Arial, sans-serif; background: #fbf6ee; color: #263238; }
+header { display: flex; align-items: center; gap: 16px; padding: 12px 26px; background: var(--fr); color: #fff; }
+header h1 { margin: 0; font-size: 32px; }
+header small { font-size: 20px; opacity: .9; }
+#consigne { text-align: center; font-size: 34px; font-weight: 700; margin: 14px 0 6px; }
+#tuiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; padding: 14px 40px; height: calc(100% - 150px); }
+.tuile { border: none; border-radius: 22px; background: #fff; box-shadow: 0 6px 18px #0002; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font: inherit; padding: 16px; border-top: 12px solid var(--c); }
+.tuile .ico { font-size: 84px; line-height: 1; font-family: "Segoe UI Emoji", sans-serif; }
+.tuile b { font-size: 32px; color: #263238; }
+.tuile span { font-size: 21px; color: #607d8b; text-align: center; }
+.tuile:hover { transform: translateY(-3px); }
+#fenetre { display: none; position: fixed; inset: 0; background: #fbf6ee; z-index: 10; padding: 22px 50px; overflow: auto; }
+#fenetre.ouvert { display: block; }
+#fenetre h2 { margin: 0 0 14px; font-size: 44px; color: var(--c, var(--fr)); }
+#fermer { position: fixed; top: 18px; right: 26px; font-size: 34px; border: none; background: #fff; border-radius: 50%; width: 64px; height: 64px; box-shadow: 0 4px 12px #0003; cursor: pointer; z-index: 11; }
+.gros { font-size: 34px; line-height: 1.55; }
+.belle { font-family: "Belle Allure", "Segoe Print", cursive; }
+.cartes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.carte { background: #fff; border-radius: 18px; padding: 16px 22px; box-shadow: 0 3px 10px #0001; font-size: 30px; line-height: 1.45; border-left: 10px solid var(--c, var(--fr)); }
+.carte h3 { margin: 0 0 6px; font-size: 30px; }
+/* l'arbre du livre */
+.arbre { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 60px; max-width: 1500px; margin: 0 auto; }
+.page { background: #fff; border-radius: 18px; padding: 16px 22px; box-shadow: 0 4px 14px #0002; font-size: 28px; line-height: 1.4; border-top: 10px solid #ef6c00; }
+.page.debut { grid-column: 1 / 3; justify-self: center; width: 70%; border-top-color: var(--fr); }
+.page.fin { border-top-color: #2e7d32; }
+.fleches { grid-column: 1 / 3; display: flex; justify-content: space-around; font-size: 60px; color: #90a4ae; margin: -10px 0; }
+.page h3 { margin: 0 0 4px; font-size: 30px; }
+.arbre3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 22px; max-width: 1700px; margin: 0 auto; }
+.arbre3 .page { font-size: 25px; padding: 12px 16px; }
+.arbre3 .page.debut { width: 60%; justify-self: center; }
+.fl { text-align: center; font-size: 46px; color: #90a4ae; line-height: 1; }
+.choix { display: inline-block; background: #fff3e0; border-radius: 10px; padding: 2px 10px; margin: 4px 0; }
+ol.coche { font-size: 34px; line-height: 1.7; } ol.coche li::marker { color: var(--fr); font-weight: 800; }
+@font-face { font-family: "Belle Allure"; src: url("../../../GTH v2/modules/BelleAllureCM-Fin.otf") format("opentype"); }
+</style>
+</head>
+<body>
+<header><h1>🧰 La trousse de l'écrivain</h1><small>notre livre à embranchements, par deux : 7 pages, 4 fins</small></header>
+<div id="consigne">Touche un outil pour l'ouvrir.</div>
+<div id="tuiles"></div>
+<div id="fenetre"><button id="fermer" title="Revenir à la trousse">✕</button><div id="contenu"></div></div>
+<script>
+const OUTILS = [
+  { id: "plan", ico: "🌳", nom: "Le plan du livre", sous: "2 choix à la suite, 4 fins", c: "#c62828", html: `
+    <div class="arbre3">
+      <div class="page debut" style="grid-column:1/5"><h3>📄 Page 1 · le début (à deux)</h3>Qui tu es, où tu es. Puis <b>le problème</b> arrive. <span class="choix">1er choix : page 2 ou page 3 ?</span></div>
+      <div class="fl" style="grid-column:1/3">↙</div><div class="fl" style="grid-column:3/5">↘</div>
+      <div class="page" style="grid-column:1/3"><h3>📄 Page 2 · le 1er chemin</h3>Ce qui t'arrive. Un 2e problème. <span class="choix">2e choix : page 4 ou page 5 ?</span></div>
+      <div class="page" style="grid-column:3/5"><h3>📄 Page 3 · le 2e chemin</h3>Ce qui t'arrive. Un 2e problème. <span class="choix">2e choix : page 6 ou page 7 ?</span></div>
+      <div class="fl">↙</div><div class="fl">↘</div><div class="fl">↙</div><div class="fl">↘</div>
+      <div class="page fin"><h3>🏁 Page 4</h3>une fin</div><div class="page fin"><h3>🏁 Page 5</h3>une autre fin</div>
+      <div class="page fin"><h3>🏁 Page 6</h3>une autre fin</div><div class="page fin"><h3>🏁 Page 7</h3>une autre fin</div>
+    </div>
+    <p class="gros" style="text-align:center;margin:12px 0 0">👫 La page 1 à deux · l'un écrit la page 2 et ses fins (4, 5), l'autre la page 3 et ses fins (6, 7).<br>✏️ À <b>« tu »</b>, au <b>présent</b> : le lecteur, c'est le héros. Les 4 fins sont toutes <b>différentes</b>.</p>` },
+  { id: "debuts", ico: "🚪", nom: "Pour commencer", sous: "des débuts à piocher", c: "#ef6c00", html: `
+    <div class="cartes">
+      <div class="carte belle">Ce matin, tu te réveilles et…</div><div class="carte belle">Tu ouvres la porte de la classe, et soudain…</div>
+      <div class="carte belle">Il neige depuis la veille. Tu sors dans la cour quand…</div><div class="carte belle">Tu marches seul dans la forêt. Le soleil se couche.</div>
+      <div class="carte belle">Sous ton banc, tu trouves un papier plié en quatre.</div><div class="carte belle">C'est la nuit de Noël. Un bruit sur le toit te réveille.</div>
+    </div>` },
+  { id: "choix", ico: "🔀", nom: "Pour faire choisir", sous: "la fin des pages 1, 2 et 3", c: "#7b1fa2", html: `
+    <div class="cartes">
+      <div class="carte"><h3>Le modèle</h3><span class="belle">Si tu ouvres la porte, va à la page 2.<br>Si tu appelles à l'aide, va à la page 3.</span><br><small>Page 2 : … page 4 ou page 5. Page 3 : … page 6 ou page 7.</small></div>
+      <div class="carte"><h3>Une question</h3><span class="belle">Que fais-tu ? Tu cours : page 2. Tu te caches : page 3.</span></div>
+      <div class="carte"><h3>Deux vrais choix</h3>Les deux chemins doivent être <b>très différents</b> : entrer ou fuir, suivre ou se cacher, aider ou partir.</div>
+      <div class="carte"><h3>Le piège</h3>Le lecteur ne doit <b>pas</b> deviner quelle page finit bien.</div>
+    </div>` },
+  { id: "mots", ico: "🎒", nom: "Les mots de mon histoire", sous: "pour les quatre histoires", c: "#1f7a8c", html: `
+    <div class="cartes">
+      <div class="carte"><h3>🐈 Le chat de la classe s'est échappé</h3>la gamelle, la fenêtre entrouverte, le couloir, la cantine, miauler, se faufiler, des traces de pattes, le gardien</div>
+      <div class="carte"><h3>💰 Un trésor dans la cour</h3>une carte, une croix, creuser, un coffre, une clé rouillée, le préau, le grand arbre, un indice, la sonnerie</div>
+      <div class="carte"><h3>🌲 Perdu dans la forêt</h3>un sentier, une clairière, une cabane, un hibou, la nuit tombe, avoir froid, une lampe, un ruisseau, s'orienter</div>
+      <div class="carte"><h3>🎅 La nuit de Noël</h3>le traîneau, les rennes, la cheminée, une hotte, les cadeaux, en panne, le toit, la neige, avant le matin</div>
+    </div>` },
+  { id: "relier", ico: "🔗", nom: "Pour relier", sous: "les mots qui font avancer", c: "#2e7d32", html: `
+    <p class="gros"><b>Au début :</b> ce matin · un jour · cette nuit-là<br><b>Pour la surprise :</b> soudain · tout à coup · au même moment<br><b>Pour la suite :</b> alors · puis · ensuite · un peu plus tard<br><b>Pour finir :</b> enfin · finalement · depuis ce jour</p>` },
+  { id: "fins", ico: "🏁", nom: "Pour finir", sous: "4 fins, toutes différentes", c: "#2e7d32", html: `
+    <div class="cartes">
+      <div class="carte"><h3>😀 Une bonne fin</h3><span class="belle">Tu as réussi : le chat ronronne dans tes bras. FIN</span></div>
+      <div class="carte"><h3>😱 Une mauvaise fin</h3><span class="belle">La porte se referme derrière toi… Tu es prisonnier ! FIN</span></div>
+      <div class="carte"><h3>🔁 Recommence !</h3><span class="belle">Tu t'es trompé de chemin. Retourne à la page 1 !</span></div>
+      <div class="carte"><h3>🤪 Une fin drôle</h3><span class="belle">Le trésor ? Une boîte de vieilles chaussettes ! FIN</span></div>
+      <div class="carte"><h3>⚠ Attention</h3>Chaque chemin a <b>sa</b> fin : 4 fins, jamais deux fois la même.</div>
+    </div>` },
+  { id: "relire", ico: "🔍", nom: "Je relis", sous: "avant de recopier", c: "#455a64", html: `
+    <ol class="coche">
+      <li>Le lecteur est <b>« tu »</b>, du début à la fin.</li>
+      <li>Mes verbes sont au <b>présent</b> ; avec tu, le verbe finit par <b>s</b> (tu choisis, tu cours).</li>
+      <li>Les pages 1, 2 et 3 finissent par <b>deux choix</b> et leurs numéros de page.</li>
+      <li>Les pages 4, 5, 6 et 7 sont <b>4 fins différentes</b>.</li>
+      <li>Une majuscule au début de chaque phrase, un point à la fin.</li>
+    </ol>` },
+  { id: "modele", ico: "📚", nom: "Notre livre modèle", sous: "le livre lu ensemble", c: "#6d4c41", lien: "📚Le livre dont vous êtes le héros - le cerf et le chien.html#debut" }
+];
+const T = document.getElementById("tuiles"), F = document.getElementById("fenetre"), C = document.getElementById("contenu");
+OUTILS.forEach(o => { const b = document.createElement("button"); b.className = "tuile"; b.style.setProperty("--c", o.c); b.innerHTML = `<div class="ico">${o.ico}</div><b>${o.nom}</b><span>${o.sous}</span>`; b.onclick = () => ouvrir(o.id); T.appendChild(b); });
+function ouvrir(id) { const o = OUTILS.find(x => x.id === id); if (!o) return fermer();
+  if (o.lien) { location.href = o.lien; return; }
+  F.style.setProperty("--c", o.c); C.innerHTML = `<h2>${o.ico} ${o.nom}</h2>` + o.html; F.classList.add("ouvert"); history.replaceState(null, "", "#" + id); }
+function fermer() { F.classList.remove("ouvert"); history.replaceState(null, "", location.pathname); }
+document.getElementById("fermer").onclick = fermer;
+addEventListener("keydown", e => { if (e.key === "Escape") fermer(); });
+if (location.hash) ouvrir(decodeURIComponent(location.hash.slice(1)));
+</script>
+</body>
+</html>

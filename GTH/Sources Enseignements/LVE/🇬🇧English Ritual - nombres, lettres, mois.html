@@ -82,6 +82,9 @@
     background: #eef2f7; color: var(--ink);
   }
   #menuPanel .mode-choice button.active { background: var(--accent); color: white; }
+  #menuPanel .mode-themes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #menuPanel .mode-themes button { border: none; border-radius: 8px; padding: 8px 4px; font-size: 0.74rem; cursor: pointer; background: #eef2f7; color: var(--ink); }
+  #menuPanel .mode-themes button.active { background: var(--accent); color: white; }
 
   .stage {
     display: flex;
@@ -349,6 +352,10 @@
       <button data-mode="bingo">🎱 Bingo</button>
       <button data-mode="date">📅 La date</button>
     </div>
+    <div class="row" id="rangBingo" style="display:none;">
+      <label>Les boules du bingo</label>
+      <div class="mode-themes"><button data-theme="nombres" class="active">🔢 Les nombres (1 à 20)</button> <button data-theme="noel">🎄 Family, animals, Christmas (12 mots)</button></div>
+    </div>
     <div class="row">
       <label>Voix anglaise (mode Écoute)</label>
       <select id="voiceSelect"></select>
@@ -440,7 +447,7 @@
     months: "Mois mystère → un mois secret de l'année est tiré parmi les 12. Un élève propose un mois à l'oral en anglais (\"Is it April?\"), vous tapez ce mois dans la grille : l'appli répond Earlier/Later (avant/après dans l'année) jusqu'à la bonne réponse. 🎲 lance une nouvelle partie. Fonctionne sans son et sans connexion internet."
   };
 
-  HELP.bingo = "Bingo → 🎲 fait tourner la machine : une boule sort, avec le nombre écrit en anglais (et dit à voix haute si une voix anglaise marche). Les élèves cherchent le nombre sur leur grille. 👁️ affiche aussi les chiffres, pour vérifier la grille d'un gagnant. 🔊 redit le nombre, 🔁 remet les 20 boules dans la machine.";
+  HELP.bingo = "Bingo → 🎲 fait tourner la machine : une boule sort, avec le nombre écrit en anglais (et dit à voix haute si une voix anglaise marche). Les élèves cherchent le nombre sur leur grille. 👁️ affiche aussi les chiffres, pour vérifier la grille d'un gagnant. 🔊 redit le nombre, 🔁 remet les boules dans la machine. Dans ☰, « Family, animals, Christmas » : les 12 mots des grilles imprimées ; la machine dit la phrase-indice (« I have a dog. ») et la boule montre le mot ; 👁️ affiche la phrase.";
   let mode = "guess";
   let current = null;
   let lastNumber = null;
@@ -492,6 +499,7 @@
       try { window.speechSynthesis.cancel(); } catch (e) {}
       document.getElementById("btnExemple").style.display = mode === "date" ? "inline-block" : "none";
       document.getElementById("btnBingoNouveau").style.display = mode === "bingo" ? "inline-block" : "none";
+      document.getElementById("rangBingo").style.display = mode === "bingo" ? "block" : "none";
       btnReplay.style.display = (mode === "listen" || mode === "bingo") ? "inline-block" : "none";
       btnReveal.style.display = (mode === "guess" || mode === "months" || mode === "date") ? "none" : "inline-block";
       helpText.textContent = HELP[mode];
@@ -735,7 +743,7 @@
   }
 
   btnReplay.addEventListener("click", () => {
-    if (mode === "bingo") { if (bingo.courant !== null) speakPhrase(WORDS[bingo.courant]); return; }
+    if (mode === "bingo") { if (bingo.courant !== null) speakPhrase(direBingo(bingo.courant)); return; }
     if (current !== null) speak(current);
   });
   btnReveal.addEventListener("click", () => {
@@ -898,8 +906,15 @@
   }
 
   // ---- Mode Bingo : machine de loto, 20 boules (1 à 20), tirées sans remise ----
-  const bingo = { billes: [], sortis: [], courant: null, chiffres: false, enCours: false };
-  function couleurBoule(n) { return "c" + Math.ceil(n / 5); }
+  // 14/12 (Karim : « pourquoi tu n'as pas utilisé l'activité d'anglais du rituel pour le bingo ? ») : les boules « Family, animals, Christmas »,
+  // les 12 mots des grilles imprimées (Classeur, S07) ; la machine dit la phrase-indice, la boule montre le mot. Lien : …html#bingo-noel
+  const NOEL = [["mum", "This is my mum."], ["dad", "This is my dad."], ["brother", "This is my brother."], ["sister", "This is my sister."],
+    ["dog", "I have a dog."], ["cat", "I have a cat."], ["rabbit", "I have a rabbit."],
+    ["Christmas tree", "It's a Christmas tree."], ["present", "I have a present."], ["Santa Claus", "It's Santa Claus."], ["reindeer", "It's a reindeer."], ["stocking", "I have a stocking."]];
+  const bingo = { billes: [], sortis: [], courant: null, chiffres: false, enCours: false, theme: "nombres" };
+  const motBingo = n => bingo.theme === "noel" ? NOEL[n - 1][0] : WORDS[n];
+  const direBingo = n => bingo.theme === "noel" ? NOEL[n - 1][1] : WORDS[n];
+  function couleurBoule(n) { return bingo.theme === "noel" ? (n <= 4 ? "c1" : n <= 7 ? "c2" : "c4") : "c" + Math.ceil(n / 5); }
   function placerAuHasard(b, fond) {
     // centre de la sphère (140, 140), rayon utile 118 pour le centre d'une boule de 38 px
     let cx, cy;
@@ -918,7 +933,7 @@
     btnReveal.textContent = "👁️";
     const globe = document.getElementById("globe"); globe.innerHTML = "";
     bingo.billes = [];
-    for (let n = 1; n <= 20; n++) {
+    for (let n = 1; n <= (bingo.theme === "noel" ? 12 : 20); n++) {
       const b = document.createElement("div"); b.className = "bille " + couleurBoule(n); b.dataset.n = n;
       globe.appendChild(b); placerAuHasard(b, true); bingo.billes.push(b);
     }
@@ -929,12 +944,12 @@
     if (bingo.courant === null) { g.className = "grosse-boule vide"; g.innerHTML = ""; }
     else {
       g.className = "grosse-boule " + couleurBoule(bingo.courant);
-      g.innerHTML = '<div class="rond"><div class="mot">' + WORDS[bingo.courant] + '</div><div class="chiffre">' + (bingo.chiffres ? bingo.courant : "") + "</div></div>";
+      g.innerHTML = '<div class="rond"><div class="mot">' + motBingo(bingo.courant) + '</div><div class="chiffre">' + (bingo.chiffres ? (bingo.theme === "noel" ? direBingo(bingo.courant) : bingo.courant) : "") + "</div></div>";
     }
     const sortis = document.getElementById("sortis"); sortis.innerHTML = "";
     bingo.sortis.slice(0, -1).forEach(n => {
       const m = document.createElement("div"); m.className = "mini " + couleurBoule(n);
-      m.textContent = bingo.chiffres ? n : WORDS[n]; sortis.appendChild(m);
+      m.textContent = bingo.chiffres && bingo.theme !== "noel" ? n : motBingo(n); sortis.appendChild(m);
     });
     document.getElementById("restant").textContent = bingo.billes.length ? bingo.billes.length + " balls left" : "🏁 No more balls!";
   }
@@ -961,7 +976,7 @@
       const g = document.getElementById("grosseBoule");
       g.classList.remove("arrive"); void g.offsetWidth; g.classList.add("arrive");
       jouerBip(520, 0.12, 0.55); jouerBip(780, 0.2, 0.68);
-      setTimeout(() => { speakPhrase(WORDS[bingo.courant]); bingo.enCours = false; }, 800);
+      setTimeout(() => { speakPhrase(direBingo(bingo.courant)); bingo.enCours = false; }, 800);
     }, 1900);
   }
   document.getElementById("btnBingoNouveau").addEventListener("click", nouvellePartieBingo);
@@ -977,6 +992,11 @@
   startGuessGame();
 
   // un lien Class Flow peut ouvrir un mode : …html#date
+  document.querySelectorAll("#rangBingo button").forEach(x => x.addEventListener("click", () => {
+    document.querySelectorAll("#rangBingo button").forEach(y => y.classList.toggle("active", y === x));
+    bingo.theme = x.dataset.theme; nouvellePartieBingo();
+  }));
+  (function () { if (location.hash === "#bingo-noel") { bingo.theme = "noel"; document.querySelectorAll("#rangBingo button").forEach(y => y.classList.toggle("active", y.dataset.theme === "noel")); location.hash = "#bingo"; } })();
   (function () { const m = (location.hash || "").slice(1); const b = document.querySelector('#menuPanel .mode-choice button[data-mode="' + m + '"]'); if (b) b.click(); })();
   window.addEventListener("pagehide", () => { try { window.speechSynthesis.cancel(); } catch (e) {} });   // on quitte la page : la voix se tait
 </script>

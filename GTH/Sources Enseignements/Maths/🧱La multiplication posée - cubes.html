@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La multiplication posée</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='38' width='14' height='14' fill='%23f2c230' stroke='%23705a00' stroke-width='3'/%3E%3Crect x='22' y='10' width='11' height='42' fill='%233a86d4' stroke='%231b4a7a' stroke-width='3'/%3E%3Cpath d='M42 22l16 16M58 22L42 38' stroke='%23d6455d' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Quicksand:wght@600;700&display=swap">
+<style>
+  /* Univers de ce jeu : la même table aux cubes emboîtables que 🧱 La soustraction par compensation (cube = 1 unité, barre = 10 cubes
+     = 1 dizaine, plaque = 1 centaine, 1 millier…, mêmes couleurs par rang). Le nombre est construit en cubes ; « × 4 » fait apparaître
+     la ligne entière 4 fois. Puis, colonne par colonne : 1) je décompose (4 × 7 u, 4 × 5 d = 20 d = 200…, j'additionne) ;
+     2) je pose : les mêmes produits, mais les paquets de 10 sont échangés contre 1 objet de la colonne d'à côté (la retenue).
+     À la fin, la décomposition et l'opération posée donnent le même nombre. */
+  :root{ --encre:#2b2233; --gris:#6d6475; --bord:#d9cfe3; --rouge:#d6455d; --bien:#1a8f5c; --faux:#d6455d;
+    --r0:#f2c230; --r1:#3a86d4; --r2:#3fae5a; --r3:#e4572e; --r4:#8e5bd1; --r5:#ec8a1c; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{margin:0; color:var(--encre); font-family:"Quicksand",system-ui,sans-serif; overflow:hidden; height:100vh; display:flex; flex-direction:column;
+    background:#f3ede4; user-select:none; -webkit-user-select:none; touch-action:none;}
+  .barre{display:grid; grid-template-columns:1fr auto; align-items:center; gap:16px; padding:10px 26px; background:#fffdf8; border-bottom:3px solid var(--bord);}
+  .titre{display:flex; align-items:center; gap:12px;} .titre svg{width:46px; height:46px;}
+  .titre h1{font-family:"Baloo 2",cursive; font-weight:800; font-size:1.9rem; margin:0;}
+  .droite{display:flex; align-items:center; gap:12px;}
+  .score{display:flex; flex-direction:column; align-items:center; padding:2px 14px; border-radius:12px; background:#fff; border:2px solid var(--bord); min-width:120px;}
+  .score small{font-size:.8rem; font-weight:700; color:var(--gris); text-transform:uppercase; letter-spacing:.5px;}
+  .score b{font-family:"Baloo 2",cursive; font-size:1.7rem; line-height:1.05;}
+  .niveaux{display:flex; flex-direction:column; gap:4px;}
+  .niveaux button{font:inherit; font-weight:700; font-size:.85rem; padding:2px 12px; border-radius:999px; cursor:pointer; background:#fff; color:var(--gris); border:2px solid var(--bord);}
+  .niveaux button.actif{background:var(--encre); color:#fff; border-color:var(--encre);}
+  .consigne{display:flex; justify-content:center; padding:10px 20px 0;}
+  .consigne p{margin:0; font-family:"Baloo 2",cursive; font-weight:700; font-size:2.1rem; text-align:center; background:#fff; padding:2px 22px; border-radius:16px; border:2px solid var(--bord);}
+
+  .jeu{flex:1; min-height:0; display:flex; justify-content:center; align-items:flex-start; gap:28px; padding:8px 20px 0; overflow:hidden;}
+  #opbox{transform-origin:top center; width:min-content;}
+  .op{background:#fff; border-radius:22px; padding:6px 26px 10px; box-shadow:0 6px 0 rgba(43,34,51,.12);}
+  .ligne{display:flex;}
+  .signe{width:90px; flex:none; font-family:"Baloo 2",cursive; font-weight:800; font-size:5rem; display:flex; align-items:center; justify-content:center;}
+  .col{width:150px; flex:none; display:flex; align-items:center; justify-content:center; position:relative; height:100px;
+    font-family:"Baloo 2",cursive; font-weight:800; font-size:5.4rem; line-height:1; border-radius:12px;}
+  .rang{height:34px; font-family:"Quicksand",sans-serif; font-size:1.05rem; font-weight:700;}
+  .rang span{padding:2px 12px; border-radius:999px; color:#fff;}
+  .col.survol,.bloc.survol,.cret.survol{outline:6px solid #1f7a8c; outline-offset:-3px;}
+  .attend{outline:5px dashed #1f7a8c; outline-offset:-5px;}
+  .resultat .col.pose{color:var(--bien);}
+  .resultat .col.vide{border:2px dashed var(--bord);}
+  .trait{height:7px; background:var(--encre); border-radius:3px; margin:4px 0 4px 90px;}
+
+  /* la ligne de retenues : le petit chiffre rouge et les objets échangés qui arrivent */
+  .cret{width:150px; flex:none; height:74px; position:relative; border-radius:10px;}
+  .cret .petit{position:absolute; left:50%; transform:translateX(-50%); top:0; font-family:"Baloo 2",cursive; font-weight:800; font-size:2.6rem; line-height:1; color:var(--rouge);}
+  .cret .dedans{position:absolute; left:calc(50% + 18px); right:2px; top:4px; bottom:4px; width:auto;}
+
+  /* le bloc : la ligne du nombre, recopiée autant de fois qu'on multiplie */
+  .bloc{width:150px; flex:none; display:flex; flex-direction:column; gap:4px; padding:4px 0; border-radius:12px; position:relative;}
+  .sr{display:flex; align-items:center; justify-content:center; overflow:hidden; border-bottom:2px dotted #ece5f1;}
+  .sr:last-child{border-bottom:none;}
+  .sr.neuf{animation:tombe .45s ease;}
+  .bloc.fait .sr{opacity:.18;}
+  .labs{width:90px; flex:none; display:flex; flex-direction:column; gap:4px; padding:4px 0;}
+  .labs .sr{border-bottom:2px dotted transparent;}
+  .labs .sr b{width:34px; height:34px; border-radius:50%; background:#efe9f4; color:var(--gris); display:flex; align-items:center; justify-content:center;
+    font-family:"Baloo 2",cursive; font-size:1.3rem;}
+  .tas{align-items:center; justify-content:center;}
+  .tas .dedans{height:auto;}
+  .objets{width:150px; flex:none; height:70px; position:relative;}
+  .objets .dedans{position:absolute; inset:4px; width:auto;}
+
+  /* les objets (tailles en em : la case règle la taille) */
+  .dedans{display:flex; flex-wrap:wrap; align-content:center; align-items:center; justify-content:center; gap:.18em; width:100%; font-size:22px;}
+  .cu{width:1em; height:1em; border-radius:.16em; border:2px solid rgba(0,0,0,.2); box-shadow:inset -.12em -.12em 0 rgba(0,0,0,.06);}
+  .ba{width:.5em; height:2.3em; border:2px solid rgba(0,0,0,.2); border-radius:.12em; background-image:repeating-linear-gradient(180deg,transparent 0 9%,rgba(0,0,0,.16) 9% 10%);}
+  .pl{width:1.3em; height:1.3em; border:2px solid rgba(0,0,0,.2); border-radius:.12em; display:flex; align-items:center; justify-content:center; font-size:1em; color:#4f5a63;
+    background-image:repeating-linear-gradient(90deg,transparent 0 9%,rgba(0,0,0,.18) 9% 10%),repeating-linear-gradient(180deg,transparent 0 9%,rgba(0,0,0,.18) 9% 10%);}
+  .pl i{font-style:normal; font-weight:800; font-size:.3em; background:rgba(255,255,255,.75); border-radius:3px; padding:0 2px;}
+  .paquet{display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:.1em; padding:.15em; border:.16em solid var(--rouge); border-radius:.4em;}
+  .paquet.p0{width:5.9em;} .paquet.p1{width:6.3em; flex-wrap:nowrap;} .paquet.p2{width:7.5em;}
+  .ajout{outline:3px solid var(--rouge); outline-offset:2px; animation:tombe .5s ease;}
+  .casse{animation:casse .65s ease forwards;}
+  @keyframes tombe{0%{transform:translateY(-40px); opacity:0}100%{transform:none; opacity:1}}
+  @keyframes casse{0%{transform:none}40%{transform:rotate(-6deg) scale(1.08)}70%{transform:rotate(6deg) scale(1.08)}100%{transform:translateX(-120px) translateY(-140px) scale(.3); opacity:0}}
+
+  .lien{font-family:"Baloo 2",cursive; font-weight:800; font-size:2.1rem; color:var(--encre); text-align:center; min-height:3rem; margin-top:6px;}
+  .lien .case{display:inline-block; min-width:110px; height:3.2rem; vertical-align:middle; border:3px dashed #1f7a8c; border-radius:12px; color:var(--bien); padding:0 10px; line-height:3rem;}
+  .lien .rouge{color:var(--rouge);}
+
+  /* à droite : la décomposition, colonne par colonne */
+  .cote{width:600px; flex:none; background:#fff; border-radius:22px; padding:12px 24px 16px; box-shadow:0 6px 0 rgba(43,34,51,.12); transform-origin:top right;}
+  .cote[hidden]{display:none;}
+  .cote h2{margin:0 0 4px; font-family:"Baloo 2",cursive; font-weight:800; font-size:1.7rem; color:var(--gris);}
+  .cote .d1 span.t{white-space:nowrap;}
+  .cote .d1{font-family:"Baloo 2",cursive; font-weight:800; font-size:1.5rem; line-height:1.25; margin-bottom:6px;}
+  .add{display:grid; grid-template-columns:auto auto 1fr; column-gap:16px; row-gap:4px; align-items:center; margin-top:8px; font-family:"Baloo 2",cursive; font-weight:800;}
+  .add > *{padding:2px 8px; border-radius:10px;}
+  .add .lab{font-size:1.8rem; white-space:nowrap;}
+  .add .nb{font-size:1.8rem; white-space:nowrap; color:var(--gris);}
+  .add .nb b{display:inline-block; min-width:54px; text-align:center;}
+  .add .val{font-size:2.6rem; text-align:right; font-variant-numeric:tabular-nums; min-height:3.2rem; line-height:3.1rem;}
+  .add .vise{background:#fff4c2;}
+  .add .tr{grid-column:1 / -1; height:5px; background:var(--encre); border-radius:3px; padding:0;}
+  .add .tot{color:var(--bien);}
+  .add .plus{font-size:2rem; color:var(--gris);}
+  .add .attend{outline:4px dashed #1f7a8c; outline-offset:-2px;}
+
+  .clavier{display:flex; gap:14px; justify-content:center; align-items:center; padding:6px 0; min-height:100px;}
+  .jeton{height:96px; border-radius:16px; background:#fff; border:4px solid var(--rouge); display:flex; align-items:center; justify-content:center; gap:12px; padding:0 22px;
+    font-family:"Baloo 2",cursive; font-weight:800; font-size:3rem; color:var(--rouge); cursor:grab; touch-action:none; box-shadow:0 5px 0 rgba(43,34,51,.2);}
+  .jeton .dedans{width:auto; font-size:26px; flex-wrap:nowrap;}
+  .jeton small{font-family:"Quicksand",sans-serif; font-size:1.05rem; font-weight:700; color:var(--encre); width:90px; line-height:1.15;}
+  .jeton.choisi{outline:7px solid #1f7a8c; outline-offset:3px;}
+  .jeton.parti{visibility:hidden;}
+  .en-vol{position:fixed !important; z-index:50; pointer-events:none; transform:scale(1.06) rotate(-3deg); box-shadow:0 18px 30px rgba(0,0,0,.3);}
+  .secoue{animation:secoue .4s ease;} @keyframes secoue{0%,100%{transform:none}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+
+  .bas{display:flex; align-items:center; justify-content:center; gap:18px; padding:4px 0 12px;}
+  .btn-indice{font:inherit; font-weight:700; font-size:1.2rem; padding:6px 16px; border-radius:999px; cursor:pointer; background:#fff8dc; border:2px solid #f1d27a; color:#7a5b00;}
+  .verdict{min-height:3rem; font-family:"Baloo 2",cursive; font-size:2.1rem; font-weight:800; text-align:center;}
+  .verdict:not(:empty){background:#fff; padding:0 24px; border-radius:14px;}
+  .verdict.bien{color:var(--bien);} .verdict.faux{color:var(--faux);}
+  .btn-suivant{font:inherit; font-family:"Baloo 2",cursive; font-weight:800; font-size:1.8rem; padding:4px 34px; border-radius:999px; cursor:pointer; background:var(--encre); color:#fff; border:none;}
+  .btn-suivant[hidden]{display:none;}
+  .btn-perso{font:inherit; font-weight:700; padding:8px 14px; border-radius:12px; cursor:pointer; background:#fff; border:2px solid var(--bord);}
+  .perso{position:fixed; inset:0; background:rgba(43,34,51,.45); display:flex; align-items:center; justify-content:center; z-index:60;}
+  .perso[hidden]{display:none;}
+  .perso-boite{background:#fffdf8; border-radius:24px; padding:20px 34px; display:flex; flex-direction:column; align-items:center; gap:16px; box-shadow:0 20px 50px rgba(0,0,0,.3);}
+  .perso-boite h2{margin:0; font-family:"Baloo 2",cursive; font-size:2rem;}
+  .perso-op{display:flex; align-items:center; gap:18px;}
+  .perso-nb{min-width:300px; height:100px; border:4px dashed var(--bord); border-radius:16px; background:#fff; display:flex; align-items:center; justify-content:flex-end; padding:0 18px;
+    font-family:"Baloo 2",cursive; font-weight:800; font-size:4.4rem; cursor:pointer;}
+  .perso-nb.petit{min-width:110px;}
+  .perso-nb.choisi{border:5px solid #1f7a8c;}
+  .perso-signe{font-family:"Baloo 2",cursive; font-weight:800; font-size:4.4rem;}
+  .perso-touches{display:grid; grid-template-columns:repeat(6, 84px); gap:10px;}
+  .perso-touches button{height:76px; border-radius:14px; border:3px solid var(--encre); background:#fff; font-family:"Baloo 2",cursive; font-weight:800; font-size:2.6rem; cursor:pointer;}
+  .perso-msg{font-weight:700; font-size:1.2rem; color:var(--gris); min-height:1.6rem;}
+  .perso-msg.faux{color:var(--faux);}
+  .perso-actions{display:flex; gap:16px;}
+  .perso-actions button{font:inherit; font-family:"Baloo 2",cursive; font-weight:800; font-size:1.6rem; padding:6px 26px; border-radius:999px; cursor:pointer; border:3px solid var(--encre); background:#fff;}
+  .perso-actions #pOk{background:var(--encre); color:#fff;}
+
+  /* × 2 ou 3 chiffres (1/12) : une ligne posée par chiffre du multiplicateur, puis on additionne les lignes */
+  .op.multi .col{width:120px;}
+  .op.multi .col:not(.rang){height:84px; font-size:4.4rem;}
+  .op.multi .bloc,.op.multi .cret{width:120px;}
+  .op.multi .cret{height:46px;}
+  .op.multi .signe{font-size:4rem;}
+  .op.multi .signe.pt{font-size:1.7rem; white-space:nowrap;}
+  .op.multi .trait.fin{margin-top:2px;}
+  .col.cour{background:#fff4c2;}
+  .part .col.vide,.final .col.vide{border:2px dashed var(--bord);}
+  .final .col{color:var(--bien);}
+  .sr.glisse{animation:glisse .7s ease;}
+  @keyframes glisse{0%{transform:translateX(120px); opacity:.3}100%{transform:none; opacity:1}}
+  /* × 10 colonne par colonne : l'objet grandit sur place, puis glisse ; la colonne vidée est encadrée (Karim, 1/12) */
+  .bloc.grandit{outline:5px dashed #c2185b; outline-offset:-2px; background:rgba(194,24,91,.07);}
+  .sr.change .dedans{animation:grossit 1s ease;}
+  @keyframes grossit{0%{transform:scale(.5); opacity:.3}60%{transform:scale(1.2)}100%{transform:none; opacity:1}}
+  .bloc.videZero{outline:5px dashed #c2185b; outline-offset:-2px; background:rgba(194,24,91,.06);}
+  .zeroLab{position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); text-align:center; font-weight:800; font-size:26px; line-height:1.15; color:#c2185b; animation:tombe .45s ease;}
+  .zeroLab small{display:block; font-size:15px; font-weight:700;}
+  .cote.multi .nb{font-size:1.35rem;}
+  .cote.multi .lab{font-size:1.6rem;}
+  .perso-nb.petit{min-width:220px;}
+
+  /* deux façons, l'une sous l'autre (Karim, 1/12) : en haut le nombre entier m fois, en dessous colonne par colonne */
+  .legende{font-family:"Quicksand",sans-serif; font-weight:700; font-size:1.25rem; color:var(--gris); margin:6px 0 0 90px;}
+  .legende b{color:var(--encre);}
+  .bloc.bas .sr .dedans:empty{opacity:0;}
+  /* le tableau de numération, à droite */
+  .tnum{border-collapse:collapse; font-family:"Baloo 2",cursive; font-weight:800; margin-top:6px; width:100%;}
+  .tnum th{padding:2px 0 6px; font-family:"Quicksand",sans-serif; font-size:1rem; font-weight:700;}
+  .tnum th span{padding:2px 10px; border-radius:999px; color:#fff;}
+  .tnum td{font-size:2.5rem; text-align:center; width:58px; border-left:2px solid #ece5f1; line-height:1.2;}
+  .tnum td.lab{font-size:1.45rem; text-align:left; width:auto; border-left:none; white-space:nowrap; padding:0 10px 0 6px;}
+  .tnum td.zero{opacity:.35;}
+  .tnum tr.vise td{background:#fff4c2;}
+  .tnum tr.neuf td:not(.lab){animation:tombe .45s ease;}
+  .tnum tr.tot td{border-top:5px solid var(--encre); color:var(--bien);}
+  .tnum tr.tot td.attend{outline:4px dashed #1f7a8c; outline-offset:-4px;}
+</style>
+<!-- CALCULETTE -->
+<script>
+/* 🧮 La calculette (Karim, 21/10) : pour répondre par un nombre, l'élève touche les touches d'une petite calculette posée sur le côté
+   (plus d'étiquettes-réponses à glisser). Ce qu'il tape s'écrit dans la case du jeu ; dès que le nombre ne peut plus devenir la
+   réponse, c'est faux ; dès qu'il est juste, le jeu continue. Installé par injecter.py.
+   Calculette.ouvrir({ cible: élément, bon: 42, format: f, siBon: function () {}, siFaux: function (tapé) {} }) ; Calculette.fermer(). */
+(function () {
+  var st = document.createElement("style");
+  st.textContent =
+    "#calculette{position:fixed; right:110px; bottom:28px; display:none; flex-direction:column; gap:6px; padding:8px; background:#eceff1; border:2px solid #cfd8dc; border-radius:14px; z-index:55; opacity:.9}" +
+    "#calculette .ecr{display:none}" +
+    "#calculette .tou{display:grid; grid-template-columns:repeat(3,46px); gap:5px}" +
+    "#calculette button{height:38px; border:1px solid #cfd8dc; border-radius:8px; background:#fff; color:#607d8b; font:700 19px 'Baloo 2',Arial,sans-serif; cursor:pointer}" +
+    "#calculette button:active{transform:translateY(2px); box-shadow:none}" +
+    "#calculette button.eff{color:#c62828}";
+  document.head.appendChild(st);
+  var box = document.createElement("div"); box.id = "calculette";
+  box.innerHTML = '<div class="ecr"></div><div class="tou"></div>';
+  document.addEventListener("DOMContentLoaded", function () { document.body.appendChild(box); });
+  if (document.body) document.body.appendChild(box);
+  var o = null, tape = "", texteAvant = "";
+  ["7", "8", "9", "4", "5", "6", "1", "2", "3", "", "0", "⌫"].forEach(function (k) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = k; if (!k) b.style.visibility = "hidden"; if (k === "⌫") b.className = "eff";
+    b.addEventListener("click", function () { touche(k); }); box.querySelector(".tou").appendChild(b);
+  });
+  function montre() {
+    box.querySelector(".ecr").textContent = tape;
+    if (o && o.cible) o.cible.textContent = tape ? (o.format ? o.format(+tape) : tape) : texteAvant;
+  }
+  function touche(k) {
+    if (!o || !k) return;
+    if (k === "⌫") tape = tape.slice(0, -1); else if (tape.length < 7) tape += k;
+    montre();
+    var juste = String(o.bon);
+    if (tape === juste) { var f = o.siBon; o = null; tape = ""; box.style.display = "none"; f(+juste); return; }
+    if (tape && juste.indexOf(tape) !== 0) {
+      var t = tape; if (o.siFaux) o.siFaux(+t);
+      setTimeout(function () { tape = ""; montre(); }, 700);
+    }
+  }
+  document.addEventListener("keydown", function (e) { if (!o) return; if (/^[0-9]$/.test(e.key)) touche(e.key); else if (e.key === "Backspace") touche("⌫"); });
+  // si le jeu passe à autre chose (sa case disparaît), la calculette se range
+  setInterval(function () { if (o && o.cible && !document.body.contains(o.cible)) window.Calculette.fermer(); }, 400);
+  window.Calculette = {
+    ouvrir: function (opt) { o = opt; tape = ""; texteAvant = opt.cible ? opt.cible.textContent : ""; box.style.display = "flex"; montre(); },
+    fermer: function () { o = null; tape = ""; box.style.display = "none"; }
+  };
+})();
+</script>
+<!-- /CALCULETTE -->
+</head>
+<body>
+<div class="barre">
+  <div class="titre">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="38" width="14" height="14" fill="#f2c230" stroke="#705a00" stroke-width="3"/><rect x="22" y="10" width="11" height="42" fill="#3a86d4" stroke="#1b4a7a" stroke-width="3"/><path d="M42 22l16 16M58 22L42 38" stroke="#d6455d" stroke-width="6" stroke-linecap="round"/></svg>
+    <h1>La multiplication posée</h1>
+  </div>
+  <div class="droite">
+    <div class="score" title="Multiplications finies sans erreur"><small>Sans erreur</small><b id="score">0</b></div>
+    <div class="score" title="Le meilleur score à ce niveau, gardé sur cet ordinateur"><small>🏆 Record</small><b id="record">0</b></div>
+    <button class="btn-perso" id="btnPerso" type="button" title="Écrire ma multiplication">✏️ Ma multiplication</button>
+    <div class="niveaux" id="niveaux">
+      <button type="button" data-niveau="2">2 chiffres × 1 chiffre</button>
+      <button type="button" data-niveau="4" class="actif">4 chiffres × 1 chiffre</button>
+      <button type="button" data-niveau="5">5 chiffres × 1 chiffre</button>
+      <button type="button" data-niveau="x2">× 2 chiffres</button>
+      <button type="button" data-niveau="x3">× 3 chiffres</button>
+    </div>
+  </div>
+</div>
+<div class="consigne"><p id="consigne"></p></div>
+<div class="jeu" id="jeu">
+  <div id="opbox">
+    <div class="op" id="op"></div>
+    <div class="lien" id="lien"></div>
+  </div>
+  <div class="cote" id="cote" hidden></div>
+</div>
+<div class="clavier" id="clavier"></div>
+<div class="perso" id="perso" hidden>
+  <div class="perso-boite">
+    <h2>✏️ Ma multiplication</h2>
+    <div class="perso-op"><div class="perso-nb choisi" id="pHaut" data-champ="haut"></div><div class="perso-signe">×</div><div class="perso-nb petit" id="pBas" data-champ="bas"></div></div>
+    <div class="perso-touches" id="pTouches"></div>
+    <div class="perso-msg" id="pMsg"></div>
+    <div class="perso-actions"><button type="button" id="pAnnuler">Annuler</button><button type="button" id="pOk">C'est parti ➜</button></div>
+  </div>
+</div>
+<div class="bas">
+  <button class="btn-indice" id="btnIndice" type="button">💡 Indice</button>
+  <div class="verdict" id="verdict"></div>
+  <button class="btn-suivant" id="btnSuivant" type="button" hidden>➜</button>
+</div>
+<script>
+(function () {
+  // Multiplications inventées, par un nombre à un chiffre. La première du niveau « 4 chiffres » : 2 457 × 4 (exemple de Karim, 1/12).
+  var OPS = {
+    "2": [[34, 2], [27, 3], [46, 2], [18, 5], [53, 4], [29, 3], [67, 4], [38, 6], [45, 7], [76, 3], [59, 8], [84, 6]],
+    "4": [[2457, 4], [1326, 3], [3184, 2], [2709, 5], [1468, 6], [4235, 3], [3052, 7], [1874, 4], [6293, 2], [2516, 8], [1739, 5], [3608, 9]],
+    "5": [[24573, 4], [13265, 6], [30748, 3], [52186, 7], [41309, 8], [28654, 5], [60817, 9], [17436, 6], [35290, 4], [46158, 3], [71524, 8], [23697, 7]],
+    // × 2 et × 3 chiffres (1/12) : la première, 2 457 × 34 (la suite de l'exemple de Karim)
+    "x2": [[2457, 34], [312, 23], [1426, 35], [528, 47], [2063, 24], [743, 56], [3518, 62], [1274, 38], [865, 73], [4092, 26], [1637, 45], [2389, 57]],
+    "x3": [[2457, 123], [324, 213], [1532, 124], [617, 235], [2046, 312], [853, 142], [1265, 231], [478, 326], [3107, 243], [925, 164], [1843, 215], [562, 437]]
+  };
+  var RANGS = ["unités", "dizaines", "centaines", "milliers", "dizaines de mille", "centaines de mille", "millions"];
+  var COURT = ["u", "d", "c", "m", "dm", "cm", "M"], PLAQUE = ["", "", "100", "1 000", "10 000", "100 000", "1 000 000"];
+  var NOM = ["cubes", "barres", "plaques de 100", "plaques de 1 000", "plaques de 10 000", "plaques de 100 000", "plaques de 1 000 000"];
+  var el = function (id) { return document.getElementById(id); };
+  var niveau = "4", index = 0, score = 0, erreurs = 0, perso = null;
+  var A, m, n, N, T, phase, i, etape, copies, liste, di, nb, val, total, ret, tot, res, resObj, arrivee, casse, neuf, minuteur;
+  var bas = [], neufBas = -1, neufTab = -1;   // bas[k] : combien de lignes de la colonne k sont déjà tombées dans le bloc du bas
+
+  var coul = function (r) { return "var(--r" + (r % 6) + ")"; };
+  var doux = function (r) { return "color-mix(in srgb, var(--r" + (r % 6) + ") 40%, white)"; };
+  var fort = function (r) { return "color-mix(in srgb, var(--r" + (r % 6) + ") 75%, black)"; };
+  function chiffres(x, nn) { var t = []; for (var k = 0; k < nn; k++) { t.push(x % 10); x = Math.floor(x / 10); } return t; }
+  function fmt(x) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function p10(k) { return Math.pow(10, k); }
+  function cleRecord() { return "multiplication-posee-record-" + niveau; }
+  function majScore() {
+    var r = 0; try { r = parseInt(localStorage.getItem(cleRecord()), 10) || 0; } catch (e) {}
+    if (score > r) { r = score; try { localStorage.setItem(cleRecord(), String(r)); } catch (e) {} }
+    el("score").textContent = score; el("record").textContent = r;
+  }
+  function verdict(t, c) { el("verdict").textContent = t; el("verdict").className = "verdict" + (c ? " " + c : ""); }
+  function secoue(x) { if (!x) return; x.classList.remove("secoue"); void x.offsetWidth; x.classList.add("secoue"); }
+  function faux(c, msg) { erreurs++; secoue(c); verdict(msg || "🤪", "faux"); }
+
+  // un objet du rang r : cube (u), barre de 10 cubes (d), plaque marquée 100, 1 000… (c et au-delà)
+  function objet(r, cls) {
+    var c = cls ? " " + cls : "";
+    if (r === 0) return '<div class="cu' + c + '" style="background:' + doux(0) + '"></div>';
+    if (r === 1) return '<div class="ba' + c + '" style="background-color:' + doux(1) + '"></div>';
+    return '<div class="pl' + c + '" style="background-color:' + doux(r) + '"><i>' + PLAQUE[r] + '</i></div>';
+  }
+  function objets(nbr, r, cls) { var s = ""; for (var k = 0; k < nbr; k++) s += objet(r, cls); return s; }
+
+  // ---------- une multiplication ----------
+  function afficher() {
+    var O = perso || OPS[niveau][index]; A = O[0]; m = O[1]; n = String(A).length; N = n + 1; T = chiffres(A, N);
+    phase = "ligne"; copies = 1; i = 0; etape = ""; erreurs = 0; arrivee = -1; casse = false; neuf = -1;
+    liste = []; for (var k = 0; k < n; k++) if (T[k]) liste.push(k);
+    di = 0; nb = []; val = []; total = undefined; ret = []; tot = []; res = []; resObj = []; bas = [];
+    multi = m >= 10; if (multi) initMulti();
+    el("op").className = "op" + (multi ? " multi" : ""); el("cote").className = "cote" + (multi ? " multi" : "");
+    clearTimeout(minuteur); if (window.Calculette) Calculette.fermer();
+    el("btnSuivant").hidden = true; verdict(""); dessiner(); majScore();
+  }
+
+  // ---------- 1. la ligne, puis × m : la ligne entière m fois ----------
+  function lancerCopies() {
+    phase = "copie"; verdict("");
+    (function une() {
+      if (copies >= m) { minuteur = setTimeout(debutDeco, 1400); return; }
+      minuteur = setTimeout(function () { copies++; neuf = copies - 1; dessiner(); neuf = -1; une(); }, copies === 1 ? 250 : 550);
+    })();
+    dessiner();
+  }
+  function texteSomme() {
+    if (m > 5) return m + " fois la ligne : " + fmt(A) + " × " + m;
+    var t = []; for (var k = 0; k < copies; k++) t.push(fmt(A));
+    return t.join(" + ") + (copies === m ? " = " + fmt(A) + " × " + m : "");
+  }
+
+  // ---------- 2. je décompose : colonne par colonne ----------
+  // la deuxième façon : en dessous, on ajoute m fois les unités, puis m fois les dizaines… ligne après ligne
+  function debutDeco() { phase = "deco"; di = 0; i = liste[0]; animer(); }
+  function animer() {
+    etape = "anim"; bas[i] = 0; dessiner();
+    (function une() {
+      minuteur = setTimeout(function () {
+        bas[i]++; neufBas = bas[i] - 1; dessiner(); neufBas = -1;
+        if (bas[i] < m) une(); else minuteur = setTimeout(function () { etape = "nb"; dessiner(); }, 700);
+      }, bas[i] === 0 ? 700 : 500);
+    })();
+  }
+  function suiteDeco() {
+    if (etape === "nb" && i > 0) { etape = "val"; return dessiner(); }
+    if (etape === "nb") val[i] = nb[i];
+    neufTab = i; di++;
+    if (di < liste.length) { i = liste[di]; return animer(); }
+    if (liste.length === 1) { total = val[liste[0]]; return pont(); }
+    etape = "somme"; i = -1; dessiner();
+  }
+  function pont() {
+    phase = "pont"; i = -1; etape = ""; dessiner();
+    verdict("✅ " + fmt(A) + " × " + m + " = " + fmt(A * m), "bien");
+    el("btnSuivant").textContent = "Je la pose ➜"; el("btnSuivant").hidden = false;
+  }
+
+  // ---------- 3. je pose : les mêmes produits, avec les échanges (les retenues) ----------
+  function debutPose() { phase = "pose"; i = 0; etape = "mul"; verdict(""); el("btnSuivant").hidden = true; dessiner(); }
+  function apresMul() {
+    if (tot[i] >= 10) { etape = "echange"; return dessiner(); }
+    resObj[i] = tot[i]; etape = "ecrit"; dessiner();
+  }
+  function apresEcrit() {
+    i++;
+    if (i < n) { etape = "mul"; return dessiner(); }
+    if (ret[n]) { resObj[n] = ret[n]; etape = "dernier"; return dessiner(); }
+    finir();
+  }
+  function finir() {
+    phase = "fini"; i = N; etape = ""; if (!erreurs) score++; majScore(); if (window.Calculette) Calculette.fermer();
+    verdict("✅", "bien"); dessiner();
+    el("btnSuivant").textContent = "➜"; el("btnSuivant").hidden = false;
+  }
+
+  // ---------- dessin ----------
+  function deuxBlocs() { return !multi && (phase === "deco" || phase === "pont"); }
+  function hauteurLigne() {
+    if (deuxBlocs()) return copies <= 4 ? 44 : Math.max(22, Math.floor(190 / copies));
+    return copies <= 4 ? 64 : Math.max(32, Math.floor(280 / copies));
+  }
+  function dessinerOp() {
+    var h = "", pose = phase === "pose" || phase === "fini", srH = hauteurLigne();
+    function ligne(cls, signe, f) { var s = '<div class="ligne ' + cls + '">' + (typeof signe === "string" ? '<div class="signe">' + signe + '</div>' : signe); for (var k = N - 1; k >= 0; k--) s += f(k); return s + '</div>'; }
+    var vise = function (k) { return (phase === "deco" && etape !== "somme" && k === i) || (phase === "pose" && etape === "mul" && k === i); };
+    h += ligne("rangs", "", function (k) { return '<div class="col rang"><span style="background:' + coul(k) + (k >= n ? ';opacity:.45' : '') + '">' + COURT[k] + '</span></div>'; });
+    if (pose) h += ligne("ret", "", function (k) {
+      var s = ret[k] ? '<span class="petit">' + ret[k] + '</span>' : "";
+      var montre = ret[k] && (k > i || (k === i && etape === "mul"));
+      return '<div class="cret" data-k="' + k + '">' + s + '<div class="dedans">' + (montre ? objets(ret[k], k, k === arrivee ? "ajout" : "") : "") + '</div></div>';
+    });
+    h += ligne("haut", "", function (k) { return '<div class="col" data-k="' + k + '" style="color:' + (k < n ? fort(k) : "inherit") + '">' + (k < n ? T[k] : "") + '</div>'; });
+    h += ligne("mult", "×", function (k) {
+      if (k) return '<div class="col" data-k="' + k + '"></div>';
+      return '<div class="col' + (phase === "ligne" ? " attend" : "") + '" data-k="0" style="color:var(--rouge)">' + (phase === "ligne" ? "" : m) + '</div>';
+    });
+    // le bloc : à gauche, le numéro de chaque ligne ; dans chaque colonne, les objets de ce rang, ligne après ligne
+    var labs = '<div class="labs">'; for (var r = 0; r < copies; r++) labs += '<div class="sr' + (r === neuf ? " neuf" : "") + '" style="height:' + srH + 'px"><b>' + (r + 1) + '</b></div>'; labs += '</div>';
+    var deux = deuxBlocs() || phase === "copie";
+    if (deux) h += '<div class="legende">① <b>' + fmt(A) + ' ajouté ' + m + ' fois</b> : le nombre entier, ' + m + ' fois</div>';
+    h += ligne("blocs", labs, function (k) {
+      var att = vise(k) ? " attend" : "", hb = copies * srH + (copies - 1) * 4 + 8;
+      if (pose && k === i && etape === "echange") {
+        var g = Math.floor(tot[k] / 10), s = "";
+        for (var j = 0; j < g; j++) s += '<div class="paquet p' + Math.min(k, 2) + (casse ? " casse" : "") + '">' + objets(10, k) + '</div>';
+        s += objets(tot[k] % 10, k);
+        return '<div class="bloc tas" data-k="' + k + '" style="height:' + hb + 'px"><div class="dedans">' + s + '</div></div>';
+      }
+      var fait = pose && (k < i || (k === i && etape !== "mul"));
+      var s2 = "";
+      for (var r2 = 0; r2 < copies; r2++) s2 += '<div class="sr' + (r2 === neuf ? " neuf" : "") + '" style="height:' + srH + 'px"><div class="dedans">' + (k < n ? objets(T[k], k) : "") + '</div></div>';
+      return '<div class="bloc' + att + (fait ? " fait" : "") + '" data-k="' + k + '" style="height:' + hb + 'px">' + s2 + '</div>';
+    });
+    // ② en dessous : colonne par colonne, d'abord les unités m fois, puis les dizaines m fois…
+    if (deuxBlocs()) {
+      h += '<div class="legende">② <b>Colonne par colonne</b> : ' + m + ' fois les unités, puis ' + m + ' fois les dizaines…</div>';
+      var labs2 = '<div class="labs">'; for (var r3 = 0; r3 < m; r3++) labs2 += '<div class="sr" style="height:' + srH + 'px"><b>' + (r3 + 1) + '</b></div>'; labs2 += '</div>';
+      h += ligne("blocs", labs2, function (k) {
+        var hb = m * srH + (m - 1) * 4 + 8, s3 = "", vu = bas[k] || 0;
+        for (var r4 = 0; r4 < m; r4++) s3 += '<div class="sr' + (k === i && r4 === neufBas ? " neuf" : "") + '" style="height:' + srH + 'px"><div class="dedans">' + (k < n && r4 < vu ? objets(T[k], k) : "") + '</div></div>';
+        return '<div class="bloc bas' + (phase === "deco" && k === i ? " attend" : "") + '" style="height:' + hb + 'px">' + s3 + '</div>';
+      });
+    }
+    h += '<div class="trait"></div>';
+    var tete = N - 1; while (phase === "fini" && tete > 0 && res[tete] === undefined) tete--;
+    h += ligne("resultat", "", function (k) {
+      var att = (phase === "pose" && ((etape === "ecrit" && k === i) || (etape === "dernier" && k === n))) ? " attend" : "";
+      var cls = res[k] !== undefined ? " pose" : (pose && k < n && phase !== "fini" ? " vide" : "");
+      return '<div class="col' + cls + att + '" data-k="' + k + '">' + (res[k] === undefined ? "" : res[k]) + '</div>';
+    });
+    if (pose) h += ligne("robj", "", function (k) {
+      return '<div class="objets" data-k="' + k + '"><div class="dedans">' + (resObj[k] ? objets(resObj[k], k) : "") + '</div></div>';
+    });
+    el("op").innerHTML = h;
+  }
+
+  // à droite : le tableau de numération. 7 u × 4 = 28 u s'écrit 2 | 8 : le 2 passe chez les dizaines (avec leur couleur)
+  function dessinerCote() {
+    var c = el("cote");
+    if (phase === "ligne" || phase === "copie") { c.hidden = true; c.innerHTML = ""; return; }
+    c.hidden = false;
+    var prod = [];
+    for (var a = liste.length - 1; a >= 0; a--) { var k = liste[a]; prod.push('<span class="t">(<span style="color:' + fort(k) + '">' + fmt(T[k] * p10(k)) + '</span> × ' + m + ")</span>"); }
+    var h = '<h2>Le tableau de numération</h2>';
+    h += '<div class="d1">' + fmt(A) + " × " + m + " = " + prod.join(" + ") + '</div>';
+    h += '<table class="tnum"><tr><th></th>';
+    for (var q = N - 1; q >= 0; q--) h += '<th><span style="background:' + coul(q) + '">' + COURT[q] + '</span></th>';
+    h += '</tr>';
+    function chiffresDe(v, depuis) {
+      var s = "", d = chiffres(v, N), haut = String(v).length - 1;
+      for (var q = N - 1; q >= 0; q--) {
+        var vis = q <= haut;
+        s += '<td class="' + (vis && q < depuis ? "zero" : "") + '" style="color:' + fort(q) + '">' + (vis ? d[q] : "") + '</td>';
+      }
+      return s;
+    }
+    liste.forEach(function (k) {
+      var ici = phase === "deco" && k === i && etape !== "somme";
+      if (val[k] === undefined && !ici) return;
+      var lab = T[k] + " " + COURT[k] + " × " + m + (nb[k] !== undefined ? " = " + nb[k] + " " + COURT[k] : "");
+      h += '<tr class="' + (ici ? "vise" : "") + (k === neufTab ? " neuf" : "") + '"><td class="lab" style="color:' + fort(k) + '">' + lab + '</td>';
+      h += val[k] === undefined ? Array(N + 1).join("<td></td>") : chiffresDe(val[k], k);
+      h += '</tr>';
+    });
+    if (etape === "somme" || total !== undefined) {
+      h += '<tr class="tot"><td class="lab">en tout</td>';
+      if (total === undefined) { for (var z = N - 1; z >= 0; z--) h += '<td class="' + (z === 0 ? "attend" : "") + '"></td>'; }
+      else { var dt = chiffres(total, N), ht = String(total).length - 1; for (var z2 = N - 1; z2 >= 0; z2--) h += '<td>' + (z2 <= ht ? dt[z2] : "") + '</td>'; }
+      h += '</tr>';
+    }
+    h += '</table>';
+    c.innerHTML = h; neufTab = -1;
+  }
+
+  function dessiner() {
+    if (multi) return dessinerMulti();
+    dessinerOp(); dessinerCote();
+    var cons = "", lien = "", cl = "";
+    var X = T[i] + " × " + m;
+    if (phase === "ligne") {
+      cons = "Voici " + fmt(A) + " en cubes. Glisse « × " + m + " » sur la ligne";
+      cl = '<div class="jeton" data-piece="fois">× ' + m + '</div>';
+    } else if (phase === "copie") {
+      cons = "D'abord : " + fmt(A) + " × " + m + ", c'est " + fmt(A) + " ajouté " + m + " fois"; lien = texteSomme();
+    } else if (phase === "deco") {
+      var un = i < 0 ? "" : T[i] > 1 ? NOM[i] : NOM[i].replace(/s\b/, "").replace("plaques", "plaque");
+      var fois = []; for (var f2 = 0; f2 < Math.max(1, bas[i] || 0); f2++) fois.push(T[i]);
+      if (etape === "anim") { cons = (di === 0 ? "Autrement : colonne par colonne. D'abord les " + RANGS[i] : "Puis les " + RANGS[i]) + " : " + m + " fois " + T[i] + " " + un;
+        lien = '<span style="color:' + fort(i) + '">' + (bas[i] ? fois.join(" + ") + " " + COURT[i] : "") + '</span>'; }
+      if (etape === "nb") { cons = m + " fois " + T[i] + " " + un + " : combien de " + NOM[i] + " ?";
+        lien = '<span style="color:' + fort(i) + '">' + (m <= 5 ? fois.join(" + ") + " = " : "") + T[i] + " × " + m + '</span> = <span class="case" id="caseCalc"></span> ' + COURT[i]; }
+      if (etape === "val") { cons = nb[i] + " " + RANGS[i] + ", ça fait combien ? Écris-le dans le tableau";
+        lien = '<span style="color:' + fort(i) + '">' + nb[i] + " " + COURT[i] + '</span> = <span class="case" id="caseCalc"></span>'; }
+      if (etape === "somme") { cons = "Le bloc du bas est pareil que celui du haut ! J'additionne le tableau";
+        lien = texteSommeFinale() + ' = <span class="case" id="caseCalc"></span>'; }
+    } else if (phase === "pont") {
+      cons = "Les deux façons donnent " + fmt(A * m) + " : c'est la même chose ! Et posé ?";
+      lien = "Posée, c'est la façon ② : colonne par colonne, en commençant par les unités";
+    } else if (phase === "pose") {
+      if (etape === "mul") { cons = "Combien de " + NOM[i] + " ? " + X + (ret[i] ? " + " + ret[i] + " de retenue" : "");
+        lien = '<span style="color:' + fort(i) + '">' + X + '</span>' + (ret[i] ? ' <span class="rouge">+ ' + ret[i] + '</span>' : "") + ' = <span class="case" id="caseCalc"></span> ' + COURT[i]; }
+      if (etape === "echange") { var g = Math.floor(tot[i] / 10);
+        cons = tot[i] + " " + NOM[i] + " : " + g + " paquet" + (g > 1 ? "s" : "") + " de 10. Glisse-" + (g > 1 ? "les" : "le") + " dans la colonne des " + RANGS[i + 1];
+        lien = tot[i] + " " + COURT[i] + " = " + g + " " + COURT[i + 1] + " + " + (tot[i] % 10) + " " + COURT[i];
+        cl = '<div class="jeton" data-piece="ech">+ <div class="dedans">' + objets(g, i + 1) + '</div><small>10 ' + COURT[i] + ' = 1 ' + COURT[i + 1] + '</small></div>'; }
+      if (etape === "ecrit") { cons = "Il reste " + (tot[i] % 10 > 1 ? "des " + NOM[i] : (tot[i] % 10 === 1 ? "1 seul objet" : "0 " + NOM[i])) + " : écris combien sous le trait";
+        lien = tot[i] >= 10 ? tot[i] + " " + COURT[i] + " = <span class='rouge'>" + Math.floor(tot[i] / 10) + " " + COURT[i + 1] + "</span> + " + (tot[i] % 10) + " " + COURT[i] : X + (ret[i] ? " + " + ret[i] : "") + " = " + tot[i] + " " + COURT[i]; }
+      if (etape === "dernier") { cons = "La retenue reste toute seule : écris-la sous le trait"; lien = ret[n] + " " + COURT[n]; }
+    } else if (phase === "fini") {
+      cons = "Bravo ! Posée ou décomposée : " + fmt(A * m) + ", c'est la même chose";
+      lien = "Les retenues, ce sont les paquets de 10 qu'on échange contre 1 de la colonne d'à côté";
+    }
+    el("consigne").textContent = cons; el("lien").innerHTML = lien; el("clavier").innerHTML = cl;
+    document.querySelectorAll(".jeton").forEach(mobile);
+    ajuster(); ouvrirCalc();
+  }
+  function texteSommeFinale() {
+    var t = []; for (var a = liste.length - 1; a >= 0; a--) { var k = liste[a]; t.push(val[k] === undefined ? "…" : fmt(val[k])); }
+    return t.join(" + ");
+  }
+
+  // trop d'objets pour la case : on les rapetisse (jamais de débordement)
+  function serrer() {
+    document.querySelectorAll("#op .dedans").forEach(function (d) {
+      var p = d.parentNode, H = (d.style.position === "absolute" || getComputedStyle(d).position === "absolute") ? p.clientHeight - 8 : p.clientHeight - 6;
+      var fs = p.classList.contains("sr") ? Math.min(22, Math.floor(p.clientHeight / 2.6)) : 22;
+      d.style.fontSize = fs + "px";
+      while (fs > 5 && (d.scrollHeight > H || d.scrollWidth > p.clientWidth)) { fs -= 1; d.style.fontSize = fs + "px"; }
+    });
+  }
+  // l'opération et la décomposition tiennent toujours dans l'écran : on rétrécit l'ensemble si besoin
+  function ajuster() {
+    serrer();
+    var b = el("opbox"), c = el("cote"), j = el("jeu");
+    b.style.transform = ""; c.style.transform = "";
+    var H = j.clientHeight - 6, L = j.clientWidth - 40 - (c.hidden ? 0 : c.offsetWidth + 28);
+    var k = Math.min(1, H / b.scrollHeight, L / b.scrollWidth);
+    if (k < 1) b.style.transform = "scale(" + k + ")";
+    if (!c.hidden) { var kc = Math.min(1, H / c.scrollHeight); if (kc < 1) c.style.transform = "scale(" + kc + ")"; }
+  }
+  window.addEventListener("resize", ajuster);
+
+  // 🧮 la calculette : ce qu'on tape s'écrit dans la case attendue
+  function ouvrirCalc() {
+    if (!window.Calculette) return;
+    if (multi) return ouvrirCalcMulti();
+    var cible = null, bon = null, f = null, puis = null;
+    if (phase === "deco" && etape === "nb") { cible = el("caseCalc"); bon = m * T[i]; puis = function () { nb[i] = bon; verdict("✅ " + bon + " " + NOM[i], "bien"); suiteDeco(); }; }
+    else if (phase === "deco" && etape === "val") { cible = el("caseCalc"); bon = nb[i] * p10(i); f = fmt; puis = function () { val[i] = bon; verdict("✅ " + nb[i] + " " + RANGS[i] + " = " + fmt(bon), "bien"); suiteDeco(); }; }
+    else if (phase === "deco" && etape === "somme") { cible = el("caseCalc"); bon = A * m; f = fmt; puis = function () { total = bon; pont(); }; }
+    else if (phase === "pose" && etape === "mul") { cible = el("caseCalc"); bon = m * T[i] + (ret[i] || 0); puis = function () { tot[i] = bon; verdict("✅", "bien"); apresMul(); }; }
+    else if (phase === "pose" && etape === "ecrit") { cible = document.querySelector('.resultat .col[data-k="' + i + '"]'); bon = tot[i] % 10; puis = function () { res[i] = bon; verdict("✅", "bien"); apresEcrit(); }; }
+    else if (phase === "pose" && etape === "dernier") { cible = document.querySelector('.resultat .col[data-k="' + n + '"]'); bon = ret[n]; puis = function () { res[n] = bon; finir(); }; }
+    if (!cible) { Calculette.fermer(); return; }
+    Calculette.ouvrir({ cible: cible, bon: bon, format: f, siBon: puis, siFaux: function () { faux(cible); } });
+  }
+
+  // ---------- deux gestes : glisser le jeton, ou le toucher puis toucher sa place ----------
+  var choisi = null, enVol = false, CIBLE = "[data-k]";
+  function oublier() { document.querySelectorAll(".choisi").forEach(function (x) { x.classList.remove("choisi"); }); choisi = null; }
+  function mobile(obj) {
+    obj.addEventListener("pointerdown", function (ev) {
+      ev.preventDefault();
+      var r = obj.getBoundingClientRect(), vol = obj.cloneNode(true); vol.classList.remove("choisi"); vol.classList.add("en-vol");
+      vol.style.width = r.width + "px"; vol.style.height = r.height + "px"; document.body.appendChild(vol); obj.classList.add("parti"); enVol = true;
+      var x0 = ev.clientX, y0 = ev.clientY, dx = x0 - r.left, dy = y0 - r.top, bouge = false, survol = null;
+      function place(x, y) { vol.style.left = (x - dx) + "px"; vol.style.top = (y - dy) + "px"; }
+      place(x0, y0);
+      function sous(x, y) { var t = document.elementFromPoint(x, y); return t && t.closest ? t.closest(CIBLE) : null; }
+      function mv(e) { place(e.clientX, e.clientY); if (Math.hypot(e.clientX - x0, e.clientY - y0) > 12) bouge = true;
+        var c = sous(e.clientX, e.clientY); if (survol && survol !== c) survol.classList.remove("survol"); if (c) c.classList.add("survol"); survol = c; }
+      function up(e) {
+        document.removeEventListener("pointermove", mv); document.removeEventListener("pointerup", up);
+        vol.remove(); obj.classList.remove("parti"); setTimeout(function () { enVol = false; }, 0); if (survol) survol.classList.remove("survol");
+        if (!bouge) { var deja = choisi === obj; oublier(); if (!deja) { choisi = obj; obj.classList.add("choisi"); } return; }
+        var c = sous(e.clientX, e.clientY); if (c) { oublier(); deposer(obj, c); }
+      }
+      document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up);
+    });
+  }
+  document.addEventListener("pointerup", function (ev) {
+    if (enVol || !choisi) return;
+    var c = ev.target.closest && ev.target.closest(CIBLE); if (!c) return;
+    var o = choisi; oublier(); deposer(o, c);
+  });
+  function deposer(obj, c) {
+    var k = Number(c.dataset.k), piece = obj.dataset.piece;
+    if (multi) return deposerMulti(piece);
+    if (phase === "ligne" && piece === "fois") { el("clavier").innerHTML = ""; lancerCopies(); return; }
+    if (phase === "pose" && etape === "echange" && piece === "ech") {
+      if (k !== i + 1) return faux(c, "🤪 Dans la colonne d'à côté : les " + RANGS[i + 1]);
+      var g = Math.floor(tot[i] / 10);
+      casse = true; el("clavier").innerHTML = ""; dessinerOp(); serrer();
+      verdict("✅ " + g + " paquet" + (g > 1 ? "s" : "") + " de 10 " + COURT[i] + " = " + g + " " + COURT[i + 1], "bien");
+      minuteur = setTimeout(function () { casse = false; ret[i + 1] = g; resObj[i] = tot[i] % 10; arrivee = i + 1; etape = "ecrit"; dessiner(); arrivee = -1; }, 700);
+    }
+  }
+
+  el("btnIndice").addEventListener("click", function () {
+    var t = "";
+    if (multi) t = indiceMulti();
+    else if (phase === "ligne") t = "💡 Prends « × " + m + " » et pose-le sur la ligne de cubes";
+    else if (phase === "deco" && etape === "nb") t = "💡 " + m + " lignes de " + T[i] + " : " + T[i] + " × " + m;
+    else if (phase === "deco" && etape === "val") t = "💡 1 " + NOM[i].replace(/s\b/, "").replace("plaques", "plaque") + " = " + fmt(p10(i)) + " : " + nb[i] + " × " + fmt(p10(i));
+    else if (phase === "deco" && etape === "somme") t = "💡 Additionne les lignes du tableau";
+    else if (phase === "deco" && etape === "anim") t = "💡 Regarde : les " + RANGS[i] + " tombent " + m + " fois";
+    else if (phase === "pose" && etape === "mul") t = "💡 " + T[i] + " × " + m + " = " + (m * T[i]) + (ret[i] ? ", puis + " + ret[i] + " de retenue" : "");
+    else if (phase === "pose" && etape === "echange") t = "💡 10 " + COURT[i] + " = 1 " + COURT[i + 1] + " : les paquets vont dans la colonne des " + RANGS[i + 1];
+    else if (phase === "pose" && etape === "ecrit") t = "💡 Compte ce qui reste sous le trait";
+    else if (phase === "pose" && etape === "dernier") t = "💡 Écris la retenue sous le trait, dans la colonne des " + RANGS[n];
+    if (t) verdict(t);
+  });
+  el("btnSuivant").addEventListener("click", function () {
+    if (phase === "pont") return debutPose();
+    if (multi && phase === "plan") { p = 0; return debutPartiel(); }
+    if (multi && phase === "pfin") {
+      if (p + 1 < parts.length) { p++; return debutPartiel(); }
+      return parts.length > 1 ? debutAdd() : finirMulti();
+    }
+    if (perso) perso = null; else index = (index + 1) % OPS[niveau].length; afficher();
+  });
+
+  // ================= × 2 ou 3 chiffres (Karim, 1/12) =================
+  // 2 457 × 34 : 34 = 30 + 4. Ligne « × 4 » : la ligne de cubes 4 fois, posée colonne par colonne.
+  // Ligne « × 30 » : la ligne 3 fois, puis « × 10 » : chaque objet devient 10 fois plus grand et glisse
+  // d'une colonne (les cubes deviennent des barres…) : plus rien dans les unités, d'où le 0. Puis on additionne les lignes.
+  // Chaque ligne posée a sa couleur, la même que son morceau dans la décomposition à droite.
+  var COULP = ["#1f7a8c", "#b8336a", "#5d7f1a"];
+  var multi = false, Bd = [], nB = 0, parts = [], p = 0, sh = 0, pr = [], pret = [], aret = [], ares = [], ak = 0, akMax = 0, glisse = false, shA = [], trans = -1, gCol = -1, gTxt = "";
+  function initMulti() {
+    nB = String(m).length; Bd = chiffres(m, nB); N = n + nB; T = chiffres(A, N);
+    parts = []; for (var j = 0; j < nB; j++) if (Bd[j]) parts.push(j);
+    p = 0; sh = 0; pr = parts.map(function () { return []; }); pret = []; aret = []; ares = []; ak = 0; akMax = 0;
+  }
+  function jP() { return parts[p]; }
+  function fact(j) { return Bd[j] * p10(j); }
+  function partiel(j) { return A * Bd[j] * p10(j); }
+  function enPartiel() { return ["copie", "dix", "grandit", "zero", "pmul", "pder", "pfin"].indexOf(phase) >= 0; }
+  function decoTexte() {
+    var t = []; for (var q = parts.length - 1; q >= 0; q--) t.push('<span style="color:' + COULP[q] + '">(' + fmt(A) + " × " + fmt(fact(parts[q])) + ")</span>");
+    return fmt(A) + " × " + fmt(m) + " = " + t.join(" + ");
+  }
+
+  function debutPartiel() {
+    phase = "copie"; sh = 0; shA = []; for (var z = 0; z < n; z++) shA.push(0); trans = -1; gCol = -1; copies = 1; pret = []; i = -1; etape = ""; el("btnSuivant").hidden = true; verdict("");
+    (function une() {
+      if (copies >= Bd[jP()]) { minuteur = setTimeout(function () { if (jP() > 0) { phase = "dix"; dessiner(); } else debutPmul(); }, 1100); return; }
+      minuteur = setTimeout(function () { copies++; neuf = copies - 1; dessiner(); neuf = -1; une(); }, copies === 1 ? 300 : 550);
+    })();
+    dessiner();
+  }
+  function debutPmul() { phase = "pmul"; i = 0; dessiner(); }
+  function finPartiel() {
+    phase = "pfin"; i = -1; dessiner();
+    verdict("✅ " + fmt(A) + " × " + fmt(fact(jP())) + " = " + fmt(partiel(jP())), "bien");
+    el("btnSuivant").textContent = p + 1 < parts.length ? "Puis × " + fmt(fact(parts[p + 1])) + " ➜" : (parts.length > 1 ? "J'additionne les lignes ➜" : "➜");
+    el("btnSuivant").hidden = false;
+  }
+  function sommeCol(k) { var s = aret[k] || 0; for (var q = 0; q < parts.length; q++) s += pr[q][k] || 0; return s; }
+  function termesCol(k) { var t = []; for (var q = 0; q < parts.length; q++) if (pr[q][k] !== undefined) t.push('<span style="color:' + COULP[q] + '">' + pr[q][k] + '</span>'); return t; }
+  function debutAdd() {
+    phase = "add"; ak = 0; akMax = 0; aret = []; ares = []; el("btnSuivant").hidden = true; verdict("");
+    for (var q = 0; q < parts.length; q++) pr[q].forEach(function (v, k) { if (v !== undefined && k > akMax) akMax = k; });
+    dessiner();
+  }
+  function finirMulti() {
+    phase = "fini"; i = -1; if (!erreurs) score++; majScore(); if (window.Calculette) Calculette.fermer();
+    verdict("✅ " + fmt(A) + " × " + fmt(m) + " = " + fmt(A * m), "bien"); dessiner();
+    el("btnSuivant").textContent = "➜"; el("btnSuivant").hidden = false;
+  }
+  function deposerMulti(piece) {
+    if (phase === "ligne" && piece === "fois") {
+      el("clavier").innerHTML = ""; phase = "plan"; dessiner();
+      el("btnSuivant").textContent = "D'abord × " + fmt(fact(parts[0])) + " ➜"; el("btnSuivant").hidden = false; return;
+    }
+    if (phase === "dix" && piece === "dix") {
+      el("clavier").innerHTML = ""; phase = "grandit"; verdict("");
+      // en commençant par la gauche, pour faire de la place ; les unités en dernier
+      var j = jP(), pas = [];
+      for (var s = 1; s <= j; s++) for (var q = n - 1; q >= 0; q--) pas.push({ q: q, s: s });
+      (function suite() {
+        if (!pas.length) {
+          sh = j; trans = -1; gCol = -1; gTxt = ""; phase = "zero"; i = 0;
+          verdict("✅ Chaque objet est 10 fois plus grand" + (j > 1 ? ", puis encore 10 fois" : ""), "bien");
+          return dessiner();
+        }
+        var e = pas.shift(), q = e.q, k = q + shA[q], nbq = T[q];
+        if (!nbq) { shA[q]++; return suite(); }
+        var un = function (r) { return nbq > 1 ? NOM[r] : NOM[r].replace(/s\b/, "").replace("plaques", "plaque"); };
+        trans = q; gCol = -1;
+        gTxt = (j > 1 ? "× 10 (" + (e.s === 1 ? "1ʳᵉ" : "2ᵉ") + " fois) : " : "") + '<span style="color:' + fort(k) + '">' + nbq + " " + un(k) + '</span> × 10 = <span style="color:' + fort(k + 1) + '">' + nbq + " " + un(k + 1) + "</span>";
+        dessiner();
+        minuteur = setTimeout(function () {
+          trans = -1; shA[q]++; gCol = q;
+          gTxt = '<span style="color:' + fort(k + 1) + '">' + nbq + " " + un(k + 1) + "</span> → elles vont chez les " + RANGS[k + 1];
+          if (nbq === 1) gTxt = gTxt.replace("elles vont", "elle va");
+          dessiner(); gCol = -1;
+          minuteur = setTimeout(suite, 1300);
+        }, 1600);
+      })();
+    }
+  }
+
+  function dessinerMulti() {
+    var h = "", srH = hauteurLigne(), j = parts[Math.min(p, parts.length - 1)], fin = phase === "add" || phase === "fini";
+    function ligne(cls, signe, f) { var s = '<div class="ligne ' + cls + '">' + (typeof signe === "string" ? '<div class="signe">' + signe + '</div>' : signe); for (var k = N - 1; k >= 0; k--) s += f(k); return s + '</div>'; }
+    h += ligne("rangs", "", function (k) { return '<div class="col rang"><span style="background:' + coul(k) + (k >= n ? ';opacity:.45' : '') + '">' + COURT[k] + '</span></div>'; });
+    var montreRet = phase === "pmul" || phase === "pder";
+    h += ligne("ret", "", function (k) { return '<div class="cret" data-k="' + k + '"><span class="petit">' + (montreRet && pret[k] ? pret[k] : "") + '</span></div>'; });
+    var colA = phase === "pmul" ? i : -1;
+    h += ligne("haut", "", function (k) { return '<div class="col' + (k === colA ? " cour" : "") + '" data-k="' + k + '" style="color:' + (k < n ? fort(k) : "inherit") + '">' + (k < n ? T[k] : "") + '</div>'; });
+    h += ligne("mult", "×", function (k) {
+      if (k >= nB) return '<div class="col" data-k="' + k + '"></div>';
+      if (phase === "ligne") return '<div class="col attend" data-k="' + k + '"></div>';
+      var q = parts.indexOf(k), cour = enPartiel() && k === j;
+      return '<div class="col' + (cour ? " cour" : "") + '" data-k="' + k + '" style="color:' + (q >= 0 ? COULP[q] : "var(--gris)") + '">' + Bd[k] + '</div>';
+    });
+    if (!fin) {
+      var labs = '<div class="labs">'; for (var r = 0; r < copies; r++) labs += '<div class="sr' + (r === neuf ? " neuf" : "") + '" style="height:' + srH + 'px"><b>' + (r + 1) + '</b></div>'; labs += '</div>';
+      h += ligne("blocs", labs, function (k) {
+        var src = -1; for (var s0 = 0; s0 < n; s0++) if (s0 + (shA[s0] || 0) === k) src = s0;
+        var rg = src >= 0 && src === trans ? k + 1 : k, gr = src >= 0 && src === trans, gl = glisse || (src >= 0 && src === gCol);
+        var vz = (phase === "zero" || phase === "pmul" || phase === "pder" || phase === "pfin") && k < j;
+        var hb = copies * srH + (copies - 1) * 4 + 8, cible = phase === "pmul" ? i + j : -1;
+        var att = k === cible ? " attend" : "", fait = phase === "pmul" ? k < cible : (phase === "pder" || phase === "pfin");
+        var s2 = "";
+        for (var r2 = 0; r2 < copies; r2++) s2 += '<div class="sr' + (r2 === neuf ? " neuf" : "") + (gl ? " glisse" : "") + (gr ? " change" : "") + '" style="height:' + srH + 'px"><div class="dedans">' + (src >= 0 && src < n ? objets(T[src], rg) : "") + '</div></div>';
+        if (vz) s2 += '<div class="zeroLab">0<small>' + NOM[k].replace(/s\b/, "").replace("plaques", "plaque") + '</small></div>';
+        return '<div class="bloc' + att + (fait ? " fait" : "") + (gr ? " grandit" : "") + (vz ? " videZero" : "") + '" data-k="' + k + '" style="height:' + hb + 'px">' + s2 + '</div>';
+      });
+    }
+    h += '<div class="trait"></div>';
+    if (fin && parts.length > 1) h += ligne("ret", "", function (k) { return '<div class="cret" data-k="' + k + '"><span class="petit">' + (aret[k] || "") + '</span></div>'; });
+    parts.forEach(function (jq, q) {
+      if (!(fin || q < p || (q === p && enPartiel()))) return;
+      var enCours = q === p && enPartiel() && phase !== "pfin";
+      var signe = '<div class="signe pt" style="color:' + COULP[q] + '">× ' + fmt(fact(jq)) + '</div>';
+      h += ligne("part", signe, function (k) {
+        var att = enCours && ((phase === "zero" && k === i) || (phase === "pmul" && k === i + jq) || (phase === "pder" && k === n + jq)) ? " attend" : "";
+        var v = pr[q][k], vide = enCours && v === undefined && k < n + jq ? " vide" : "";
+        var cour = phase === "add" && k === ak ? " cour" : "";
+        return '<div class="col' + att + vide + cour + '" data-k="' + k + '" data-p="' + q + '" style="color:' + COULP[q] + '">' + (v === undefined ? "" : v) + '</div>';
+      });
+    });
+    if (fin && parts.length > 1) {
+      h += '<div class="trait fin"></div>';
+      h += ligne("final", "", function (k) {
+        var att = phase === "add" && k === ak ? " attend" : "", vide = phase === "add" && ares[k] === undefined && k <= akMax ? " vide" : "";
+        return '<div class="col' + att + vide + '" data-k="' + k + '">' + (ares[k] === undefined ? "" : ares[k]) + '</div>';
+      });
+    }
+    el("op").innerHTML = h;
+
+    // à droite : la décomposition, un morceau par ligne posée
+    var c = el("cote");
+    if (phase === "ligne") { c.hidden = true; c.innerHTML = ""; }
+    else {
+      c.hidden = false;
+      var t = []; for (var q = parts.length - 1; q >= 0; q--) t.push('<span style="color:' + COULP[q] + '">' + fmt(fact(parts[q])) + '</span>');
+      var d = '<h2>Je décompose</h2><div class="d1">' + fmt(m) + " = " + t.join(" + ") + '</div><div class="d1">' + decoTexte() + '</div><div class="add">';
+      parts.forEach(function (jq, q) {
+        var fait = fin || q < p || (q === p && phase === "pfin"), ici = q === p && enPartiel() ? " vise" : "";
+        d += '<div class="lab' + ici + '" style="color:' + COULP[q] + '">' + fmt(A) + " × " + fmt(fact(jq)) + '</div>';
+        d += '<div class="nb' + ici + '">' + (jq ? "= " + fmt(A) + " × " + Bd[jq] + " × " + fmt(p10(jq)) : "") + '</div>';
+        d += '<div class="val' + ici + '" style="color:' + COULP[q] + '">' + (fait ? (q === parts.length - 1 && q > 0 ? '<span class="plus">+ </span>' : "") + fmt(partiel(jq)) : "") + '</div>';
+      });
+      if (parts.length > 1) d += '<div class="tr"></div><div class="lab">en tout</div><div></div><div class="val tot">' + (phase === "fini" ? fmt(A * m) : "") + '</div>';
+      c.innerHTML = d + '</div>';
+    }
+
+    var cons = "", lien = "", cl = "";
+    if (phase === "ligne") {
+      cons = "Voici " + fmt(A) + " en cubes. Glisse « × " + fmt(m) + " » sur la ligne";
+      cl = '<div class="jeton" data-piece="fois">× ' + fmt(m) + '</div>';
+    } else if (phase === "plan") {
+      cons = "× " + fmt(m) + ", ça ferait " + m + " lignes ! Mais " + fmt(m) + " = " + parts.slice().reverse().map(function (jq) { return fmt(fact(jq)); }).join(" + ");
+      lien = decoTexte() + "<br>Une ligne posée pour chaque morceau";
+    } else if (phase === "copie" || phase === "dix") {
+      cons = j === 0 ? fmt(A) + " × " + Bd[0] + " : " + Bd[0] + " fois la ligne"
+        : fmt(A) + " × " + fmt(fact(j)) + " = " + fmt(A) + " × " + Bd[j] + " × " + fmt(p10(j)) + " : d'abord " + Bd[j] + " fois la ligne";
+      if (phase === "dix") {
+        cons = "Puis × " + fmt(p10(j)) + " : glisse-le sur les cubes. Chaque objet devient " + fmt(p10(j)) + " fois plus grand";
+        cl = '<div class="jeton" data-piece="dix">× ' + fmt(p10(j)) + '<div class="dedans">' + objet(0) + "→" + objet(j) + '</div></div>';
+      }
+      lien = '<span style="color:' + COULP[p] + '">' + fmt(A) + " × " + fmt(fact(j)) + '</span>';
+    } else if (phase === "grandit") {
+      cons = "× " + fmt(p10(j)) + " : chaque objet devient 10 fois plus grand" + (j > 1 ? ", puis encore 10 fois" : "") + ", colonne par colonne";
+      lien = gTxt;
+    } else if (phase === "zero") {
+      cons = "Plus rien dans la colonne des " + RANGS[i] + " : 0 " + NOM[i].replace(/s\b/, "").replace("plaques", "plaque") + ", j'écris 0";
+      lien = "Tout a glissé de " + (j > 1 ? j + " colonnes" : "1 colonne") + " vers la gauche : c'est le × " + fmt(p10(j));
+    } else if (phase === "pmul") {
+      var col = i + j, X = T[i] + " × " + Bd[j], rr = pret[col] || 0;
+      cons = Bd[j] + " ligne" + (Bd[j] > 1 ? "s" : "") + " de " + T[i] + " " + (T[i] === 1 ? NOM[col].replace(/s\b/, "").replace("plaques", "plaque") : NOM[col]) + " : combien en tout ?" + (rr ? " (+ " + rr + " de retenue)" : "");
+      lien = '<span style="color:' + fort(col) + '">' + X + '</span>' + (rr ? ' <span class="rouge">+ ' + rr + '</span>' : "") + ' = <span class="case" id="caseCalc"></span> ' + COURT[col];
+    } else if (phase === "pder") {
+      cons = "La retenue reste toute seule : écris-la"; lien = pret[n + j] + " " + COURT[n + j];
+    } else if (phase === "pfin") {
+      cons = "La ligne « × " + fmt(fact(j)) + " », c'est " + fmt(A) + " × " + fmt(fact(j)) + " = " + fmt(partiel(j));
+      lien = "Le même nombre qu'à droite, dans la décomposition";
+    } else if (phase === "add") {
+      var tc = termesCol(ak), ra = aret[ak] || 0;
+      cons = "J'additionne les lignes : la colonne des " + RANGS[ak];
+      lien = (tc.length ? tc.join(" + ") : "0") + (ra ? ' <span class="rouge">+ ' + ra + '</span>' : "") + ' = <span class="case" id="caseCalc"></span>';
+    } else if (phase === "fini") {
+      cons = "Bravo ! Posée ou décomposée : " + fmt(A * m) + ", c'est la même chose";
+      lien = "Chaque ligne posée, c'est un morceau de la décomposition";
+    }
+    el("consigne").textContent = cons; el("lien").innerHTML = lien; el("clavier").innerHTML = cl;
+    document.querySelectorAll(".jeton").forEach(mobile);
+    ajuster(); ouvrirCalc();
+  }
+
+  function ouvrirCalcMulti() {
+    var cible = null, bon = null, puis = null, j = jP(), cell = function (q, k) { return document.querySelector('.part .col[data-p="' + q + '"][data-k="' + k + '"]'); };
+    if (phase === "zero") { cible = cell(p, i); bon = 0; puis = function () { pr[p][i] = 0; verdict("✅", "bien"); if (i + 1 < j) { i++; dessiner(); } else debutPmul(); }; }
+    else if (phase === "pmul") {
+      var col = i + j; cible = el("caseCalc"); bon = Bd[j] * T[i] + (pret[col] || 0);
+      puis = function () {
+        pr[p][col] = bon % 10; if (bon >= 10) pret[col + 1] = Math.floor(bon / 10);
+        verdict("✅ " + bon + (bon >= 10 ? " : j'écris " + (bon % 10) + ", je retiens " + Math.floor(bon / 10) : ""), "bien");
+        i++; if (i < n) return dessiner();
+        if (pret[n + j]) { phase = "pder"; return dessiner(); }
+        finPartiel();
+      };
+    }
+    else if (phase === "pder") { cible = cell(p, n + j); bon = pret[n + j]; puis = function () { pr[p][n + j] = bon; finPartiel(); }; }
+    else if (phase === "add") {
+      cible = el("caseCalc"); bon = sommeCol(ak);
+      puis = function () {
+        ares[ak] = bon % 10; if (bon >= 10) aret[ak + 1] = Math.floor(bon / 10);
+        verdict("✅ " + bon + (bon >= 10 ? " : j'écris " + (bon % 10) + ", je retiens " + Math.floor(bon / 10) : ""), "bien");
+        ak++; if (ak <= akMax || aret[ak]) return dessiner();
+        finirMulti();
+      };
+    }
+    if (!cible) { Calculette.fermer(); return; }
+    Calculette.ouvrir({ cible: cible, bon: bon, siBon: puis, siFaux: function () { faux(cible); } });
+  }
+  function indiceMulti() {
+    var j = jP();
+    if (phase === "ligne") return "💡 Prends « × " + fmt(m) + " » et pose-le sur la ligne de cubes";
+    if (phase === "dix") return "💡 Prends « × " + fmt(p10(j)) + " » et pose-le sur les cubes : 10 cubes = 1 barre, 10 barres = 1 plaque…";
+    if (phase === "grandit") return "💡 Regarde : chaque objet grandit, puis glisse d'une colonne vers la gauche";
+    if (phase === "zero") return "💡 Regarde la colonne des " + RANGS[i] + " : il n'y a plus rien, c'est 0";
+    if (phase === "pmul") return "💡 " + T[i] + " × " + Bd[j] + " = " + (T[i] * Bd[j]) + (pret[i + j] ? ", puis + " + pret[i + j] + " de retenue" : "");
+    if (phase === "pder") return "💡 Écris la retenue dans la colonne des " + RANGS[n + j];
+    if (phase === "add") return "💡 Additionne les chiffres de la colonne des " + RANGS[ak] + (aret[ak] ? ", sans oublier la retenue" : "");
+    return "";
+  }
+
+  // ---------- ✏️ Ma multiplication : le maître écrit les deux nombres ----------
+  var champ = "haut", saisie = { haut: "", bas: "" };
+  function majPerso() {
+    el("pHaut").textContent = fmt(saisie.haut); el("pBas").textContent = saisie.bas;
+    el("pHaut").classList.toggle("choisi", champ === "haut"); el("pBas").classList.toggle("choisi", champ === "bas");
+  }
+  ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "⌫", "C"].forEach(function (t) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = t;
+    b.addEventListener("click", function () {
+      var max = champ === "haut" ? 5 : 1;
+      if (t === "⌫") saisie[champ] = saisie[champ].slice(0, -1);
+      else if (t === "C") saisie[champ] = "";
+      else if (champ === "bas") { if (saisie.bas.length < 3 && !(t === "0" && saisie.bas === "")) saisie.bas += t; }
+      else if (saisie[champ].length < max && !(t === "0" && saisie[champ] === "")) saisie[champ] += t;
+      el("pMsg").className = "perso-msg"; el("pMsg").textContent = ""; majPerso();
+    });
+    el("pTouches").appendChild(b);
+  });
+  ["pHaut", "pBas"].forEach(function (id) { el(id).addEventListener("click", function () { champ = el(id).dataset.champ; majPerso(); }); });
+  el("btnPerso").addEventListener("click", function () { saisie = { haut: "", bas: "" }; champ = "haut"; majPerso(); el("pMsg").textContent = "Le nombre (jusqu'à 99 999), puis le multiplicateur (2 à 999)"; el("perso").hidden = false; });
+  el("pAnnuler").addEventListener("click", function () { el("perso").hidden = true; });
+  el("pOk").addEventListener("click", function () {
+    var h = parseInt(saisie.haut, 10), b = parseInt(saisie.bas, 10);
+    var msg = !h || !b ? "Écris les deux nombres." : b < 2 ? "Le multiplicateur va de 2 à 999." : h < 10 ? "Le nombre doit avoir au moins 2 chiffres." : "";
+    if (msg) { el("pMsg").className = "perso-msg faux"; el("pMsg").textContent = msg; return; }
+    perso = [h, b]; el("perso").hidden = true; score = 0; afficher();
+  });
+
+  function choisirNiveau(nv) {
+    var bt = document.querySelector('#niveaux button[data-niveau="' + nv + '"]'); if (!bt) return false;
+    niveau = nv; index = 0; score = 0; perso = null;
+    document.querySelectorAll("#niveaux button").forEach(function (x) { x.classList.toggle("actif", x === bt); });
+    afficher(); return true;
+  }
+  document.querySelectorAll("#niveaux button").forEach(function (bt) { bt.addEventListener("click", function () { choisirNiveau(bt.dataset.niveau); }); });
+  if (!(location.hash && choisirNiveau(decodeURIComponent(location.hash.slice(1))))) afficher();
+  window.__multiplication = { etat: function () { return { niveau: niveau, A: A, m: m, phase: phase, i: i, etape: etape, copies: copies, nb: nb, val: val, total: total, ret: ret, tot: tot, res: res, erreurs: erreurs, score: score,
+    multi: multi, p: p, parts: parts, Bd: Bd, sh: sh, pr: pr, pret: pret, ares: ares, aret: aret, ak: ak, akMax: akMax }; } };
+})();
+</script>
+<!-- MENU -->
+<script>
+/* ==== LE MENU ☰ (GTH, 10/10) : interface épurée — à l'écran, seulement le titre, le score, la consigne et l'activité ====
+   Tout le reste (niveaux, onglets de méthode, ✏️, 🔊, 🖨️, aide…) part dans un menu ☰, ouvert d'un toucher.
+   Réglage par outil (CONF, posé par l'injecteur) : ancre = où mettre le bouton ☰ (sinon en haut à droite de l'écran) ;
+   cacher = ce qui part dans le menu (sinon : tout ce qui, dans « .barre .droite », n'est pas un score).
+   Installé par .claude/outils/menu-outil/injecter.py ; ne pas modifier dans l'outil, mais dans ce fichier. */
+(function () {
+  var CONF = {};
+  var st = document.createElement("style");
+  st.textContent =
+    ".menu-btn{width:58px; height:58px; border-radius:16px; border:2px solid rgba(0,0,0,.15); background:#fff; color:#1f2a33; font-size:2rem; line-height:1; cursor:pointer; flex:none; padding:0;}" +
+    ".menu-btn.fixe{position:fixed; top:10px; right:12px; z-index:150; box-shadow:0 4px 14px rgba(0,0,0,.15);}" +
+    ".menu-btn.ouvert{background:#1f2a33; color:#fff;}" +
+    ".menu-panneau{position:fixed; top:76px; right:16px; z-index:200; background:#fff; color:#1f2a33; border-radius:18px; box-shadow:0 18px 50px rgba(0,0,0,.28); padding:16px 18px;" +
+    "  display:flex; flex-direction:column; align-items:flex-start; gap:12px; max-width:min(620px, 92vw); max-height:80vh; overflow:auto;}" +
+    ".menu-panneau[hidden]{display:none !important;}" +
+    ".menu-panneau h4{margin:0; font-family:sans-serif; font-size:.85rem; text-transform:uppercase; letter-spacing:.6px; color:#6d7a85;}" +
+    ".menu-panneau > *{position:static !important; margin:0 !important;}" +
+    ".menu-panneau > div,.menu-panneau > nav{display:flex; flex-wrap:wrap; gap:8px;}";
+  document.head.appendChild(st);
+  function installer() {
+    var autres = [];
+    if (CONF.cacher) CONF.cacher.forEach(function (s) { document.querySelectorAll(s).forEach(function (e) { if (autres.indexOf(e) === -1) autres.push(e); }); });
+    else { var d = document.querySelector(".barre .droite"); if (d) autres = Array.prototype.filter.call(d.children, function (e) { return !e.classList.contains("score"); }); }
+    if (!autres.length) return;
+    var btn = document.createElement("button"); btn.type = "button"; btn.className = "menu-btn"; btn.title = "Niveaux et réglages"; btn.textContent = "☰";
+    var pan = document.createElement("div"); pan.className = "menu-panneau"; pan.hidden = true;
+    var t = document.createElement("h4"); t.textContent = "Niveaux et réglages"; pan.appendChild(t);
+    autres.forEach(function (e) { pan.appendChild(e); });
+    var ancre = document.querySelector(CONF.ancre || ".barre .droite");
+    if (ancre) ancre.appendChild(btn); else { btn.classList.add("fixe"); document.body.appendChild(btn); }
+    document.body.appendChild(pan);
+    function ouvrir(o) { pan.hidden = !o; btn.classList.toggle("ouvert", o); }
+    btn.addEventListener("click", function (e) { e.stopPropagation(); ouvrir(pan.hidden); });
+    // un niveau choisi, ou une fenêtre ouverte (✏️, 🖨️) : le menu se referme ; on garde le menu ouvert pour choisir un type de jeu
+    pan.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && !b.closest(CONF.garderOuvert || ".types")) setTimeout(function () { ouvrir(false); }, 120); });
+    document.addEventListener("pointerdown", function (e) { if (!pan.hidden && !pan.contains(e.target) && e.target !== btn) ouvrir(false); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", installer); else installer();
+})();
+</script>
+<!-- /MENU -->
+<!-- INDICE-COTE -->
+<script>
+/* 💡 sur le côté (Karim, 21/10) : dans les jeux qui ont un bouton « 💡 Indice » (.btn-indice), le bouton devient une ampoule seule,
+   collée au bord droit de l'écran, à mi-hauteur ; l'indice s'ouvre dans une bulle à côté d'elle, jamais sous le jeu.
+   Le jeu garde son propre code : au toucher, on regarde quel texte il vient d'écrire (zone #indice, ou la ligne de message),
+   on le reprend dans la bulle et on remet la zone comme avant. Installé par injecter.py. */
+(function () {
+  var b = document.querySelector(".btn-indice"); if (!b) return;
+  var st = document.createElement("style");
+  st.textContent =
+    ".btn-indice.cote{position:fixed !important; right:18px; top:50%; transform:translateY(-50%); width:76px; height:76px; padding:0 !important; border-radius:50% !important;" +
+    " font-size:40px !important; line-height:1; z-index:60; margin:0 !important; display:flex; align-items:center; justify-content:center}" +
+    "#bulle-cote{position:fixed; right:110px; top:50%; transform:translateY(-50%); max-width:520px; background:#fff8c4; border:2px solid #d4b106; border-radius:18px;" +
+    " padding:16px 22px; font-size:26px; line-height:1.35; z-index:60; box-shadow:0 6px 18px rgba(0,0,0,.15); display:none}" +
+    "#bulle-cote::after{content:''; position:absolute; right:-14px; top:50%; margin-top:-12px; border:12px solid transparent; border-left:14px solid #d4b106; border-right:none}";
+  document.head.appendChild(st);
+  b.classList.add("cote"); b.textContent = "💡"; b.title = "Indice"; document.body.appendChild(b);
+  var bulle = document.createElement("div"); bulle.id = "bulle-cote"; document.body.appendChild(bulle);
+  var zones = function () { return Array.prototype.slice.call(document.querySelectorAll("#indice, .indice, #message, .message, #verdict, .verdict, #consigne-aide")); };
+  var avant = [], minuteur = null;
+  b.addEventListener("click", function () { avant = zones().map(function (z) { return [z, z.textContent, z.className]; }); }, true);   // avant le code du jeu
+  b.addEventListener("click", function () {
+    setTimeout(function () {
+      var txt = "";
+      avant.forEach(function (a) {
+        var z = a[0], neuf = z.textContent;
+        if (neuf !== a[1] && neuf.trim()) { txt = neuf; z.textContent = a[1]; z.className = a[2]; }
+      });
+      if (!txt) return;   // le jeu montre l'indice autrement : on le laisse faire
+      bulle.textContent = txt.replace(/^\s*💡\s*/, ""); bulle.style.display = "block";
+      clearTimeout(minuteur); minuteur = setTimeout(function () { bulle.style.display = "none"; }, 8000);
+    }, 0);
+  });
+  document.addEventListener("pointerdown", function (e) { if (e.target !== b && e.target !== bulle) bulle.style.display = "none"; });
+})();
+</script>
+<!-- /INDICE-COTE -->
+</body>
+</html>

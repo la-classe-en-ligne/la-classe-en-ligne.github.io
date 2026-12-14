@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📚 Le livre dont vous êtes le héros</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M4 12 Q18 6 32 14 Q46 6 60 12 V54 Q46 48 32 56 Q18 48 4 54Z' fill='%237b4a1e'/%3E%3Cpath d='M8 14 Q19 10 30 17 V51 Q19 45 8 49Z' fill='%23fff8e6'/%3E%3Cpath d='M34 17 Q45 10 56 14 V49 Q45 45 34 51Z' fill='%23fff8e6'/%3E%3C/svg%3E">
+<!--
+  📚 Le livre dont vous êtes le héros : « Le cerf et le chien » (Karim, 2/12 : « il faut le reprendre : que les élèves votent pour la suite, plus fun,
+  plus beau, plus d'embranchements, des histoires plus longues » ; maquette validée le 2/12). Remplace l'onglet « Le livre dont tu es le héros »
+  de 📖 Le cerf et le chien (27 pages, 9 fins).
+  Un grand livre ouvert : à gauche, l'image de la page (un décor dessiné, les personnages) ; à droite, le texte et trois chemins.
+  Le vote : je compte les mains, je touche + sous chaque chemin ; « On tourne la page » suit le chemin qui a le plus de voix (égalité : je touche le chemin).
+  52 pages : 40 pages à choix (3 chemins chacune), 12 fins (heureuses, drôles, tristes ; l'une est la fin du conte de Marcel Aymé).
+  Les personnages sont ceux du conte (Delphine, Marinette, le cerf, Pataud le chien de chasse, Ravageur, le bœuf, le canard bleu et vert, le poussin,
+  la vieille carpe, les parents, le chasseur). Le texte est de moi (ajout), écrit pour la classe. Le chemin et les fins trouvées restent dans ce navigateur.
+  #debut : repart de la page 1 (les fins trouvées restent).
+-->
+<style>
+* { box-sizing:border-box; }
+html,body { margin:0; height:100%; overflow:hidden; background:#14303a; font-family:"Segoe UI",Calibri,Arial,sans-serif; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+#scene { position:absolute; width:1920px; height:1080px; transform-origin:0 0; overflow:hidden;
+  background:radial-gradient(ellipse at 50% 40%, #1f7a8c 0%, #14303a 78%); }
+#barre { position:absolute; top:0; left:0; right:0; height:76px; display:flex; align-items:center; gap:18px; padding:0 30px; color:#ffffff; }
+#barre svg { width:52px; height:52px; flex:none; }
+#barre h1 { margin:0; white-space:nowrap; font:700 38px "Segoe UI",Calibri,Arial,sans-serif; }
+#barre .droite { margin-left:auto; display:flex; gap:14px; align-items:center; font-size:24px; }
+#barre button { font:inherit; font-size:22px; padding:8px 16px; border-radius:20px; border:2px solid rgba(255,255,255,.55); background:rgba(255,255,255,.12); color:#fff; cursor:pointer; }
+#fins { display:flex; gap:6px; }
+#fins span { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; background:rgba(255,255,255,.12); border:2px solid rgba(255,255,255,.55); }
+#fins span.vue { background:#ffd54f; border-color:#ffd54f; }
+#consigne { position:absolute; top:76px; left:0; right:0; text-align:center; color:#e0f2f1; font-size:28px; font-weight:600; }
+#livre { position:absolute; top:128px; left:40px; width:1840px; height:900px; display:flex; perspective:3200px; }
+.page { width:920px; height:900px; background:#fffdf7; position:relative; box-shadow:0 18px 34px rgba(0,0,0,.45); }
+.page.g { border-radius:22px 4px 4px 22px; background:linear-gradient(90deg,#fffdf7 90%,#e6e1d6); padding:34px; }
+.page.d { border-radius:4px 22px 22px 4px; background:linear-gradient(90deg,#e6e1d6,#fffdf7 9%); padding:30px 46px 24px 56px; display:flex; flex-direction:column; }
+#image { width:852px; height:760px; border-radius:16px; overflow:hidden; border:0; background:#cfe8ff; }
+#image svg { width:100%; height:100%; display:block; }
+#num { position:absolute; bottom:22px; left:0; right:0; text-align:center; font:600 26px "Segoe UI",Arial; color:#78909c; }
+#texte { font:400 31px/1.42 "Segoe UI",Calibri,Arial,sans-serif; color:#1c2b33; margin:0 0 18px; }
+#texte::first-letter { font-size:31px; color:#1f7a8c; font-weight:800; }
+#choix { display:flex; flex-direction:column; gap:12px; margin-top:auto; }
+.ch { display:flex; align-items:center; gap:16px; background:#fff; border:3px solid #cfd8dc; border-radius:16px; padding:10px 14px; transition:background .3s, border-color .3s; }
+.ch .lettre { flex:none; width:48px; height:48px; border-radius:50%; background:#1f7a8c; color:#fff; font:700 28px "Segoe UI",Arial; display:flex; align-items:center; justify-content:center; }
+.ch .q { flex:1; font-size:27px; line-height:1.25; color:#1c2b33; font-weight:600; }
+.ch .vote { flex:none; display:flex; align-items:center; gap:4px; }
+.ch .vote button { width:40px; height:40px; border-radius:50%; border:2px solid #b0bec5; background:#fff; font:600 26px/1 "Segoe UI",Arial; color:#546e7a; cursor:pointer; padding:0; }
+.ch .vote b { width:52px; text-align:center; font:700 32px "Segoe UI",Arial; color:#1c2b33; }
+.ch.gagne { background:#e0f2f1; border-color:#1f7a8c; }
+.ch.egal { border-color:#e65100; cursor:pointer; animation:clign 1s infinite; }
+@keyframes clign { 50% { background:#ffe0b2; } }
+#bas { display:flex; gap:14px; align-items:center; margin-top:16px; }
+#tourner { flex:1; font:700 28px "Segoe UI",Arial; padding:14px; border-radius:18px; border:0; background:#2e7d32; color:#fff; cursor:pointer; }
+#tourner:disabled { background:#b0bec5; cursor:default; }
+#bas .petit { font-size:22px; padding:12px 16px; border-radius:16px; border:2px solid #b0bec5; background:#fff; color:#37474f; cursor:pointer; }
+#msg { min-height:0; font-size:26px; font-weight:700; color:#e65100; margin-top:8px; }
+.fin { margin:auto 0 0; padding:22px 26px; border-radius:20px; text-align:center; color:#fff; }
+.fin h2 { margin:0; font:800 60px "Segoe UI",Arial; letter-spacing:4px; } .fin p { margin:6px 0 0; font-size:32px; font-weight:700; }
+.avous { margin-top:12px; padding:12px 18px; border-radius:16px; background:#e0f2f1; color:#00695c; font-size:27px; font-weight:700; text-align:center; }
+.fin.heureuse { background:#2e7d32; } .fin.drole { background:#ef6c00; } .fin.triste { background:#455a64; }
+#chemin { position:absolute; bottom:8px; left:40px; right:40px; color:#b2dfdb; font-size:20px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.feuille { position:absolute; top:0; width:920px; height:900px; transform-style:preserve-3d; transition:transform .9s cubic-bezier(.45,.05,.35,1); z-index:5; }
+.feuille.av { left:920px; transform-origin:0 50%; } .feuille.ar { left:0; transform-origin:100% 50%; }
+.feuille > .page, .cache > .page { position:absolute; inset:0; pointer-events:none; backface-visibility:hidden; -webkit-backface-visibility:hidden; box-shadow:none; }
+.feuille > .dos { transform:rotateY(180deg); }
+.feuille::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 40%); opacity:0; transition:opacity .45s; }
+.feuille.va::after { opacity:1; }
+.cache { position:absolute; top:0; width:920px; height:900px; z-index:4; }
+</style>
+</head>
+<body>
+<div id="scene">
+  <div id="barre">
+    <svg viewBox="0 0 64 64"><path d="M4 12 Q18 6 32 14 Q46 6 60 12 V54 Q46 48 32 56 Q18 48 4 54Z" fill="#80cbc4"/><path d="M8 14 Q19 10 30 17 V51 Q19 45 8 49Z" fill="#ffffff"/><path d="M34 17 Q45 10 56 14 V49 Q45 45 34 51Z" fill="#fff8e6"/><text x="32" y="40" font-size="20" text-anchor="middle">🦌</text></svg>
+    <h1>Le livre dont vous êtes le héros</h1>
+    <div class="droite"><span>Fins trouvées</span><div id="fins"></div><button id="recommencer">📖 Depuis le début</button></div>
+  </div>
+  <div id="consigne">On lit la page ensemble. Quel chemin prenez-vous ? On vote, puis on tourne la page.</div>
+  <div id="livre">
+    <div class="page g"><div id="image"></div><div id="num"></div></div>
+    <div class="page d"><p id="texte"></p><div id="choix"></div><div id="msg"></div><div id="bas"></div></div>
+  </div>
+  <div id="chemin"></div>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+// ---------- les décors (viewBox 800 × 700) ----------
+const ciel = (h, a, b) => '<defs><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient></defs><rect width="800" height="' + h + '" fill="url(#c)"/>';
+const soleil = (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="46" fill="#ffe066"/><circle cx="' + x + '" cy="' + y + '" r="64" fill="#ffe066" opacity=".25"/>';
+const arbre = (x, y, s, c) => '<rect x="' + (x - 7 * s) + '" y="' + (y - 40 * s) + '" width="' + 14 * s + '" height="' + 44 * s + '" fill="#6d4c2f"/><circle cx="' + x + '" cy="' + (y - 70 * s) + '" r="' + 46 * s + '" fill="' + (c || "#3f8f3a") + '"/><circle cx="' + (x - 30 * s) + '" cy="' + (y - 50 * s) + '" r="' + 30 * s + '" fill="' + (c || "#3f8f3a") + '"/><circle cx="' + (x + 30 * s) + '" cy="' + (y - 50 * s) + '" r="' + 30 * s + '" fill="' + (c || "#3f8f3a") + '"/>';
+const sapin = (x, y, s, c) => '<rect x="' + (x - 6 * s) + '" y="' + (y - 20 * s) + '" width="' + 12 * s + '" height="' + 22 * s + '" fill="#5d4037"/><polygon points="' + x + "," + (y - 150 * s) + " " + (x - 48 * s) + "," + (y - 18 * s) + " " + (x + 48 * s) + "," + (y - 18 * s) + '" fill="' + (c || "#1b5e20") + '"/>';
+const fleurs = (n, y0, y1) => { let s = ""; for (let i = 0; i < n; i++) { const x = (i * 137) % 800, y = y0 + ((i * 89) % (y1 - y0)); s += '<circle cx="' + x + '" cy="' + y + '" r="6" fill="#fff"/><circle cx="' + x + '" cy="' + y + '" r="2.6" fill="#ffca28"/>'; } return s; };
+const maison = (x, y, s) => '<rect x="' + x + '" y="' + y + '" width="' + 230 * s + '" height="' + 150 * s + '" fill="#f3e0c0" stroke="#8d6e63" stroke-width="3"/><polygon points="' + (x - 15 * s) + "," + y + " " + (x + 115 * s) + "," + (y - 90 * s) + " " + (x + 245 * s) + "," + y + '" fill="#b5523b"/><rect x="' + (x + 95 * s) + '" y="' + (y + 70 * s) + '" width="' + 44 * s + '" height="' + 80 * s + '" fill="#795548"/><rect x="' + (x + 25 * s) + '" y="' + (y + 35 * s) + '" width="' + 46 * s + '" height="' + 40 * s + '" fill="#90caf9" stroke="#5d4037" stroke-width="3"/><rect x="' + (x + 160 * s) + '" y="' + (y + 35 * s) + '" width="' + 46 * s + '" height="' + 40 * s + '" fill="#90caf9" stroke="#5d4037" stroke-width="3"/>';
+const grangeExt = (x, y, s) => '<rect x="' + x + '" y="' + y + '" width="' + 200 * s + '" height="' + 160 * s + '" fill="#c0392b"/><polygon points="' + (x - 12 * s) + "," + y + " " + (x + 100 * s) + "," + (y - 80 * s) + " " + (x + 212 * s) + "," + y + '" fill="#7b241c"/><rect x="' + (x + 60 * s) + '" y="' + (y + 60 * s) + '" width="' + 80 * s + '" height="' + 100 * s + '" fill="#f5f5f5"/><path d="M' + (x + 60 * s) + " " + (y + 60 * s) + " L" + (x + 140 * s) + " " + (y + 160 * s) + " M" + (x + 140 * s) + " " + (y + 60 * s) + " L" + (x + 60 * s) + " " + (y + 160 * s) + '" stroke="#c0392b" stroke-width="6"/>';
+const D = {
+  pre: () => ciel(420, "#8fd3ff", "#e3f6ff") + soleil(660, 90) + '<path d="M0 360 Q200 300 400 350 T800 330 V700 H0Z" fill="#7cc35b"/>' + arbre(70, 380, 1.3, "#2e7d32") + arbre(170, 370, 1, "#388e3c") + sapin(20, 420, 1.2) + '<path d="M0 470 Q400 430 800 470 V700 H0Z" fill="#8bd36a"/>' + fleurs(40, 480, 690),
+  cour: () => ciel(380, "#9fd8ff", "#eef9ff") + soleil(110, 80) + '<rect y="380" width="800" height="320" fill="#d7c29a"/>' + maison(40, 240, 1.25) + grangeExt(500, 230, 1.2) + '<rect y="380" width="800" height="12" fill="#bfa77a"/>',
+  chambre: () => '<rect width="800" height="520" fill="#f6e3c8"/><g fill="#efd2ad">' + [0, 1, 2, 3, 4, 5, 6, 7].map(i => '<rect x="' + (i * 100 + 40) + '" y="0" width="22" height="520"/>').join("") + '</g><rect y="520" width="800" height="180" fill="#b07a4f"/>' + [0, 1, 2, 3].map(i => '<line x1="0" y1="' + (540 + i * 40) + '" x2="800" y2="' + (540 + i * 40) + '" stroke="#946240" stroke-width="3"/>').join("") + '<rect x="300" y="90" width="200" height="190" fill="#5c8fd6" stroke="#6d4c2f" stroke-width="10"/><line x1="400" y1="90" x2="400" y2="280" stroke="#6d4c2f" stroke-width="8"/><rect x="250" y="90" width="50" height="190" fill="#2e7d32"/><rect x="500" y="90" width="50" height="190" fill="#2e7d32"/><rect x="30" y="430" width="200" height="110" rx="10" fill="#ef9a9a"/><rect x="30" y="400" width="60" height="140" rx="8" fill="#8d6e63"/><rect x="570" y="430" width="200" height="110" rx="10" fill="#90caf9"/><rect x="710" y="400" width="60" height="140" rx="8" fill="#8d6e63"/>',
+  grange: () => '<rect width="800" height="700" fill="#a1683a"/>' + Array.from({ length: 16 }, (_, i) => '<rect x="' + i * 50 + '" y="0" width="4" height="700" fill="#7a4a24"/>').join("") + '<path d="M0 120 L800 120" stroke="#5d3a1a" stroke-width="18"/><rect y="560" width="800" height="140" fill="#c9a56b"/><path d="M380 600 Q520 360 700 420 Q800 450 800 600Z" fill="#f2c94c"/><path d="M420 600 Q560 420 760 470" stroke="#d9a520" stroke-width="5" fill="none"/>' + Array.from({ length: 30 }, (_, i) => '<line x1="' + (100 + i * 23) + '" y1="' + (600 + (i * 7) % 40) + '" x2="' + (112 + i * 23) + '" y2="' + (590 + (i * 7) % 40) + '" stroke="#e6b800" stroke-width="4"/>').join(""),
+  riviere: () => ciel(300, "#8fd3ff", "#e3f6ff") + soleil(650, 80) + '<rect y="300" width="800" height="400" fill="#7cc35b"/><path d="M0 400 Q200 360 400 420 T800 400 V560 Q600 540 400 580 T0 560Z" fill="#3d8bd4"/>' + [0, 1, 2, 3, 4].map(i => '<path d="M' + (60 + i * 150) + ' 470 q20 -12 40 0 t40 0" stroke="#bde0ff" stroke-width="5" fill="none"/>').join("") + arbre(80, 380, 1, "#6aa84f") + arbre(720, 380, 1.1, "#6aa84f") + sapin(560, 330, .8) + sapin(620, 330, .9),
+  foret: () => '<rect width="800" height="700" fill="#1f4d2b"/>' + Array.from({ length: 9 }, (_, i) => '<rect x="' + (i * 95 + 10) + '" y="0" width="' + (30 + (i % 3) * 10) + '" height="700" fill="#3e2a1e"/>').join("") + '<rect y="0" width="800" height="200" fill="#14381f" opacity=".85"/>' + Array.from({ length: 12 }, (_, i) => '<circle cx="' + (i * 75) + '" cy="' + (90 + (i % 3) * 40) + '" r="90" fill="#2f6b3a" opacity=".8"/>').join("") + '<rect y="600" width="800" height="100" fill="#3b5e2b"/>',
+  nuit: () => '<rect width="800" height="700" fill="#14213d"/>' + Array.from({ length: 40 }, (_, i) => '<circle cx="' + ((i * 197) % 800) + '" cy="' + ((i * 71) % 320) + '" r="' + (1.5 + (i % 3)) + '" fill="#fff"/>').join("") + '<circle cx="640" cy="110" r="52" fill="#fff6c4"/><circle cx="665" cy="95" r="48" fill="#14213d"/><rect y="470" width="800" height="230" fill="#1e3a2a"/>' + maison(170, 330, 1.6).replace(/#90caf9/g, "#ffd54f").replace(/#f3e0c0/g, "#3a3a52").replace(/#b5523b/g, "#2a2a3d").replace(/#795548/g, "#22222f"),
+  champ: () => ciel(300, "#9fd8ff", "#eef9ff") + soleil(120, 80) + '<rect y="300" width="800" height="400" fill="#8d6e43"/>' + Array.from({ length: 9 }, (_, i) => '<path d="M0 ' + (330 + i * 42) + ' Q400 ' + (310 + i * 42) + ' 800 ' + (330 + i * 42) + '" stroke="#6d4c2f" stroke-width="7" fill="none"/>').join("") + arbre(700, 310, .8) + arbre(600, 305, .6),
+  cuisine: () => '<rect width="800" height="700" fill="#f0d9b5"/><rect y="560" width="800" height="140" fill="#8d5a3b"/><rect x="520" y="70" width="190" height="170" fill="#1a237e" stroke="#6d4c2f" stroke-width="10"/><circle cx="660" cy="120" r="22" fill="#fff6c4"/><path d="M400 0 V80" stroke="#555" stroke-width="4"/><path d="M360 80 H440 L420 120 H380Z" fill="#ffca28"/><circle cx="400" cy="140" r="60" fill="#fff59d" opacity=".35"/><rect x="120" y="420" width="560" height="30" fill="#a0522d"/><rect x="150" y="450" width="20" height="150" fill="#7b3f1e"/><rect x="630" y="450" width="20" height="150" fill="#7b3f1e"/><ellipse cx="400" cy="415" rx="60" ry="14" fill="#eee"/>',
+  moulin: () => ciel(320, "#8fd3ff", "#e3f6ff") + '<rect y="320" width="800" height="380" fill="#7cc35b"/><path d="M0 470 Q400 430 800 470 V600 Q400 570 0 600Z" fill="#3d8bd4"/><rect x="380" y="160" width="250" height="300" fill="#d7ccc8" stroke="#8d6e63" stroke-width="4"/><polygon points="365,160 505,70 645,160" fill="#6d4c41"/><rect x="480" y="360" width="50" height="100" fill="#5d4037"/><circle cx="350" cy="420" r="110" fill="none" stroke="#6d4c41" stroke-width="14"/>' + Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return '<line x1="350" y1="420" x2="' + (350 + 110 * Math.cos(a)).toFixed(0) + '" y2="' + (420 + 110 * Math.sin(a)).toFixed(0) + '" stroke="#6d4c41" stroke-width="10"/>'; }).join(""),
+  chateau: () => ciel(700, "#3f2a6b", "#f6a96b") + '<path d="M0 520 Q300 380 520 430 T800 400 V700 H0Z" fill="#2b2140"/><g fill="#1d1630"><rect x="420" y="220" width="260" height="220"/><rect x="400" y="160" width="70" height="280"/><rect x="630" y="160" width="70" height="280"/><polygon points="395,160 435,90 475,160"/><polygon points="625,160 665,90 705,160"/>' + [0, 1, 2, 3, 4, 5].map(i => '<rect x="' + (420 + i * 46) + '" y="200" width="28" height="22"/>').join("") + '</g><rect x="520" y="300" width="56" height="70" fill="#ffd54f"/><circle cx="548" cy="335" r="60" fill="#ffd54f" opacity=".2"/>',
+  foire: () => ciel(420, "#8fd3ff", "#e3f6ff") + '<rect y="420" width="800" height="280" fill="#e0c9a0"/>' + [0, 1, 2].map(i => '<rect x="' + (30 + i * 270) + '" y="260" width="220" height="170" fill="#fff"/>' + [0, 1, 2, 3, 4].map(k => '<rect x="' + (30 + i * 270 + k * 44) + '" y="230" width="44" height="60" fill="' + (k % 2 ? "#fff" : ["#e53935", "#1e88e5", "#43a047"][i]) + '"/>').join("")).join("") + '<path d="M0 60 Q400 160 800 60" stroke="#795548" stroke-width="3" fill="none"/>' + Array.from({ length: 14 }, (_, i) => { const x = 30 + i * 56, y = 60 + 100 * Math.sin(Math.PI * x / 800) * .95; return '<polygon points="' + (x - 16) + "," + y + " " + (x + 16) + "," + y + " " + x + "," + (y + 36) + '" fill="' + ["#e53935", "#fdd835", "#1e88e5", "#43a047"][i % 4] + '"/>'; }).join(""),
+  clairiere: () => '<rect width="800" height="700" fill="#2e6b34"/><ellipse cx="400" cy="520" rx="420" ry="230" fill="#9ccc65"/><ellipse cx="400" cy="300" rx="260" ry="300" fill="#fff59d" opacity=".25"/>' + sapin(60, 400, 1.6) + sapin(160, 360, 1.3) + sapin(700, 390, 1.6) + sapin(610, 350, 1.2) + fleurs(30, 450, 690) + '<ellipse cx="650" cy="610" rx="110" ry="40" fill="#4fa3e0"/>',
+  orage: () => '<rect width="800" height="700" fill="#37474f"/><rect y="0" width="800" height="250" fill="#263238"/><polygon points="470,0 420,150 470,150 410,320 540,120 485,120 530,0" fill="#ffee58"/>' + Array.from({ length: 60 }, (_, i) => '<line x1="' + ((i * 53) % 800) + '" y1="' + ((i * 97) % 600) + '" x2="' + ((i * 53) % 800 - 14) + '" y2="' + ((i * 97) % 600 + 40) + '" stroke="#b0bec5" stroke-width="3"/>').join("") + '<rect y="580" width="800" height="120" fill="#33502f"/>' + sapin(80, 600, 1.4, "#244d2a") + sapin(720, 600, 1.5, "#244d2a"),
+  automne: () => ciel(700, "#f3c98b", "#fbe3c0") + '<rect y="560" width="800" height="140" fill="#a5672f"/>' + [40, 150, 270, 520, 640, 750].map((x, i) => arbre(x, 600, 1.4, ["#e67e22", "#d35400", "#f1c40f", "#c0392b", "#e67e22", "#f39c12"][i])).join("") + Array.from({ length: 25 }, (_, i) => '<ellipse cx="' + ((i * 131) % 800) + '" cy="' + (200 + (i * 61) % 400) + '" rx="9" ry="5" fill="' + ["#e67e22", "#c0392b", "#f1c40f"][i % 3] + '"/>').join(""),
+  lisiere: () => ciel(420, "#ffb36b", "#ffe6b8") + '<circle cx="200" cy="330" r="70" fill="#ff8a3d"/><path d="M0 380 Q400 340 800 380 V700 H0Z" fill="#9ccc65"/>' + sapin(560, 420, 1.6) + sapin(650, 430, 1.9) + sapin(750, 420, 1.7) + sapin(480, 440, 1.2) + fleurs(25, 460, 690),
+  ecole: () => '<rect width="800" height="700" fill="#a1683a"/>' + Array.from({ length: 16 }, (_, i) => '<rect x="' + i * 50 + '" y="0" width="4" height="700" fill="#7a4a24"/>').join("") + '<rect x="160" y="60" width="480" height="230" fill="#2e4d3b" stroke="#6d4c2f" stroke-width="12"/><text x="400" y="150" font-size="44" fill="#fff" text-anchor="middle" font-family="Georgia">L\'école des chiens</text><text x="400" y="225" font-size="34" fill="#fff" text-anchor="middle" font-family="Georgia">qui n\'aiment pas chasser</text><rect y="560" width="800" height="140" fill="#c9a56b"/>'
+};
+// les personnages : [émoji, x, y (ligne du bas), taille, retourné ?]
+const svgPage = p => '<svg viewBox="0 0 800 700" xmlns="http://www.w3.org/2000/svg">' + D[p.f]() + p.s.map(([e, x, y, t, r]) => '<text x="' + (r ? -x : x) + '" y="' + y + '" font-size="' + t + '" text-anchor="middle"' + (r ? ' transform="scale(-1,1)"' : "") + ">" + e + "</text>").join("") + "</svg>";
+// ---------- le livre ----------
+const P = {
+ 1: { f: "pre", s: [["🦌", 560, 560, 240, 1], ["👧", 170, 640, 120], ["👧", 280, 650, 110], ["🌼", 220, 690, 50]],
+  t: "Vous êtes un grand cerf, et vous courez depuis l'aube. Derrière vous, la meute du château aboie de plus en plus près. Votre cœur cogne, vos pattes tremblent. Au bord d'un pré, derrière une ferme, deux petites filles cueillent des marguerites : Delphine et Marinette. « Cachez-moi, je vous en prie ! » leur dites-vous. Les petites se regardent… et vous font signe de les suivre.",
+  c: [["Vous les suivez jusqu'à leur chambre.", 2], ["Vous filez vous cacher dans la grange, sous le foin.", 3], ["Vous courez vers la rivière pour brouiller votre piste.", 4]] },
+ 2: { f: "chambre", s: [["🦌", 400, 560, 250], ["👧", 150, 620, 120], ["👧", 650, 620, 120, 1]],
+  t: "Vous montez l'escalier de bois sur la pointe des sabots. Vos bois raclent le plafond. Les petites ferment les volets et vous installent entre les deux lits. Par la fente du volet, vous voyez le canard bleu et vert qui fait semblant de dormir dans la cour. Soudain, un chien de chasse entre, le nez au sol. Il s'appelle Pataud.",
+  c: [["Vous comptez sur le canard pour mentir au chien.", 5], ["Vous restez immobile et vous laissez les petites répondre.", 6], ["Vous vous cachez dans la grande armoire.", 7]] },
+ 3: { f: "grange", s: [["🦌", 590, 470, 170, 1], ["🐂", 180, 640, 210], ["👧", 360, 660, 110]],
+  t: "Vous vous glissez sous le tas de foin, tout au fond de la grange. Les petites vous recouvrent jusqu'au museau. Hélas, vos grands bois dépassent, comme deux branches sèches ! Dans son coin, le bœuf arrête de ruminer et vous regarde. Ses joues gonflent : il va éclater de rire. Dehors, les aboiements se rapprochent.",
+  c: [["Vous suppliez le bœuf du regard de se retenir.", 8], ["Vous lui faites une grimace… pour le faire rire.", 9], ["Vous laissez les petites accrocher des paniers d'œufs à vos bois.", 10]] },
+ 4: { f: "riviere", s: [["🦌", 400, 540, 190], ["🐕", 120, 420, 90], ["🐕", 220, 410, 80, 1], ["🐕", 680, 420, 85, 1]],
+  t: "Vous bondissez entre les saules et vous sautez dans la rivière. L'eau glacée vous emporte ; vous nagez de toutes vos forces. Sur la rive, la meute arrive et tourne en rond en gémissant : plus d'odeur, plus de piste. Vous êtes sauvé ! Mais vous voilà sur l'autre rive, devant une forêt que vous ne connaissez pas.",
+  c: [["Vous entrez dans la forêt inconnue.", 11], ["Vous attendez la nuit pour retourner à la ferme.", 12], ["Vous suivez un canard qui vous fait signe.", 13]] },
+ 5: { f: "cour", s: [["🦆", 330, 600, 120], ["🐕", 560, 620, 150, 1], ["❓", 650, 470, 70]],
+  t: "Par la fente du volet, vous entendez le canard : « Un cerf ? Oui, il est passé en courant. Il filait vers le bois de la Croix. » Pataud le remercie et repart ventre à terre. Vous respirez enfin. Le soir, les parents rentrent des champs. Ils montent se laver les mains… et vous trouvent au milieu de la chambre !",
+  c: [["Vous laissez les petites supplier : « Gardez-le, il travaillera ! »", 14], ["Vous faites une révérence très polie.", 15], ["Vous dressez l'oreille : le cor du chasseur résonne !", 16]] },
+ 6: { f: "cour", s: [["👧", 230, 600, 130], ["👧", 340, 610, 120], ["🐕", 590, 630, 160, 1]],
+  t: "Depuis la chambre, vous entendez Delphine sur le seuil : « Un cerf ? Quel cerf ? On n'a vu aucun cerf, nous. » Elle rougit jusqu'aux oreilles. Pataud renifle la porte, puis l'escalier. Vous entendez ses griffes sur la première marche. Il monte !",
+  c: [["Vous prenez la pose : vous serez un portemanteau.", 17], ["Vous soufflez à Delphine : « Ton goûter ! »", 18], ["Vous retenez votre souffle : le poussin arrive en trottinant.", 19]] },
+ 7: { f: "chambre", s: [["🦌", 400, 640, 220], ["👗", 230, 660, 90], ["🎩", 570, 660, 80], ["👒", 640, 600, 70], ["💥", 400, 300, 120]],
+  t: "Vous entrez dans l'armoire à reculons. Vous pliez les pattes, vous baissez la tête… mais vos bois restent coincés dans la porte. Les petites poussent, tirent, poussent encore. CRAC ! L'armoire s'ouvre en grand : les robes, les chapeaux et vous, vous roulez au milieu de la chambre. En bas, le chien a entendu le vacarme.",
+  c: [["Vous laissez les petites vous déguiser.", 20], ["Vous sautez par la fenêtre.", 4], ["Vous prenez la pose : vous serez un portemanteau.", 17]] },
+ 8: { f: "grange", s: [["🐂", 230, 620, 220], ["🦌", 560, 600, 200, 1], ["😆", 330, 330, 80]],
+  t: "Vous fixez le bœuf droit dans les yeux. Il serre les dents, gonfle les joues, pense à des choses tristes. Il ne rit pas. La meute passe devant la grange, renifle la porte et repart vers le bois. Vous sortez du foin, couvert de brins jaunes : « Merci, l'ami. » Alors le bœuf éclate enfin de rire, et vous riez avec lui.",
+  c: [["Vous proposez de travailler à la ferme.", 14], ["Vous retournez dans la forêt le soir même.", 21], ["Vous restez avec votre nouvel ami, le bœuf.", 22]] },
+ 9: { f: "grange", s: [["🐂", 260, 600, 260], ["😂", 260, 300, 110], ["🐕", 520, 660, 110, 1], ["🐕", 650, 670, 120, 1], ["🐔", 120, 200, 80], ["🐔", 620, 180, 70, 1]],
+  t: "« HO HO HO HO ! » Le rire du bœuf est si énorme que les murs tremblent et que les poules s'envolent. Toute la meute arrive en courant, Ravageur, le chef, en tête. Les chiens entourent le tas de foin. Vous tremblez de la tête aux sabots. Mais le bœuf rit si fort que les chiens le regardent, très étonnés.",
+  c: [["Vous ne bougez pas : ce rire va peut-être leur faire peur.", 23], ["Vous regardez le plus petit chien : il a l'air gentil.", 24], ["Vous foncez et vous sautez par-dessus le mur.", 4]] },
+ 10: { f: "grange", s: [["🦌", 470, 620, 240], ["🥚", 390, 330, 60], ["🥚", 560, 330, 60], ["🏮", 600, 390, 60], ["🐕", 160, 660, 150]],
+  t: "Les petites accrochent à vos bois deux paniers d'œufs, un seau et une lanterne. Vous voilà transformé en vieux portemanteau de grange ! Pataud, le chien de chasse, entre et renifle partout. Il s'arrête devant vous et penche la tête. Vous ne respirez plus. Et soudain, un œuf glisse du panier…",
+  c: [["Vous rattrapez l'œuf d'un coup de tête.", 25], ["Vous laissez tomber l'œuf… sur la tête du chien.", 26], ["Vous faites signe au bœuf de meugler.", 23]] },
+ 11: { f: "foret", s: [["🦌", 300, 640, 220, 1], ["🦌", 600, 650, 150], ["⛈", 640, 160, 100]],
+  t: "La forêt de l'autre rive est sombre et silencieuse. Les arbres sont si hauts que vous ne voyez plus le ciel. Vous marchez longtemps, puis vous rencontrez une vieille biche qui vous regarde avec méfiance. « Ici, personne ne chasse, dit-elle. Mais ici, chacun rend service aux autres. » Au loin, un orage gronde.",
+  c: [["Vous aidez les animaux à s'abriter de l'orage.", 27], ["Vous demandez à la biche de vous montrer la forêt.", 28], ["Vous avez le mal du pays : vous retournez vers la ferme.", 12]] },
+ 12: { f: "nuit", s: [["🦌", 580, 640, 220, 1], ["👧", 300, 470, 70]],
+  t: "À la nuit tombée, vous revenez à la ferme sans faire de bruit. Vous frappez doucement à la fenêtre des petites avec le bout de vos bois. Delphine ouvre, en chemise de nuit. « Tu es revenu ! » Vous baissez la tête : « Je voulais vous dire merci. Et je voulais vous demander quelque chose… »",
+  c: [["Vous demandez à rester à la ferme.", 14], ["Vous leur donnez rendez-vous chaque dimanche.", 29], ["Vous les invitez à découvrir la forêt la nuit.", 30]] },
+ 13: { f: "moulin", s: [["🦌", 640, 620, 200, 1], ["🦆", 200, 540, 100], ["📯", 270, 500, 50]],
+  t: "Un canard bleu et vert barbote près de la rive. Il cancane en remuant la tête, comme pour dire : « Suis-moi ! » Vous le suivez le long de l'eau jusqu'au vieux moulin. Là, il plonge sous la grande roue et ressort avec un sifflet de chasse dans le bec. « Coin ! Le chasseur l'a perdu hier. Et moi, je sais où il habite. »",
+  c: [["Vous allez voir le chasseur en cachette.", 31], ["Vous préparez un piège pour la meute.", 32], ["Vous préférez rentrer à la ferme.", 12]] },
+ 14: { f: "champ", s: [["🦌", 300, 600, 200, 1], ["🐂", 520, 620, 200, 1], ["👨", 700, 640, 140, 1]],
+  t: "Les parents se grattent la tête. « Un cerf à la ferme… Bon. À l'essai, pour un mois. Mais tu travailles comme tout le monde ! » Dès le lendemain, vous labourez avec le bœuf, vous tirez la charrette, vous portez les petites jusqu'à l'école. Mais un soir, vous êtes si fatigué que vous n'entendez pas l'ordre du père. Le père lève son bâton !",
+  c: [["Vous vous enfuyez vers la forêt.", 21], ["Vous baissez la tête et vous restez, pour les petites.", 33], ["Vous attrapez le bâton avec vos bois.", 34]] },
+ 15: { f: "chambre", s: [["🦌", 470, 620, 230, 1], ["👩", 150, 640, 140], ["👨", 270, 650, 150]],
+  t: "Vous pliez une patte de devant et vous baissez vos grands bois jusqu'au plancher : « Madame, Monsieur, bonsoir. Pardonnez-moi d'occuper la chambre de vos filles. » Les parents restent bouche bée ; la mère en lâche son torchon. Un cerf qui parle, et poliment en plus ! Le père finit par dire : « Bon… Il faut au moins lui servir à souper. »",
+  c: [["Vous acceptez de souper avec la famille.", 35], ["Vous écoutez les conditions des parents.", 14], ["Vous dressez l'oreille : le cor du chasseur !", 16]] },
+ 16: { f: "cour", s: [["🏇", 600, 620, 220, 1], ["🐕", 330, 670, 110], ["🐕", 440, 680, 100], ["🐕", 160, 680, 90], ["📯", 690, 380, 70]],
+  t: "Le cor résonne et le chasseur entre dans la cour sur son grand cheval noir. Toute sa meute le suit, Ravageur en tête, et le gentil Pataud à la traîne. « On m'a dit qu'un cerf se cachait chez vous ! » crie le chasseur. Les parents sortent sur le pas de la porte. Dans la maison, vous retenez votre souffle.",
+  c: [["Vous laissez le père parler au chasseur.", 36], ["Vous faites signe à Pataud de venir vous parler.", 37], ["Vous sortez et vous vous présentez au chasseur.", 38]] },
+ 17: { f: "chambre", s: [["🦌", 450, 630, 250], ["🎩", 380, 330, 70], ["🧣", 530, 360, 60], ["🐕", 140, 660, 140], ["👧", 690, 650, 120, 1]],
+  t: "« Ce n'est pas un cerf, dit Marinette. C'est notre nouveau portemanteau ! » Elle accroche son manteau, l'écharpe de sa sœur et le chapeau du père sur vos bois. Vous ne bougez plus d'un poil. Pataud vous regarde de bas en haut et se gratte l'oreille. « Drôle de portemanteau… Il a des yeux. » « C'est un modèle très moderne », répond Delphine sans rire.",
+  c: [["Vous clignez de l'œil vers Delphine : son goûter !", 18], ["Vous laissez les petites vous déguiser encore plus.", 20], ["Vous tenez la pose jusqu'au soir.", 35]] },
+ 18: { f: "cour", s: [["🐕", 420, 650, 170], ["🍞", 300, 560, 70], ["🧀", 540, 560, 60], ["👧", 190, 640, 130], ["👧", 650, 640, 120, 1]],
+  t: "Delphine tend à Pataud sa tartine de confiture. Le chien hésite… puis il la dévore. Marinette ajoute un morceau de fromage, puis un biscuit. Pataud s'assoit et remue la queue : « Vous êtes bien plus gentilles que mon maître. » Vous sortez doucement de votre cachette. Pataud vous voit… et ne bouge pas. « Je vais vous dire un secret. »",
+  c: [["Vous écoutez le secret des chiens de la meute.", 37], ["Vous entendez des sabots : le chasseur arrive !", 16], ["Vous demandez à Pataud de vous aider à éloigner la meute.", 32]] },
+ 19: { f: "cour", s: [["🐤", 300, 650, 90], ["🐕", 520, 640, 160, 1], ["💬", 320, 520, 80], ["👧", 120, 640, 110]],
+  t: "Le poussin de la basse-cour, qui ne sait pas tenir sa langue, trottine vers Pataud. « Piou ! Le cerf est dans la maison, en haut, dans la chambre ! » Les petites sont catastrophées. Pataud remercie le poussin et commence à monter l'escalier. Vous entendez ses griffes sur les marches.",
+  c: [["Vous attendez Pataud, face à la porte.", 24], ["Vous sautez par la fenêtre.", 4], ["Vous laissez les petites vous déguiser en vitesse.", 20]] },
+ 20: { f: "cour", s: [["🦌", 380, 640, 240], ["🔔", 380, 470, 60], ["👒", 380, 330, 90], ["🐂", 640, 650, 160, 1], ["❤️", 640, 440, 60], ["🐕", 140, 670, 100]],
+  t: "Les petites peignent de grosses taches blanches sur votre dos, vous accrochent une cloche au cou et cachent vos bois sous un vieux chapeau de paille. « Meuh ! » essayez-vous, d'une toute petite voix. Le chien de chasse passe devant vous sans vous regarder : vous n'êtes qu'une vache. Le bœuf, lui, n'en croit pas ses yeux : c'est la plus belle vache qu'il ait jamais vue.",
+  c: [["Vous irez à la foire du village, demain.", 39], ["Vous vous mettez à table avec la famille, ce soir.", 35], ["Vous faites les yeux doux au bœuf.", 22]] },
+ 21: { f: "automne", s: [["🦌", 400, 640, 230], ["📯", 680, 200, 80], ["🍄", 160, 680, 60]],
+  t: "Vous retrouvez votre forêt. Vous courez, vous buvez aux sources, vous dormez sous les étoiles. Les saisons passent ; vous pensez souvent aux petites. Un matin d'automne, les feuilles sont rousses et l'air sent le champignon. Soudain, au loin, vous entendez le cor des chasseurs et les aboiements de la meute.",
+  c: [["Vous courez plus loin, au fond de la forêt.", 41], ["Vous courez vous réfugier à la ferme des petites.", 36], ["Vous traversez la rivière à la nage.", 28]] },
+ 22: { f: "champ", s: [["🐂", 300, 620, 220], ["🦌", 540, 600, 220, 1], ["❤️", 420, 300, 70]],
+  t: "Le bœuf et vous, vous ne vous quittez plus. Le matin, vous labourez côte à côte ; le soir, vous vous racontez des histoires dans l'étable. Il vous apprend à ruminer, vous lui apprenez à sauter les ruisseaux… enfin, presque. Toute la ferme rit de vous voir ensemble. Mais un jour, on entend de nouveau la meute dans le bois.",
+  c: [["Vous partez tous les deux à la foire du village.", 39], ["Vous avez envie de revoir votre forêt.", 21], ["Vous écoutez l'idée du bœuf pour chasser la meute.", 23]] },
+ 23: { f: "cour", s: [["🐂", 260, 620, 260], ["😂", 260, 330, 100], ["🐕", 560, 660, 100, 1], ["🐕", 680, 650, 90, 1], ["🐓", 120, 300, 70], ["💨", 760, 640, 70]],
+  t: "Le bœuf ouvre une bouche immense et rit, rit, rit : « HO HO HO HO HO ! » Les vitres tremblent, les seaux roulent, le coq tombe de son perchoir. Les chiens n'ont jamais entendu un bruit pareil : ils croient qu'un monstre se cache dans la ferme. La queue entre les pattes, ils s'enfuient jusqu'au château. Mais le chasseur, lui, est très vexé…",
+  c: [["Vous aidez le bœuf à devenir célèbre.", 52], ["Vous vous préparez : le chasseur va revenir.", 40], ["Vous guettez les chiens qui reviennent en cachette.", 37]] },
+ 24: { f: "cour", s: [["🐕", 300, 640, 170], ["🐕", 560, 650, 190, 1], ["🦌", 120, 560, 150], ["💢", 560, 420, 70], ["👧", 720, 660, 100, 1]],
+  t: "Ravageur, le chef de la meute, s'avance vers vous en grondant, les crocs dehors. Mais Pataud, le plus doux des chiens de chasse, se plante devant vous : « Tu ne le toucheras pas ! » Les deux chiens roulent dans la poussière. Ravageur finit par s'enfuir, mais Pataud a l'oreille déchirée. Les petites le soignent avec un mouchoir.",
+  c: [["Vous demandez à Pataud pourquoi il vous a défendu.", 37], ["Vous attendez le chasseur, qui vient chercher son chien.", 36], ["Vous fêtez Pataud avec toute la famille.", 35]] },
+ 25: { f: "grange", s: [["🦌", 430, 640, 240], ["🥚", 330, 220, 60], ["🥚", 430, 160, 60], ["🥚", 530, 220, 60], ["🐕", 140, 660, 140], ["👏", 700, 560, 80]],
+  t: "D'un coup de tête, vous rattrapez l'œuf au vol, vous le lancez en l'air, vous le rattrapez encore… puis un deuxième, puis un troisième ! Vous jonglez avec les œufs comme au cirque. Pataud s'assoit, la bouche ouverte. « Bravo ! Encore ! » Les petites applaudissent. Le chien de chasse a complètement oublié qu'il était venu chasser.",
+  c: [["Vous irez jongler à la foire du village.", 39], ["Vous demandez à Pataud ce qu'il pense de la chasse.", 37], ["Vous entendez au loin le chasseur, furieux.", 40]] },
+ 26: { f: "cour", s: [["🐕", 380, 640, 190], ["🍳", 380, 420, 90], ["🐕", 620, 660, 100, 1], ["🐕", 720, 660, 90, 1], ["😆", 670, 520, 60]],
+  t: "PLOC ! L'œuf s'écrase sur la tête de Pataud. Le jaune lui coule sur le museau et lui colle les oreilles. Il sort de la grange en couinant. Dehors, toute la meute se moque de lui : « Ha ! Ha ! Pataud a une omelette sur la tête ! » Pataud est vexé, très vexé. Mais pas contre vous : contre les autres chiens.",
+  c: [["Vous allez consoler Pataud.", 37], ["Vous entendez au loin le chasseur, furieux.", 40], ["Vous laissez Pataud décider de vous protéger.", 24]] },
+ 27: { f: "orage", s: [["🦌", 400, 640, 230], ["🐇", 360, 440, 60], ["🐦", 470, 420, 50], ["🐿", 220, 670, 70], ["🌳", 640, 560, 130]],
+  t: "L'orage éclate. La pluie tombe si fort qu'on n'y voit plus rien. Vous courez d'un terrier à l'autre : vous portez les lapereaux sur votre dos, vous guidez les écureuils, vous abritez les oiseaux sous vos bois. Soudain, la foudre frappe un grand chêne. CRAAC ! L'arbre tombe en travers de la rivière : voilà un pont vers le pays des petites.",
+  c: [["Vous restez avec les animaux, qui vous entourent.", 43], ["Vous prenez le pont pour aller voir les petites.", 29], ["Vous suivez la biche au cœur de la forêt.", 28]] },
+ 28: { f: "clairiere", s: [["🦌", 400, 560, 220], ["🦌", 220, 600, 130], ["🐗", 600, 640, 110, 1], ["🦊", 160, 680, 90], ["🐿", 700, 520, 70, 1], ["🐟", 650, 620, 50]],
+  t: "Au cœur de la forêt, il y a une clairière pleine de soleil. Les animaux s'y réunissent le soir : les biches, les sangliers, les renards, les écureuils, et même une vieille carpe dans l'étang. Tous écoutent votre histoire et celle des deux petites qui vous ont sauvé. « Tu peux rester ici avec nous, dit la vieille biche. Ici, on vit libre. »",
+  c: [["Vous restez dans la forêt libre.", 42], ["Vous voulez d'abord faire la paix avec le chasseur.", 31], ["Vous acceptez de guider les animaux.", 43]] },
+ 29: { f: "lisiere", s: [["🦌", 560, 640, 220, 1], ["👧", 230, 650, 130], ["👧", 340, 660, 120], ["🍄", 450, 690, 50]],
+  t: "Chaque dimanche, Delphine et Marinette viennent à la lisière du bois, et vous les y attendez. Vous leur montrez les traces des animaux, le nid du pic-vert, les champignons qu'on peut manger. Elles vous racontent l'école et la ferme. Mais un dimanche, une grande nouvelle vous retient au fond du bois : un petit faon vient de naître. Les petites attendent…",
+  c: [["Vous les laissez venir vous chercher dans la forêt.", 30], ["Vous les rejoignez au coucher du soleil.", 50], ["Vous allez demander au chasseur de ne plus chasser le dimanche.", 38]] },
+ 30: { f: "nuit", s: [["🦌", 470, 650, 200], ["👧", 250, 660, 110], ["👧", 340, 665, 100], ["🦉", 680, 420, 90], ["✨", 140, 520, 50], ["✨", 600, 560, 40]],
+  t: "La forêt, la nuit, n'a rien à voir avec la forêt du jour. Des lucioles s'allument entre les fougères, un hibou ouvre ses grands yeux ronds. Vous marchez devant ; les petites se tiennent la main derrière vous. Au loin, une lueur brille entre les arbres : la fenêtre d'un château. « C'est là qu'habite le chasseur », murmurez-vous.",
+  c: [["Vous continuez jusqu'à la grande clairière.", 43], ["Vous ramenez les petites : on se retrouvera demain.", 50], ["Vous vous approchez du château.", 31]] },
+ 31: { f: "chateau", s: [["🦌", 200, 650, 180], ["🦆", 330, 670, 80], ["🖼", 548, 360, 50]],
+  t: "Derrière la fenêtre du château, le chasseur est assis tout seul devant le feu. Il parle à ses chiens d'une voix triste : « Je ne chasse pas parce que j'aime ça. Je chasse parce que je m'ennuie. Personne ne vient jamais me voir. » Sur le mur, pas de trophées : seulement de vieux dessins d'animaux, très beaux. Vous l'écoutez en retenant votre souffle.",
+  c: [["Vous frappez à la porte pour lui offrir une boîte de peinture.", 47], ["Vous vous montrez et vous lui parlez.", 38], ["Vous faites signe au canard de voler le cor de chasse.", 49]] },
+ 32: { f: "moulin", s: [["🐕", 330, 560, 100], ["🐕", 430, 570, 90], ["💦", 380, 480, 80], ["🦆", 620, 640, 100, 1], ["🦌", 120, 640, 150]],
+  t: "Le plan est simple : attirer la meute au vieux moulin. Le canard cancane très fort près de la roue, et vous laissez votre odeur partout sur la berge. Les chiens arrivent en courant… et ne voient pas le bief, plein d'eau glacée. PLOUF ! PLOUF ! PLOUF ! Toute la meute tombe à l'eau. Les chiens ressortent trempés, grelottants et un peu ridicules.",
+  c: [["Vous laissez le canard prendre la tête de la meute.", 49], ["Vous emmenez les chiens trempés se réchauffer à la ferme.", 48], ["Vous vous préparez : le chasseur va être furieux.", 40]] },
+ 33: { f: "champ", s: [["🦌", 420, 620, 220], ["💧", 470, 400, 40], ["👧", 160, 650, 110], ["👧", 680, 650, 110, 1]],
+  t: "Vous restez à la ferme, pour les petites. Vous travaillez bien, vous ne vous plaignez jamais. Mais vous ne courez plus, vous ne jouez plus, et le soir, vous regardez la forêt sans rien dire. Delphine et Marinette l'ont bien vu. « Il est malheureux, dit Marinette. Un cerf n'est pas fait pour labourer. »",
+  c: [["Vous partez un matin, sans rien dire.", 51], ["Vous acceptez que les petites vous ouvrent la barrière.", 29], ["Vous retournez vivre dans votre forêt.", 41]] },
+ 34: { f: "cour", s: [["🦌", 230, 640, 200], ["🦆", 470, 640, 100], ["🐂", 650, 650, 170, 1], ["💦", 470, 520, 60], ["😂", 120, 420, 60]],
+  t: "Vous attrapez le bâton avec vos bois, vous le faites tourner trois fois et vous le lancez dans la mare. PLOUF ! Le canard bleu et vert le rapporte fièrement… et le donne au bœuf, qui le croque comme une carotte. Le père reste la main en l'air. Puis il éclate de rire, et la mère aussi, et les petites aussi. Plus personne ne parle de bâton à la ferme.",
+  c: [["Vous soupez le soir même avec toute la famille.", 35], ["Vous devenez inséparable du bœuf.", 22], ["Vous partez le lendemain à la foire du village.", 39]] },
+ 35: { f: "cuisine", s: [["🦌", 400, 400, 200], ["👨", 170, 560, 140], ["👩", 640, 560, 140, 1], ["👧", 280, 580, 100], ["👧", 520, 580, 100, 1], ["🍲", 400, 420, 60]],
+  t: "Le soir, vous vous mettez à table avec la famille. La mère vous sert une grande bassine de soupe aux choux. Vous racontez la forêt : les sources cachées, les renards farceurs, la peur quand la meute arrive. Les parents écoutent sans rien dire ; le père a même la larme à l'œil. Soudain, on frappe à la porte : TOC, TOC, TOC.",
+  c: [["Vous vous cachez : c'est sûrement le chasseur.", 36], ["Vous ouvrez : c'est le marchand qui annonce la foire.", 39], ["Ce n'est que le vent… mais vous demandez à rentrer dans votre forêt.", 21]] },
+ 36: { f: "cour", s: [["👨", 330, 650, 190], ["🏇", 640, 640, 210, 1], ["👩", 200, 660, 130], ["🐂", 90, 660, 110], ["🦆", 450, 680, 70], ["🐤", 520, 690, 50]],
+  t: "Le père se plante devant le chasseur, les bras croisés. « Ici, c'est ma ferme. Et dans ma ferme, on ne chasse personne. » Le chasseur devient tout rouge. Derrière le père, la mère, les petites, le bœuf, le canard et même le poussin se mettent en rang. Vous les regardez depuis la porte : jamais personne ne vous a défendu comme ça.",
+  c: [["Vous restez caché : le chasseur va peut-être céder.", 47], ["Vous sortez et vous parlez au chasseur.", 38], ["Vous regardez les chiens : ils hésitent à obéir.", 37]] },
+ 37: { f: "cour", s: [["🐕", 400, 630, 170], ["🐕", 220, 660, 120, 1], ["🐕", 590, 660, 120], ["🐕", 120, 690, 90, 1], ["🐕", 710, 690, 90], ["💬", 420, 420, 80]],
+  t: "Pataud rassemble les chiens et leur parle tout bas, et vous écoutez. « Moi, je n'aime pas chasser. J'ai peur des fusils, et j'ai mal aux pattes à force de courir. » Un deuxième chien avoue : « Moi non plus. » Puis un troisième, puis un quatrième… Seul Ravageur grogne encore dans son coin. Les petites écoutent, émerveillées.",
+  c: [["Vous soufflez une idée aux petites : une école pour ces chiens.", 46], ["Vous invitez les chiens à vivre à la ferme.", 48], ["Vous entendez le chasseur qui rappelle sa meute.", 40]] },
+ 38: { f: "clairiere", s: [["🦌", 260, 620, 220, 1], ["🏇", 580, 630, 210, 1], ["🏁", 400, 300, 90]],
+  t: "Vous vous avancez vers le chasseur, la tête haute. « Je ne veux pas me battre. Je vous propose un défi : une course, d'ici jusqu'au grand chêne. Si je gagne, vous laissez les animaux de la forêt tranquilles. » Le chasseur ricane, puis il accepte. Tout le monde vient regarder. Le départ est donné !",
+  c: [["Vous vous arrêtez pour aider le chasseur, qui est tombé.", 47], ["Vous courez de toutes vos forces.", 43], ["Vous voyez le chasseur tricher : il appelle sa meute !", 40]] },
+ 39: { f: "foire", s: [["🦌", 400, 660, 220], ["🐂", 160, 670, 150], ["🎈", 640, 400, 80], ["🎪", 680, 640, 120], ["👧", 300, 690, 90]],
+  t: "C'est la foire du village ! Il y a des marchands de fromages, des manèges, des ballons et des concours partout. Toute la ferme est venue : les parents, les petites, le bœuf, le canard… et vous. Les gens s'arrêtent pour vous regarder. Un monsieur moustachu s'écrie : « Concours dans cinq minutes ! Qui s'inscrit ? »",
+  c: [["Vous vous inscrivez au concours de la plus belle vache.", 44], ["Vous aidez le chapelier à montrer ses chapeaux.", 45], ["Vous inscrivez le bœuf au concours du plus gros rire.", 52]] },
+ 40: { f: "automne", s: [["🏇", 560, 640, 200, 1], ["🐕", 160, 670, 100], ["🐕", 270, 680, 90], ["🐕", 370, 670, 100], ["📯", 650, 360, 80], ["🦆", 120, 450, 80]],
+  t: "Le chasseur est furieux. Il réunit tous ses chiens et ceux de ses voisins, quarante chiens en tout, et il annonce la plus grande chasse de l'année. Le cor sonne dans toute la vallée. À la ferme, tout le monde se regarde : il faut faire quelque chose, et vite. Le canard bleu et vert lève une aile : « Moi, j'ai une idée. »",
+  c: [["Vous ouvrez les portes de la ferme aux chiens épuisés.", 48], ["Vous refusez qu'on vous aide : vous partez seul dans la forêt.", 41], ["Vous écoutez l'idée du canard.", 49]] },
+ // ---------- les fins ----------
+ 41: { f: "automne", s: [["🐕", 400, 640, 200], ["🌼", 400, 470, 70], ["👧", 170, 650, 120], ["👧", 640, 650, 120, 1]], fin: ["La fin du conte", "triste"],
+  t: "Vous êtes reparti dans la grande forêt, et cette fois, la meute vous a rattrapé. Quelques jours plus tard, Pataud arrive à la ferme, la tête basse. « Mon maître l'a tué hier après-midi », dit-il. À son collier, il y a une petite marguerite : vous l'y aviez glissée pour les petites. Delphine et Marinette pleurent longtemps. Pataud ne retourne jamais à la chasse : il reste avec elles. C'est ainsi que finit le conte de Marcel Aymé." },
+ 42: { f: "clairiere", s: [["🦌", 400, 560, 230], ["🌼", 300, 640, 60], ["🌼", 520, 650, 60], ["🦋", 600, 330, 60]], fin: ["La marguerite du printemps", "heureuse"],
+  t: "Vous restez dans la forêt libre. Vous y vivez heureux, au milieu des biches, des sangliers et des écureuils, et vous ne revoyez plus jamais la meute. Mais chaque printemps, pendant la nuit, vous posez une marguerite toute fraîche sur la fenêtre des petites. Elles savent bien qui l'a apportée." },
+ 43: { f: "clairiere", s: [["🦌", 400, 540, 250], ["👑", 400, 250, 90], ["🐗", 160, 650, 110], ["🦊", 640, 650, 100, 1], ["🐇", 280, 680, 70], ["🐿", 540, 680, 70, 1]], fin: ["Le roi de la forêt", "heureuse"],
+  t: "Les animaux vous entourent et baissent la tête devant vous. « Tu nous as aidés, tu nous as guidés : sois notre roi ! » Vous devenez le roi de la forêt. Sous votre règne, personne ne se moque de personne, et chacun rend service aux autres. Et une fois par an, vous invitez Delphine et Marinette à la grande fête de la clairière." },
+ 44: { f: "foire", s: [["🦌", 400, 650, 240], ["🏆", 400, 380, 90], ["👒", 400, 300, 80], ["🐂", 640, 670, 150, 1], ["😂", 640, 500, 60]], fin: ["La plus belle vache du pays", "drôle"],
+  t: "Les petites peignent des taches blanches sur votre dos et cachent vos bois sous un chapeau de paille. Le jury tourne autour de vous, écoute votre cloche, regarde vos beaux yeux. « Magnifique ! Une vache comme on n'en a jamais vu ! » Vous gagnez le premier prix : un ruban bleu et un fromage énorme. Personne n'a rien remarqué. Le bœuf, lui, rit tellement qu'il doit s'asseoir." },
+ 45: { f: "foire", s: [["🦌", 400, 650, 250], ["🎩", 330, 330, 70], ["👒", 470, 330, 70], ["🎓", 400, 270, 60], ["💰", 650, 660, 80]], fin: ["Le portemanteau officiel", "drôle"],
+  t: "Le chapelier accroche ses plus beaux chapeaux sur vos bois : un chapeau à plumes, un chapeau de paille, un chapeau melon… Toutes les dames du village veulent les essayer. En une heure, il a tout vendu ! Depuis ce jour, vous êtes le portemanteau officiel de la boutique, le samedi. Vous êtes payé en carottes, et vous adorez ça." },
+ 46: { f: "ecole", s: [["🐕", 400, 640, 170], ["🐕", 200, 670, 110], ["🐕", 600, 670, 110, 1], ["🦌", 700, 560, 120, 1], ["🎓", 400, 470, 60]], fin: ["L'école des chiens", "heureuse"],
+  t: "Les petites ouvrent une école dans la grange : l'école des chiens qui n'aiment pas chasser. On y apprend à garder les moutons, à rapporter le journal, à faire rire les enfants malades. Pataud en est le directeur. Même Ravageur finit par s'inscrire, en cachette, le jeudi. Et vous, vous venez faire la classe de saut, une fois par semaine." },
+ 47: { f: "clairiere", s: [["👨", 260, 640, 180], ["🎨", 340, 560, 70], ["🖼", 520, 520, 120], ["🦌", 650, 630, 170, 1]], fin: ["Le chasseur devient peintre", "heureuse"],
+  t: "Le chasseur ne sait plus quoi dire. On lui tend une boîte de peinture : « Les animaux, c'est plus beau vivants. Dessinez-les ! » Il range son fusil au grenier, pour toujours. Maintenant, il passe ses journées dans la forêt à peindre les animaux. Son plus beau tableau vous montre au milieu des marguerites, avec deux petites filles à vos côtés. Il est accroché à la ferme, au-dessus de la cheminée." },
+ 48: { f: "cour", s: [["🐕", 120, 660, 100], ["🐕", 240, 690, 90, 1], ["🐕", 360, 660, 100], ["🐕", 480, 690, 90], ["🐕", 600, 660, 100, 1], ["🐕", 720, 690, 90], ["🐑", 640, 520, 70], ["🍲", 400, 560, 60]], fin: ["La ferme aux douze chiens", "drôle"],
+  t: "Les chiens de la meute s'installent à la ferme. Il y en a partout : sur le tas de foin, sous la table, dans le lit des petites. Douze chiens, ça mange beaucoup de soupe ! Mais ça garde bien les moutons, et plus jamais un renard n'ose approcher des poules. Le chasseur, lui, doit partir à la chasse… avec son chat." },
+ 49: { f: "riviere", s: [["🦆", 640, 470, 120, 1], ["📯", 560, 450, 60], ["🐕", 150, 640, 100], ["🐕", 270, 650, 90], ["🐕", 390, 640, 100], ["🦟", 700, 300, 40]], fin: ["Le canard, chef de la meute", "drôle"],
+  t: "Le canard bleu et vert souffle dans le cor de chasse : TUUUT ! Tous les chiens le suivent, persuadés que c'est le chasseur. Le canard les emmène à droite, à gauche, autour du lac, trois fois autour du clocher… et jusqu'à la mer ! Depuis ce jour, la meute n'obéit plus qu'au canard. Et le canard, lui, ne chasse que les moustiques." },
+ 50: { f: "lisiere", s: [["🦌", 520, 640, 220, 1], ["🦌", 660, 670, 110, 1], ["👧", 200, 650, 130], ["👧", 320, 660, 120], ["❤️", 430, 380, 60]], fin: ["Le rendez-vous du dimanche", "heureuse"],
+  t: "Le soleil se couche quand vous sortez enfin du bois. Vous n'êtes pas seul : derrière vous trotte un petit faon tout tacheté. « Je vous présente mon fils, dites-vous. Il voulait connaître mes amies. » Depuis, chaque dimanche, vous êtes quatre à la lisière du bois. Et quand les petites seront grandes, elles y emmèneront leurs propres enfants." },
+ 51: { f: "chambre", s: [["👧", 300, 620, 130], ["👧", 470, 630, 120, 1], ["🦌", 400, 260, 70]], fin: ["Le cerf est parti", "triste"],
+  t: "Un matin, vous quittez l'étable sans rien dire, pour ne pas faire de peine. Sur la paille, vous laissez un de vos bois, tombé pendant la nuit, comme chaque hiver. Les petites l'accrochent au-dessus de leur lit. Elles ne vous revoient jamais, mais elles pensent à vous chaque fois que le vent souffle dans la forêt." },
+ 52: { f: "foire", s: [["🐂", 400, 650, 260], ["😂", 400, 330, 100], ["🏆", 620, 640, 90], ["🦌", 160, 660, 150], ["🐕", 760, 690, 70, 1], ["💨", 710, 690, 60]], fin: ["Le bœuf qui faisait fuir les chiens", "drôle"],
+  t: "Le rire du bœuf devient célèbre dans tout le pays. On vient de loin pour l'entendre : un seul « HO HO HO » et tout le monde rit pendant une heure. Il gagne tous les concours de rire, et vous l'accompagnez partout pour sonner la cloche. Et la meute ? Elle n'ose plus jamais approcher de la ferme : dès qu'un chien entend rire, il s'enfuit en courant." }
+};
+const FINS = Object.keys(P).filter(k => P[k].fin).map(Number);
+// ---------- l'état (gardé dans ce navigateur) ----------
+const CLE = "livre-heros-cerf";
+let E; try { E = JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { E = {}; }
+E.chemin = E.chemin || [1]; E.fins = E.fins || []; E.voix = E.voix || [];
+if (location.hash === "#debut") { E.chemin = [1]; E.voix = []; history.replaceState(null, "", location.pathname); }
+const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(E)); } catch (e) {} };
+let votes = [0, 0, 0];
+// typographie : pas de « ni de ? seul en début de ligne (espaces insécables)
+const fin = t => t.replace(/« /g, "« ").replace(/ ([»:;!?])/g, " $1");
+function dessine() {
+  const n = E.chemin[E.chemin.length - 1], p = P[n];
+  if (p.fin && !E.fins.includes(n)) { E.fins.push(n); garde(); }
+  $("image").innerHTML = svgPage(p); $("num").textContent = n;
+  $("texte").textContent = fin(p.t); $("msg").textContent = ""; votes = [0, 0, 0];
+  $("choix").innerHTML = ""; $("bas").innerHTML = "";
+  if (p.fin) {
+    $("choix").innerHTML = '<div class="fin ' + (p.fin[1] === "drôle" ? "drole" : p.fin[1]) + '"><h2>FIN</h2><p>' + p.fin[0] + "</p></div>"
+      + '<div class="avous">✍️ La prochaine fois, c’est vous qui écrivez votre histoire à choix !</div>';   // Karim, 2/12 : « le but, c'est qu'eux fassent pareil ; il faut l'annoncer »
+    $("bas").innerHTML = '<button id="tourner">📖 On recommence : trouver une autre fin</button><button class="petit" id="retour">↩ Revenir au dernier choix</button>';
+    $("tourner").onclick = () => { E.chemin = [1]; E.voix = []; tourne(); };
+  } else {
+    p.c.forEach(([q, cible], k) => {
+      const d = document.createElement("div"); d.className = "ch";
+      d.innerHTML = '<div class="lettre">' + "ABC"[k] + '</div><div class="q"></div><div class="vote"><button data-m="-1">−</button><b>0</b><button data-m="1">+</button></div>';
+      d.querySelector(".q").textContent = fin(q);
+      d.querySelectorAll(".vote button").forEach(b => b.onclick = ev => { ev.stopPropagation(); votes[k] = Math.max(0, votes[k] + +b.dataset.m); d.querySelector("b").textContent = votes[k]; majVote(); });
+      d.onclick = () => { if (d.classList.contains("egal")) va(k); };
+      $("choix").appendChild(d);
+    });
+    $("bas").innerHTML = '<button id="tourner" disabled>🗳 Le vote est fini : on tourne la page</button>' + (E.chemin.length > 1 ? '<button class="petit" id="retour">↩ Page d\'avant</button>' : "");
+    $("tourner").onclick = fini;
+  }
+  if ($("retour")) $("retour").onclick = () => { if (E.chemin.length > 1) { E.chemin.pop(); E.voix.pop(); tourne(true); } };
+  $("fins").innerHTML = FINS.map(f => '<span class="' + (E.fins.includes(f) ? "vue" : "") + '" title="' + (E.fins.includes(f) ? P[f].fin[0] : "?") + '">' + (E.fins.includes(f) ? ({ "heureuse": "😊", "drôle": "😂", "triste": "😢" })[P[f].fin[1]] : "") + "</span>").join("");
+  $("chemin").textContent = "Notre chemin : " + E.chemin.map((x, i) => i && E.voix[i - 1] ? x + " (" + E.voix[i - 1] + " voix)" : x).join(" → ");
+  garde();
+}
+function majVote() { document.querySelectorAll(".ch").forEach(c => c.classList.remove("egal")); $("tourner").disabled = !votes.some(v => v > 0); $("msg").textContent = ""; }
+function fini() {
+  const max = Math.max(...votes), gagnants = votes.map((v, k) => v === max ? k : -1).filter(k => k >= 0);
+  if (gagnants.length > 1) { $("msg").textContent = "Égalité ! Je touche le chemin choisi, ou on revote."; gagnants.forEach(k => document.querySelectorAll(".ch")[k].classList.add("egal")); return; }
+  va(gagnants[0]);
+}
+function va(k) {
+  const n = E.chemin[E.chemin.length - 1], c = document.querySelectorAll(".ch")[k];
+  document.querySelectorAll(".ch").forEach(x => x.classList.remove("egal")); c.classList.add("gagne");
+  setTimeout(() => { E.chemin.push(P[n].c[k][1]); E.voix.push(votes[k]); tourne(); }, 700);
+}
+// la page tourne (Karim, 2/12 : « l'animation pour tourner les pages est nulle ») : la page de droite se soulève et pivote sur la reliure
+// vers la gauche (en arrière : la page de gauche revient vers la droite) ; dessous, la nouvelle double page est déjà là
+let enCours = false;
+function tourne(arriere) {
+  if (enCours) return; enCours = true;
+  const L = $("livre"), G = L.querySelector(".page.g"), Dr = L.querySelector(".page.d");
+  const vieux = arriere ? G.cloneNode(true) : Dr.cloneNode(true);          // le recto de la feuille : la page qu'on soulève
+  const reste = arriere ? Dr.cloneNode(true) : G.cloneNode(true);          // l'autre page de l'ancienne double page, qui reste en place
+  // les copies gardent leurs id (leur style en dépend) : elles sont ajoutées après les vraies pages, que $() trouve en premier
+  dessine();
+  const dos = arriere ? Dr.cloneNode(true) : G.cloneNode(true);            // le verso : la nouvelle page qui arrive
+  dos.classList.add("dos");
+  const c = document.createElement("div"); c.className = "cache"; c.style.left = arriere ? "920px" : "0"; c.appendChild(reste); reste.style.position = "absolute"; reste.style.inset = "0";
+  const f = document.createElement("div"); f.className = "feuille " + (arriere ? "ar" : "av"); f.append(vieux, dos);
+  L.append(c, f);
+  requestAnimationFrame(() => requestAnimationFrame(() => { f.classList.add("va"); f.style.transform = "rotateY(" + (arriere ? 180 : -180) + "deg)"; }));
+  setTimeout(() => c.remove(), 450);                                       // à mi-course, la page d'à côté se découvre
+  setTimeout(() => { f.remove(); enCours = false; }, 950);
+}
+$("recommencer").onclick = () => { E.chemin = [1]; E.voix = []; tourne(); };
+function ajuste() { const e = Math.min(innerWidth / 1920, innerHeight / 1080), s = $("scene"); s.style.transform = "scale(" + e + ")"; s.style.left = ((innerWidth - 1920 * e) / 2) + "px"; s.style.top = ((innerHeight - 1080 * e) / 2) + "px"; }
+addEventListener("resize", ajuste); ajuste(); dessine();
+</script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎯 Le jeu de la cible · CM2 | CM1</title>
+<!-- 6/12 (Karim) : « une diapo avec une colonne au lieu de faire le truc en 2 colonnes comme pour le calcul mental ; il n'y a même pas de visualisation » ;
+     « les CM2 sont à gauche » ; « pas deux liens sur une même diapo ». Le jeu de la cible (ERMEL CM1, situation 6), en deux colonnes : CM2 à gauche, CM1 à droite.
+     Chaque colonne : sa cible, sa piste (les sauts dessinés, par 1, 10, 100, 1 000), où arrive le pion, ce qui reste, le calcul.
+     6/12 (Karim, 2e retour) : « illisible : toutes les multiplications en haut » → les cibles et le répertoire dans le menu ☰ ; la flèche ‹ de l'ENI cachait le départ des CM2 → marges.
+     Adresse : #<cible CM2>-<saut CM2>/<cible CM1>-<saut CM1>, ex. #15575-32/1500-7. Le bouton 📋 montre les multiples du saut (le répertoire, phase 3). -->
+<style>
+  :root { --talbot:#1f7a8c; --encre:#17252b; --cm2:#7b1fa2; --cm1:#1976d2; --vert:#2e7d32; --rouge:#c62828; --orange:#ef6c00; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; font-family:"Segoe UI",Arial,sans-serif; background:#f6f9f7; color:var(--encre); user-select:none; }
+  header { position:relative; display:flex; align-items:center; gap:16px; padding:8px 22px; background:#fff; border-bottom:3px solid var(--talbot); }
+  header h1 { margin:0; font-size:28px; color:var(--talbot); }
+  header span { color:#607d8b; font-size:20px; }
+  main { display:grid; grid-template-columns:1fr 1fr; height:calc(100% - 56px); }
+  .col { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:12px 18px; border-top:10px solid var(--c); background:var(--f); }
+  .col + .col { border-left:3px solid #cfd8dc; }
+  .col:first-child { padding-left:100px; } .col:last-child { padding-right:100px; }
+  #menuBtn { margin-left:auto; font-size:34px; width:62px; height:56px; border-radius:14px; border:2px solid var(--talbot); background:#fff; color:var(--talbot); cursor:pointer; }
+  #menu { display:none; position:absolute; right:22px; top:62px; z-index:5; background:#fff; border-radius:18px; box-shadow:0 8px 30px #0004; padding:16px 22px; width:900px; }
+  #menu.on { display:block; }
+  #menu h3 { margin:10px 0 6px; font-size:22px; color:var(--c); }
+  #menu .cibles { margin:0; justify-content:flex-start; }
+  /* 6/12 (Karim : « je dois pouvoir faire mes sauts et mes cibles ») : ma cible, mon saut, dans le menu ☰ et en touchant l'énoncé */
+  .perso { display:flex; align-items:center; gap:10px; margin:8px 0 4px; font-size:24px; }
+  .perso input { font:inherit; font-size:28px; font-weight:700; width:170px; padding:4px 10px; border:3px solid var(--c); border-radius:12px; color:var(--c); text-align:center; }
+  .perso input.saut { width:110px; }
+  .perso button { font:inherit; font-size:24px; font-weight:700; padding:6px 18px; border-radius:12px; border:0; background:var(--c); color:#fff; cursor:pointer; }
+  .enonce { cursor:pointer; }
+  .tete { display:flex; align-items:center; justify-content:center; gap:12px; width:100%; }
+  .niv { font-size:34px; font-weight:800; color:#fff; background:var(--c); border-radius:14px; padding:2px 18px; }
+  .cibles { margin-left:auto; display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+  .cibles button { font:inherit; font-size:22px; padding:6px 14px; border-radius:10px; border:2px solid var(--c); background:#fff; color:var(--c); cursor:pointer; }
+  .cibles button.on { background:var(--c); color:#fff; }
+  .enonce { font-size:38px; text-align:center; line-height:1.3; }
+  .enonce b { color:var(--orange); font-size:46px; }
+  svg { width:100%; height:270px; overflow:visible; }
+  svg text { paint-order:stroke; stroke:#fff; stroke-width:7px; stroke-linejoin:round; }
+  .etat { font-size:32px; font-weight:800; min-height:44px; text-align:center; }
+  .etat .ok { color:var(--vert); } .etat .trop { color:var(--rouge); }
+  .calc { font-size:30px; color:#455a64; min-height:34px; text-align:center; }
+  .boutons { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  .boutons button { font:inherit; font-size:24px; font-weight:700; padding:10px 18px; border-radius:14px; border:0; cursor:pointer; color:#fff; box-shadow:0 4px 0 rgba(0,0,0,.18); }
+  .b1 { background:#1565c0; } .b10 { background:var(--vert); } .b100 { background:#6a1b9a; } .b1000 { background:#ad1457; } .bret { background:#78909c; } .bzero { background:#b0bec5; color:#263238 !important; } .brep { background:#fff; color:var(--c) !important; border:2px solid var(--c) !important; }
+  .rep { display:none; position:absolute; z-index:4; top:20px; grid-template-columns:repeat(2, 1fr); gap:6px 26px; font-size:26px; box-shadow:0 6px 20px #0003; background:#fff; border-radius:14px; padding:10px 18px; border:2px dashed var(--c); }
+  .rep.on { display:grid; }
+  .rep b { color:var(--c); }
+</style>
+</head>
+<body>
+<header><h1>🎯 Le jeu de la cible</h1><span>le plus près possible de la cible, sans dépasser</span><button id="menuBtn" title="Changer de cible">☰</button><div id="menu"></div></header>
+<main id="main"></main>
+<script>
+const PB = [["80-6", "80 · 6"], ["85-7", "85 · 7"], ["100-7", "100 · 7"], ["100-6", "100 · 6"], ["95-5", "95 · 5"], ["1500-7", "1 500 · 7"], ["756-7", "756 · 7"], ["2600-7", "2 600 · 7"], ["15575-32", "15 575 · 32"], ["39847-32", "39 847 · 32"]];
+const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const COLS = [{ nom: "CM2", c: "#7b1fa2", f: "#faf5fc", A: 15575, B: 32 }, { nom: "CM1", c: "#1976d2", f: "#f4f8fd", A: 1500, B: 7 }];
+COLS.forEach(k => k.paquets = []);
+function lire() {
+  const h = decodeURIComponent(location.hash.slice(1)).split("/");
+  h.forEach((x, i) => { const [a, b] = x.split("-").map(Number); if (COLS[i] && a > 0 && b > 0) { COLS[i].A = a; COLS[i].B = b; COLS[i].paquets = []; } });
+  dessinerTout();
+}
+function ecrireHash() { history.replaceState(null, "", "#" + COLS.map(k => k.A + "-" + k.B).join("/")); }
+function dessinerTout() {
+  document.getElementById("main").innerHTML = COLS.map((k, i) => '<div class="col" id="c' + i + '" style="--c:' + k.c + ';--f:' + k.f + '"></div>').join("");
+  COLS.forEach((k, i) => dessiner(i));
+}
+function dessiner(i) {
+  const k = COLS[i], { A, B } = k, el = document.getElementById("c" + i);
+  const n = k.paquets.reduce((s, x) => s + x, 0), pos = n * B, W = 900, x0 = 30, max = Math.max(A * 1.1, pos), X = v => x0 + (W - 70) * v / max, Y = 200;
+  let s = '<line x1="' + x0 + '" y1="' + Y + '" x2="' + (W - 20) + '" y2="' + Y + '" stroke="#37474f" stroke-width="6" stroke-linecap="round"/>'
+    + '<text x="' + x0 + '" y="' + (Y + 46) + '" font-size="28" text-anchor="middle" fill="#37474f">0</text>'
+    + '<line x1="' + X(A) + '" y1="' + (Y - 120) + '" x2="' + X(A) + '" y2="' + (Y + 14) + '" stroke="#c62828" stroke-width="5"/>'
+    + '<path d="M' + X(A) + ' ' + (Y - 120) + ' l50 16 l-50 16 z" fill="#c62828"/>'
+    + '<text x="' + (X(A) - 8) + '" y="' + (Y - 128) + '" font-size="32" font-weight="800" text-anchor="end" fill="#c62828">🎯 ' + fmt(A) + "</text>";
+  const petit = n <= 30, segs = [];
+  // les paquets voisins de même taille, trop petits à l'écran (moins de 70 px), forment un seul arc : « 80 sauts »
+  k.paquets.forEach(p => { const d = segs[segs.length - 1], etroit = X(p * B) - X(0) < 70;
+    if (d && d.p === p && (!petit || p > 1) && etroit) d.n += p; else segs.push({ un: p === 1 && petit, n: p, p }); });
+  let v = 0; const pris = [];   // les étiquettes déjà posées : on monte celle qui chevauche
+  segs.forEach(({ un, n: p, p: taille }, si) => {
+    const coul = taille === 1 ? "#1565c0" : taille === 10 ? "#2e7d32" : taille === 100 ? "#6a1b9a" : "#ad1457";
+    const a = X(v), b = X(v + p * B);
+    if (petit && un) { const h = Math.min(60, (b - a) * .7 + 12); s += '<path d="M' + a + ' ' + Y + ' Q' + ((a + b) / 2) + ' ' + (Y - h * 2) + ' ' + b + ' ' + Y + '" fill="none" stroke="' + coul + '" stroke-width="4"/>'; }
+    else { const h = Math.min(95, (b - a) * .35 + 26); s += '<path d="M' + a + ' ' + Y + ' Q' + ((a + b) / 2) + ' ' + (Y - h * 2) + ' ' + b + ' ' + Y + '" fill="none" stroke="' + coul + '" stroke-width="7"/>'
+      + (() => { const t = fmt(p) + " saut" + (p > 1 ? "s" : ""), cx = (a + b) / 2, w = t.length * 13; let y = Y - h - 8;
+          while (pris.some(q => Math.abs(q.x - cx) < (q.w + w) / 2 + 6 && Math.abs(q.y - y) < 26)) y -= 28;
+          pris.push({ x: cx, y, w }); return '<text x="' + cx + '" y="' + y + '" font-size="22" font-weight="800" text-anchor="middle" fill="' + coul + '">' + t + "</text>"; })(); }
+    v += p * B;
+  });
+  const cp = pos > A ? "#c62828" : "#ef6c00";
+  s += '<circle cx="' + X(pos) + '" cy="' + Y + '" r="16" fill="' + cp + '" stroke="#fff" stroke-width="4"/>';
+  if (n) s += '<text x="' + X(pos) + '" y="' + (Y + 46) + '" font-size="28" font-weight="700" text-anchor="middle" fill="' + cp + '">' + fmt(pos) + "</text>";
+  let etat = "";
+  if (!n) etat = "";
+  else if (pos > A) etat = '<span class="trop">' + fmt(n) + " sauts → " + fmt(pos) + " : on a dépassé !</span>";
+  else if (pos + B > A) etat = '<span class="ok">' + fmt(n) + " sauts → " + fmt(pos) + " · il reste " + (A - pos) + " ✅</span>";
+  else etat = fmt(n) + " sauts → " + fmt(pos) + " · il reste " + fmt(A - pos);
+  const g = {}; k.paquets.forEach(p => g[p] = (g[p] || 0) + 1);
+  const calc = n ? Object.keys(g).sort((a, b) => b - a).map(p => fmt(g[p] * p) + " × " + B + " = " + fmt(g[p] * p * B)).join(" · ") + (pos <= A && pos + B > A ? "<br><b>" + fmt(A) + " = " + fmt(n) + " × " + B + (A - pos ? " + " + (A - pos) : "") + "</b>" : "") : "";
+  menu();
+  el.style.position = "relative";
+  el.innerHTML = '<div class="tete"><span class="niv">' + k.nom + "</span></div>"
+    + '<div class="enonce">Sauts de <b>' + B + '</b>, cible <b>' + fmt(A) + "</b>.<br>Combien de sauts ? Où arrive le pion ?</div>"
+    + '<svg viewBox="0 0 ' + W + ' 270">' + s + "</svg>"
+    + '<div class="etat">' + etat + '</div><div class="calc">' + calc + "</div>"
+    + '<div class="boutons"><button class="b1" data-p="1">+ 1</button><button class="b10" data-p="10">+ 10</button>' + (A >= 100 * B ? '<button class="b100" data-p="100">+ 100</button>' : "") + (A >= 1000 * B ? '<button class="b1000" data-p="1000">+ 1 000</button>' : "")
+    + (n ? '<button class="bret" data-r="1">↩</button><button class="bzero" data-z="1">0</button>' : "") + '<button class="brep" data-m="1" title="Les multiples du saut">📋 × ' + B + "</button></div>"
+    + '<div class="rep' + (k.rep ? " on" : "") + '">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(m => "<span>" + m + " × " + B + " = <b>" + fmt(m * B) + "</b></span>").join("") + "</div>";
+  el.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { k.paquets.push(+b.dataset.p); dessiner(i); });
+  el.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { k.paquets.pop(); dessiner(i); });
+  el.querySelectorAll("[data-z]").forEach(b => b.onclick = () => { k.paquets = []; dessiner(i); });
+  el.querySelector(".enonce").onclick = () => { const m = document.getElementById("menu"); menu(); m.classList.add("on"); const x = document.getElementById("pa" + i); x.focus(); x.select(); };   // toucher l'énoncé : je tape ma cible
+  el.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { k.rep = !k.rep; dessiner(i); });
+}
+function menu() {   // ☰ : les cibles de chaque colonne
+  const m = document.getElementById("menu");
+  m.innerHTML = COLS.map((k, i) => '<h3 style="--c:' + k.c + '">' + k.nom + '</h3>'
+    + '<div class="perso" style="--c:' + k.c + '">✏️ Cible <input type="number" inputmode="numeric" min="1" id="pa' + i + '" value="' + k.A + '"> sauts de <input class="saut" type="number" inputmode="numeric" min="1" id="pb' + i + '" value="' + k.B + '"><button data-ok="' + i + '">OK</button></div>'
+    + '<div class="cibles" style="--c:' + k.c + '">' + PB.map(([c, t]) => '<button data-i="' + i + '" data-k="' + c + '" class="' + (c === k.A + "-" + k.B ? "on" : "") + '">' + t + "</button>").join("") + "</div>").join("");
+  m.querySelectorAll("[data-ok]").forEach(b => b.onclick = () => { const i = +b.dataset.ok, A = Math.round(+document.getElementById("pa" + i).value), B = Math.round(+document.getElementById("pb" + i).value);
+    if (!(A > 0 && B > 0 && B <= A)) { document.getElementById("pa" + i).focus(); return; }
+    const k = COLS[i]; k.A = A; k.B = B; k.paquets = []; ecrireHash(); dessiner(i); m.classList.remove("on"); });
+  m.querySelectorAll(".perso input").forEach(x => x.onkeydown = e => { if (e.key === "Enter") m.querySelector('[data-ok="' + x.id.slice(2) + '"]').click(); });
+  m.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { const k = COLS[+b.dataset.i]; [k.A, k.B] = b.dataset.k.split("-").map(Number); k.paquets = []; ecrireHash(); dessiner(+b.dataset.i); m.classList.remove("on"); });
+}
+document.getElementById("menuBtn").onclick = e => { e.stopPropagation(); document.getElementById("menu").classList.toggle("on"); };
+document.addEventListener("pointerdown", e => { const m = document.getElementById("menu"); if (!m.contains(e.target) && e.target.id !== "menuBtn") m.classList.remove("on"); });
+lire();
+</script>
+</body>
+</html>

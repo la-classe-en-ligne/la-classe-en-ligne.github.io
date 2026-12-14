@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le jeu de la cible</title>
+<!-- 29/11 : ERMEL CM1, situation 6 « Le jeu de la cible » (manuel p. 88-92) ; phase 2 pour les CM2. Un pion part de 0 et fait des sauts de B ;
+     il doit arriver le plus près possible de la cible A sans la dépasser. Sert à VALIDER à la mise en commun : un élève fait les sauts que sa feuille dit
+     (1 par 1, ou par paquets de 10 ou de 100), la piste montre où le pion arrive, et s'il dépasse. Adresses : #80-6, #85-7, #100-6, #95-5, #1500-7, #756-7. -->
+<style>
+  :root { --talbot:#1f7a8c; --encre:#17252b; --bleu:#1565c0; --vert:#2e7d32; --rouge:#c62828; --orange:#ef6c00; }
+  * { box-sizing:border-box; }
+  body { margin:0; height:100vh; overflow:hidden; font-family:"Segoe UI",Arial,sans-serif; background:#f6f9f7; color:var(--encre); user-select:none; display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; gap:16px; padding:10px 22px; background:#fff; border-bottom:3px solid var(--talbot); }
+  header h1 { margin:0; font-size:28px; color:var(--talbot); }
+  .cibles { margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; }
+  .cibles button { font:inherit; font-size:20px; padding:6px 14px; border-radius:10px; border:2px solid var(--talbot); background:#fff; color:var(--talbot); cursor:pointer; }
+  .cibles button.on { background:var(--talbot); color:#fff; }
+  main { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:10px 30px; gap:16px; }
+  .enonce { font-size:34px; text-align:center; max-width:1500px; line-height:1.35; }
+  .enonce b { color:var(--orange); }
+  svg { width:100%; max-width:1800px; height:300px; overflow:visible; }
+  .etat { font-size:44px; font-weight:800; min-height:56px; text-align:center; }
+  .etat .ok { color:var(--vert); } .etat .trop { color:var(--rouge); }
+  .calc { font-size:30px; color:#455a64; min-height:40px; text-align:center; }
+  .boutons { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; }
+  .boutons button { font:inherit; font-size:30px; font-weight:700; padding:12px 26px; border-radius:16px; border:0; cursor:pointer; color:#fff; box-shadow:0 5px 0 rgba(0,0,0,.18); }
+  .b1 { background:var(--bleu); } .b10 { background:var(--vert); } .b100 { background:#6a1b9a; } .bret { background:#78909c; } .bzero { background:#b0bec5; color:#263238 !important; }
+</style>
+</head>
+<body>
+<header><h1>🎯 Le jeu de la cible</h1><div class="cibles" id="cibles"></div></header>
+<main>
+  <div class="enonce" id="enonce"></div>
+  <svg id="piste"></svg>
+  <div class="etat" id="etat"></div>
+  <div class="calc" id="calc"></div>
+  <div class="boutons" id="boutons"></div>
+</main>
+<script>
+// les problèmes d'ERMEL : phase 1 (CM1) 80-6, 85-7, 100-6, 95-5 ; phase 2 1500-7, 756-7, 2600-7 ; phase 3 (CM2, 7/12) 15575-32, 39847-32
+const PB = [["80-6", "80, sauts de 6"], ["85-7", "85, sauts de 7"], ["100-6", "100, sauts de 6"], ["95-5", "95, sauts de 5"], ["1500-7", "1 500, sauts de 7"], ["756-7", "756, sauts de 7"], ["2600-7", "2 600, sauts de 7"], ["15575-32", "15 575, sauts de 32"], ["39847-32", "39 847, sauts de 32"]];
+const $ = id => document.getElementById(id);
+const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+let A = 80, B = 6, paquets = [];   // paquets : la liste des paquets de sauts faits (1, 10 ou 100)
+function lire() {
+  const h = decodeURIComponent(location.hash.slice(1)).split("-").map(Number);
+  if (h[0] > 0 && h[1] > 0) { A = h[0]; B = h[1]; } paquets = []; dessiner();
+}
+function dessiner() {
+  $("cibles").innerHTML = PB.map(([k, t]) => '<button data-k="' + k + '" class="' + (k === A + "-" + B ? "on" : "") + '">' + t + "</button>").join("");
+  $("cibles").querySelectorAll("button").forEach(b => b.onclick = () => { location.hash = b.dataset.k; });
+  $("enonce").innerHTML = "Le pion part de 0 et fait des sauts de <b>" + B + "</b>. Il doit arriver le plus près possible de <b>" + fmt(A) + "</b>, sans dépasser.<br>Combien de sauts ? Sur quel nombre arrive-t-il ?";
+  const n = paquets.reduce((s, x) => s + x, 0), pos = n * B, W = 1800, x0 = 40, max = Math.max(A * 1.08, pos), X = v => x0 + (W - 80) * v / max, Y = 200;
+  let s = '<line x1="' + x0 + '" y1="' + Y + '" x2="' + (W - 30) + '" y2="' + Y + '" stroke="#37474f" stroke-width="6" stroke-linecap="round"/>';
+  s += '<text x="' + x0 + '" y="' + (Y + 50) + '" font-size="30" text-anchor="middle" fill="#37474f">0</text>';
+  // la cible
+  s += '<line x1="' + X(A) + '" y1="' + (Y - 120) + '" x2="' + X(A) + '" y2="' + (Y + 14) + '" stroke="#c62828" stroke-width="5"/>'
+    + '<path d="M' + X(A) + ' ' + (Y - 120) + ' l60 18 l-60 18 z" fill="#c62828"/>'
+    + '<text x="' + (X(A) + 70) + '" y="' + (Y - 92) + '" font-size="34" font-weight="800" fill="#c62828">' + fmt(A) + "</text>";
+  // les sauts : un arc par saut quand ils sont peu nombreux, sinon un grand arc par paquet
+  let v = 0;
+  const petit = n <= 40;
+  // une piste longue : les sauts isolés qui se suivent forment un seul arc (« 4 sauts »)
+  const segs = [];
+  paquets.forEach(p => { const d = segs[segs.length - 1]; if (!petit && p === 1 && d && d.un) d.n++; else segs.push({ un: p === 1, n: p }); });
+  segs.forEach(({ un, n: p }) => {
+    const coul = un ? "#1565c0" : p === 10 ? "#2e7d32" : "#6a1b9a";
+    if (petit && un) {
+      const a = X(v), b = X(v + B), h = Math.min(70, (b - a) * .7 + 14);
+      s += '<path d="M' + a + ' ' + Y + ' Q' + ((a + b) / 2) + ' ' + (Y - h * 2) + ' ' + b + ' ' + Y + '" fill="none" stroke="' + coul + '" stroke-width="4"/>';
+    } else {
+      const a = X(v), b = X(v + p * B), h = Math.min(110, (b - a) * .35 + 30);
+      s += '<path d="M' + a + ' ' + Y + ' Q' + ((a + b) / 2) + ' ' + (Y - h * 2) + ' ' + b + ' ' + Y + '" fill="none" stroke="' + coul + '" stroke-width="7"/>'
+        + '<text x="' + ((a + b) / 2) + '" y="' + (Y - h - 8) + '" font-size="26" font-weight="800" text-anchor="middle" fill="' + coul + '">' + p + " saut" + (p > 1 ? "s" : "") + "</text>";
+    }
+    v += p * B;
+  });
+  // le pion
+  s += '<circle cx="' + X(pos) + '" cy="' + Y + '" r="18" fill="' + (pos > A ? "#c62828" : "#ef6c00") + '" stroke="#fff" stroke-width="4"/>';
+  if (n) s += '<text x="' + X(pos) + '" y="' + (Y + 50) + '" font-size="30" font-weight="700" text-anchor="middle" fill="' + (pos > A ? "#c62828" : "#ef6c00") + '">' + fmt(pos) + "</text>";
+  $("piste").setAttribute("viewBox", "0 0 " + W + " 280"); $("piste").innerHTML = s;
+  // l'état et le calcul
+  if (!n) { $("etat").innerHTML = ""; $("calc").innerHTML = ""; }
+  else if (pos > A) $("etat").innerHTML = '<span class="trop">' + n + " sauts → " + fmt(pos) + " : trop loin, on a dépassé " + fmt(A) + " !</span>";
+  else if (pos + B > A) $("etat").innerHTML = '<span class="ok">' + n + " sauts → " + fmt(pos) + " · il reste " + (A - pos) + " : un saut de plus dépasserait.</span>";
+  else $("etat").innerHTML = n + " sauts → " + fmt(pos) + " · il reste " + fmt(A - pos);
+  const g = {}; paquets.forEach(p => g[p] = (g[p] || 0) + 1);
+  $("calc").innerHTML = n ? Object.keys(g).sort((a, b) => b - a).map(p => (p == 1 ? g[p] : g[p] * p) + " × " + B + " = " + fmt((p == 1 ? g[p] : g[p] * p) * B)).join("  ·  ") + (Object.keys(g).length > 1 ? "  →  " + n + " × " + B + " = " + fmt(pos) : "") + (pos <= A && pos + B > A ? "   ·   " + fmt(A) + " = " + n + " × " + B + (A - pos ? " + " + (A - pos) : "") : "") : "";
+  $("boutons").innerHTML = '<button class="b1" data-p="1">+ 1 saut</button><button class="b10" data-p="10">+ 10 sauts</button>' + (A >= 100 * B ? '<button class="b100" data-p="100">+ 100 sauts</button>' : "") + (A >= 1000 * B ? '<button class="b100" data-p="1000">+ 1 000 sauts</button>' : "")
+    + (n ? '<button class="bret" data-r="1">↩ Enlever</button><button class="bzero" data-z="1">Recommencer</button>' : "");
+  $("boutons").querySelectorAll("[data-p]").forEach(b => b.onclick = () => { paquets.push(+b.dataset.p); dessiner(); });
+  $("boutons").querySelectorAll("[data-r]").forEach(b => b.onclick = () => { paquets.pop(); dessiner(); });
+  $("boutons").querySelectorAll("[data-z]").forEach(b => b.onclick = () => { paquets = []; dessiner(); });
+}
+window.addEventListener("hashchange", lire); lire();
+</script>
+</body>
+</html>

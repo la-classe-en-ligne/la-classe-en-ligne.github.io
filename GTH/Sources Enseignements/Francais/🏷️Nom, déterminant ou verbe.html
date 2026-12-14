@@ -143,7 +143,13 @@
     "Le/d chat/n mange/v la/d souris/n", "Les/d enfants/n jouent/v dans/x la/d cour/n", "Le/d petit/x chien/n court/v vite/x",
     "Ma/d sœur/n aime/v les/d fraises/n", "Nous/x regardons/v les/d étoiles/n", "La/d pirogue/n glisse/v sur/x le/d fleuve/n",
     "Tu/x chantes/v une/d chanson/n", "Les/d oiseaux/n crient/v dans/x les/d arbres/n", "Mon/d père/n prépare/v un/d gâteau/n",
-    "Des/d nuages/n cachent/v le/d soleil/n", "Cette/d fille/n dessine/v une/d maison/n", "Le/d vent/n souffle/v fort/x", "Mes/d amis/n lisent/v un/d livre/n"
+    "Des/d nuages/n cachent/v le/d soleil/n", "Cette/d fille/n dessine/v une/d maison/n", "Le/d vent/n souffle/v fort/x", "Mes/d amis/n lisent/v un/d livre/n",
+    // 10/12 au soir (Karim : « 10 phrases, ce n'est pas suffisant ») : 30 phrases
+    "La/d poule/n picore/v le/d grain/n", "Ce/d cochon/n pleure/v", "Les/d chasseurs/n cherchent/v le/d cerf/n", "Ton/d chien/n ronge/v un/d os/n",
+    "Delphine/n caresse/v le/d chat/n", "Ces/d fleurs/n sentent/v bon/x", "Mon/d frère/n range/v sa/d chambre/n", "Une/d souris/n grignote/v le/d fromage/n",
+    "Nos/d voisins/n lavent/v leur/d voiture/n", "La/d maîtresse/n lit/v un/d conte/n", "Les/d poissons/n nagent/v", "Marinette/n dessine/v un/d éléphant/n",
+    "Ma/d tante/n cueille/v des/d cerises/n", "Le/d renard/n guette/v les/d poules/n", "Ce/d garçon/n lance/v le/d ballon/n", "Les/d vaches/n mangent/v du/d foin/n",
+    "Un/d éléphant/n apparaît/v"
   ];
   var CODE = { d: "det", n: "nom", v: "verbe" };
   var NOM_BOITE = { det: "DÉTERMINANT", nom: "NOM", verbe: "VERBE" };
@@ -530,5 +536,168 @@
 })();
 </script>
 <!-- /INDICE-COTE -->
+<!-- 7/12 (Karim : « aucune activité qui réunisse : nommer la nature de tous les mots d'une phrase et les fonctions ») : 📝 Toute la phrase (#analyse).
+     CM2 à gauche, CM1 à droite. ① la nature de chaque mot ; ② la fonction de chaque groupe. Les listes suivent le programme de français réformé (2025) :
+     CM1 : déterminant, nom, adjectif, verbe, pronom, adverbe, conjonction de coordination (la préposition est donnée) ; sujet, verbe, complément d'objet,
+     complément circonstanciel (sans les distinguer). CM2 : + préposition ; COD, COI, attribut du sujet, CC de temps, de lieu, de cause.
+     Les phrases sont de moi (ajout), sur le conte du cerf et du chien. Couleurs des fonctions : celles de la classe (sujet bleu, verbe rouge, CC vert). -->
+<style>
+#an{position:fixed;inset:0;z-index:99999;background:#fbf7f0;display:none;padding:14px 78px 16px;font-family:inherit;color:#2b2116}
+body.an-on #an{display:flex;flex-direction:column;gap:10px}
+#an .an-haut{display:flex;align-items:center;gap:16px}#an .an-haut h2{margin:0;font-size:30px;flex:1}
+#an .an-haut button{font:inherit;font-size:22px;border:2px solid #d8c3a2;background:#fff;border-radius:12px;padding:6px 16px;cursor:pointer}
+#an .an-cols{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:22px;min-height:0}
+.an-col{background:#fff;border-radius:18px;border-top:12px solid var(--n);box-shadow:0 4px 16px rgba(0,0,0,.08);padding:12px 16px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.an-tete{display:flex;align-items:center;gap:10px}.an-tete b{font-size:28px;color:var(--n)}
+.an-etapes{display:flex;gap:6px;margin-left:auto}.an-etapes button{font:inherit;font-size:19px;border:2px solid #ddd;background:#fafafa;border-radius:10px;padding:5px 12px;cursor:pointer}
+.an-etapes button.on{background:var(--n);border-color:var(--n);color:#fff}
+.an-ph{display:flex;flex-wrap:wrap;gap:16px 8px;align-items:flex-start;justify-content:center;padding:10px 0 4px;min-height:190px;align-content:flex-start;margin-top:30px}
+.an-gr{display:flex;gap:8px;padding:4px 6px 30px;border-radius:12px;position:relative;cursor:default}
+.an-gr.f{cursor:pointer;border:3px dashed #cfd8dc}.an-gr.f.sel{border-color:#263238;background:#eceff1}
+.an-gr .fl{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:17px;font-weight:800;color:#fff;border-radius:7px;padding:1px 4px}
+.an-mot{display:flex;flex-direction:column;align-items:center;gap:6px}
+.an-mot .m{font-size:50px;font-weight:700;padding:2px 8px;border-radius:10px;border:3px solid transparent;cursor:pointer;line-height:1.15}
+.an-mot .m.sel{border-color:#263238;background:#fff59d}.an-mot .m.ok{cursor:default}
+.an-mot .nl{min-width:56px;height:30px;font-size:19px;font-weight:800;color:#fff;border-radius:7px;padding:2px 6px;text-align:center;background:#eceff1}
+.an-pal{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:auto}
+.an-pal button{font:inherit;font-size:21px;font-weight:700;color:#fff;border:0;border-radius:12px;padding:10px 14px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.an-bas{display:flex;align-items:center;justify-content:center;gap:16px;font-size:20px;color:#7a6a58}
+.an-bas button{font:inherit;font-size:24px;border:2px solid #d8c3a2;background:#fff;border-radius:12px;padding:4px 18px;cursor:pointer}
+.an-msg{min-height:30px;text-align:center;font-size:22px;font-weight:700}
+.an-secoue{animation:anS .35s}@keyframes anS{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.an-bravo{font-size:26px;color:#2e7d32}
+
+/* 10/12 (Karim : « trop de mots partout ; garder les natures et la phrase, le reste le moins visible possible ») */
+#an .an-haut{position:absolute;bottom:4px;left:84px;opacity:.3;z-index:2}#an .an-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#an .an-haut h2{display:none}#an .an-haut button{font-size:14px;padding:2px 10px;border-width:1px}
+#an{padding-top:18px}
+.an-col{border-top-width:4px;box-shadow:none;border-left:1px solid #f0ebe3;border-right:1px solid #f0ebe3;border-bottom:1px solid #f0ebe3}
+.an-tete{opacity:.35}.an-tete b{font-size:16px}.an-etapes button{font-size:13px;padding:2px 8px;border-width:1px}
+.an-mot .nl{background:transparent;border-bottom:2px dotted #e3ddd3;border-radius:0}
+.an-gr.f{border:2px dashed #eceff1}
+.an-msg{font-size:18px;min-height:24px}
+.an-ph{margin-top:8px;gap:12px 6px;min-height:0;overflow:auto}.an-gr{flex-wrap:wrap;justify-content:center;max-width:100%}.an-mot .m{font-size:42px;padding:2px 5px}
+.an-bas{opacity:.3;font-size:14px}.an-bas button{font-size:16px;padding:0 10px;border-width:1px}
+</style>
+<div id="an"><div class="an-haut"><h2>📝 Toute la phrase : la nature de chaque mot, la fonction de chaque groupe</h2><button type="button" id="anFerme">✕ Retour aux étiquettes</button></div><div class="an-cols" id="anCols"></div></div>
+<script>
+(function () {
+  // la nature : [nom affiché, couleur] ; mot/nature dans les phrases ; les groupes séparés par « | » et suivis de « =fonction »
+  var NAT = { d: ["déterminant", "#8d6e63"], n: ["nom", "#1565c0"], a: ["adjectif", "#00897b"], v: ["verbe", "#c62828"], p: ["pronom", "#5e35b1"],
+              adv: ["adverbe", "#ef6c00"], c: ["conjonction", "#6d4c41"], pr: ["préposition", "#546e7a"] };
+  var FON = { S: ["sujet", "#1565c0"], V: ["verbe", "#c62828"], O: ["complément d'objet", "#ef6c00"], CC: ["complément circonstanciel", "#2e7d32"],
+              COD: ["COD", "#ef6c00"], COI: ["COI", "#8e24aa"], ATT: ["attribut du sujet", "#6d4c41"],
+              CCT: ["CC de temps", "#2e7d32"], CCL: ["CC de lieu", "#43a047"], CCC: ["CC de cause", "#827717"] };
+  var NIV = {
+    cm2: { nom: "CM2", c: "#7b1fa2", nat: ["d", "n", "a", "v", "p", "adv", "c", "pr"], fon: ["S", "V", "COD", "COI", "ATT", "CCT", "CCL", "CCC"], donne: [], ph: [
+      // 9/12, pour l'accord sujet-verbe du vendredi 11 : un sujet long (le nom noyau n'est pas le dernier nom), puis un sujet après le verbe
+      "Les/d cornes/n de/pr ce/d cerf/n=S | brillent/v=V | sous/pr la/d lune/n=CCL",
+      "Dans/pr la/d clairière/n=CCL | galopent/v=V | les/d chevaux/n de/pr la/d reine/n=S",
+      "Ce/d matin/n=CCT | le/d cerf/n=S | parle/v=V | à/pr Delphine/n=COI",
+      "Pendant/pr la/d nuit/n=CCT | le/d vieux/a chien/n=S | garde/v=V | la/d maison/n=COD",
+      "Les/d chasseurs/n=S | semblent/v=V | très/adv furieux/a=ATT",
+      "Dans/pr la/d cuisine/n=CCL | Delphine/n et/c Marinette/n=S | préparent/v=V | un/d gâteau/n=COD",
+      "Le/d cerf/n=S | tremble/v=V | de/pr peur/n=CCC",
+      "Les/d fillettes/n=S | obéissent/v=V | à/pr leurs/d parents/n=COI",
+      "Le/d chien/n=S | devient/v=V | méchant/a=ATT",
+      "Elles/p=S | cachent/v=V | le/d cerf/n=COD | sous/pr le/d grand/a lit/n=CCL",
+      // 10/12 au soir (Karim : « 10 phrases, ce n'est pas suffisant ») : 25 phrases
+      "Hier/adv=CCT | le/d chasseur/n=S | a/v vu/v=V | un/d cerf/n=COD",
+      "Le/d chien/n=S | aboie/v=V | dans/pr la/d cour/n=CCL",
+      "Delphine/n=S | téléphone/v=V | à/pr sa/d grand-mère/n=COI",
+      "Les/d poules/n=S | sont/v=V | blanches/a=ATT",
+      "Le/d soir/n=CCT | les/d bêtes/n de/pr la/d ferme/n=S | rentrent/v=V",
+      "Marinette/n=S | pleure/v=V | de/pr joie/n=CCC",
+      "Sous/pr le/d lit/n=CCL | dort/v=V | un/d petit/a chat/n=S",
+      "Les/d enfants/n=S | parlent/v=V | de/pr leurs/d vacances/n=COI",
+      "En/pr hiver/n=CCT | les/d ours/n=S | dorment/v=V",
+      "Le/d cochon/n=S | paraît/v=V | triste/a=ATT",
+      "Les/d chats/n=S | miaulent/v=V | de/pr faim/n=CCC",
+      "Elle/p=S | offre/v=V | des/d fleurs/n=COD | à/pr sa/d mère/n=COI",
+      "Chaque/d matin/n=CCT | le/d coq/n=S | chante/v=V | sur/pr le/d toit/n=CCL",
+      "Ce/d gâteau/n=S | est/v=V | délicieux/a=ATT",
+      "Les/d chasseurs/n=S | poursuivent/v=V | le/d cerf/n=COD | dans/pr la/d forêt/n=CCL"] },
+    cm1: { nom: "CM1", c: "#1976d2", nat: ["d", "n", "a", "v", "p", "adv", "c"], fon: ["S", "V", "O", "CC"], donne: [], ph: [
+      // 10/12 (Karim : « les CM1 n'ont jamais fait les prépositions ») : aucune préposition dans les phrases CM1 ; le sujet long se fait avec des adjectifs
+      "Le/d petit/a chat/n gris/a=S | dort/v=V | tranquillement/adv=CC",
+      "Ce/d soir/n=CC | les/d poules/n blanches/a=S | rentrent/v=V",
+      "Le/d petit/a chien/n=S | mange/v=V | sa/d soupe/n=O",
+      "Les/d enfants/n=S | jouent/v=V | ensemble/adv=CC",
+      "Demain/adv=CC | Marinette/n=S | cueillera/v=V | des/d fleurs/n=O",
+      "Le/d cerf/n=S | traverse/v=V | la/d forêt/n=O | rapidement/adv=CC",
+      "Aujourd'hui/adv=CC | Delphine/n et/c Marinette/n=S | jouent/v=V",
+      "Ce/d matin/n=CC | elles/p=S | cachent/v=V | le/d cerf/n=O",
+      "La/d grande/a meute/n=S | court/v=V | vite/adv=CC",
+      "Nous/p=S | lisons/v=V | une/d belle/a histoire/n=O",
+      // 10/12 au soir : 25 phrases, toujours sans préposition
+      "Le/d vieux/a cochon/n=S | pleure/v=V | doucement/adv=CC",
+      "Ma/d petite/a sœur/n=S | dessine/v=V | un/d éléphant/n=O",
+      "Les/d oiseaux/n=S | chantent/v=V | joyeusement/adv=CC",
+      "Ils/p=S | regardent/v=V | les/d étoiles/n=O",
+      "Ce/d soir/n=CC | Marinette/n=S | range/v=V | sa/d chambre/n=O",
+      "Le/d loup/n et/c le/d renard/n=S | chassent/v=V | la/d nuit/n=CC",
+      "Mon/d grand/a frère/n=S | répare/v=V | son/d vélo/n=O",
+      "Tu/p=S | écris/v=V | une/d longue/a lettre/n=O",
+      "Le/d chat/n=S | mange/v=V | sa/d souris/n=O | lentement/adv=CC",
+      "Les/d parents/n=S | partent/v=V | ce/d matin/n=CC",
+      "La/d maîtresse/n=S | lit/v=V | un/d conte/n=O",
+      "Le/d vent/n=S | souffle/v=V | fort/adv=CC",
+      "Nous/p=S | mangeons/v=V | une/d tarte/n=O | ce/d midi/n=CC",
+      "Les/d petites/a filles/n=S | appellent/v=V | le/d chien/n=O",
+      "Le/d cheval/n blanc/a=S | galope/v=V | rapidement/adv=CC"] }
+  };
+  function lire(s) { return s.split("|").map(function (g) { var x = g.trim().split("="); return { f: x[1], mots: x[0].trim().split(/\s+/).map(function (w) { var y = w.split("/"); return { t: y[0], n: y[1] }; }) }; }); }
+  function colonne(cle) {
+    var N = NIV[cle], i = 0, etape = 1, ph, sel = null, col = document.createElement("div");
+    col.className = "an-col"; col.style.setProperty("--n", N.c);
+    function nouvelle() { ph = lire(N.ph[i]); ph.forEach(function (g) { g.ok = false; g.mots.forEach(function (m) { m.ok = N.donne.indexOf(m.n) >= 0; }); }); sel = null; etape = 1; dessine(); }
+    function natFaite() { return ph.every(function (g) { return g.mots.every(function (m) { return m.ok; }); }); }
+    function msg(t, c) { var e = col.querySelector(".an-msg"); e.innerHTML = t; e.style.color = c || "#2b2116"; }
+    function dessine() {
+      var phr = ph.map(function (g, gi) {
+        return '<div class="an-gr' + (etape === 2 ? " f" : "") + (etape === 2 && sel === gi ? " sel" : "") + '" data-g="' + gi + '">' + g.mots.map(function (m, mi) {
+          var na = NAT[m.n];
+          return '<div class="an-mot"><span class="m' + (m.ok ? " ok" : "") + (etape === 1 && sel === gi + "-" + mi ? " sel" : "") + '" data-m="' + gi + "-" + mi + '">' + m.t + '</span><span class="nl" style="' + (m.ok ? "background:" + na[1] + (N.donne.indexOf(m.n) >= 0 ? ";opacity:.55" : "") : "") + '">' + (m.ok ? na[0] : "") + "</span></div>";
+        }).join("") + (g.ok ? '<span class="fl" style="background:' + FON[g.f][1] + '">' + FON[g.f][0] + "</span>" : "") + "</div>";
+      }).join("");
+      var pal = etape === 1 ? N.nat.map(function (k) { return '<button data-nat="' + k + '" style="background:' + NAT[k][1] + '">' + NAT[k][0] + "</button>"; }).join("")
+        : N.fon.map(function (k) { return '<button data-fon="' + k + '" style="background:' + FON[k][1] + '">' + FON[k][0] + "</button>"; }).join("");
+      col.innerHTML = '<div class="an-tete"><b>' + N.nom + '</b><div class="an-etapes"><button data-e="1"' + (etape === 1 ? ' class="on"' : "") + '>① La nature</button><button data-e="2"' + (etape === 2 ? ' class="on"' : "") + '>② La fonction</button></div></div>'
+        + '<div class="an-ph">' + phr + '</div><div class="an-msg"></div><div class="an-pal">' + pal + '</div>'
+        + '<div class="an-bas"><button data-nav="-1">‹</button><span>phrase ' + (i + 1) + " / " + N.ph.length + '</span><button data-nav="1">›</button></div>';
+      msg(etape === 1 ? (natFaite() ? '<span class="an-bravo">✔</span>' : "")
+        : (ph.every(function (g) { return g.ok; }) ? '<span class="an-bravo">✔ Bravo !</span>' : ""));
+    }
+    col.addEventListener("click", function (ev) {
+      var t = ev.target.closest("button") || (etape === 2 ? ev.target.closest(".an-gr.f") : ev.target.closest("[data-m]")); if (!t) return;
+      if (t.dataset.e) { etape = +t.dataset.e; sel = null; return dessine(); }
+      if (t.dataset.nav) { i = (i + (+t.dataset.nav) + N.ph.length) % N.ph.length; return nouvelle(); }
+      if (t.dataset.m && etape === 1) { var p = t.dataset.m.split("-"); if (!ph[p[0]].mots[p[1]].ok) { sel = t.dataset.m; dessine(); } return; }
+      if (t.dataset.nat) {
+        if (sel === null || typeof sel !== "string") return msg("D'abord, je touche un mot.");
+        var q = sel.split("-"), m = ph[q[0]].mots[q[1]];
+        if (m.n === t.dataset.nat) { m.ok = true; sel = null; dessine(); if (natFaite()) setTimeout(function () { etape = 2; dessine(); }, 900); }
+        else { t.classList.add("an-secoue"); setTimeout(function () { t.classList.remove("an-secoue"); }, 400); msg("✗", "#c62828"); }
+        return;
+      }
+      if (t.classList.contains("an-gr") && etape === 2) { var g = +t.dataset.g; if (!ph[g].ok) { sel = g; dessine(); } return; }
+      if (t.dataset.fon) {
+        if (typeof sel !== "number") return msg("D'abord, je touche un groupe.");
+        var G = ph[sel];
+        if (G.f === t.dataset.fon) { G.ok = true; sel = null; dessine(); }
+        else { t.classList.add("an-secoue"); setTimeout(function () { t.classList.remove("an-secoue"); }, 400); msg("✗", "#c62828"); }
+      }
+    });
+    nouvelle(); return col;
+  }
+  var cols = document.getElementById("anCols"); cols.appendChild(colonne("cm2")); cols.appendChild(colonne("cm1"));
+  function ouvrir(o) { document.body.classList.toggle("an-on", o); }
+  document.getElementById("anFerme").addEventListener("click", function () { ouvrir(false); if (location.hash === "#analyse") history.replaceState(null, "", location.pathname); });
+  var b = document.createElement("button"); b.type = "button"; b.textContent = "📝 Toute la phrase"; b.style.cssText = "font:inherit;font-size:18px;border:2px solid #c98a4b;background:#fff;border-radius:10px;padding:4px 12px;cursor:pointer";
+  b.addEventListener("click", function () { ouvrir(true); });
+  var d = document.querySelector(".droite"); if (d) d.appendChild(b);
+  if (location.hash === "#analyse") ouvrir(true);
+})();
+</script>
+
 </body>
 </html>

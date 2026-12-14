@@ -394,5 +394,91 @@ function depuisLien() { const m = location.hash.slice(1); ouvre(["mesure", "retr
 addEventListener("hashchange", depuisLien);
 depuisLien();
 </script>
+<!-- ½ fractions écrites (début) -->
+<script>
+/* ½ Les fractions écrites comme au cahier (Karim, 3/12 : « il faut absolument qu'elles soient écrites avec le dénominateur en bas,
+   le numérateur en haut et la barre de fraction, pareil pour les APC ») : jamais « 3/4 » sur une ligne, dans aucune activité.
+   Copié tel quel dans chaque activité qui affiche des fractions (.claude/outils/activites_fractions_ecrites.js) : il guette ce qui
+   s'écrit à l'écran (texte HTML et texte des dessins SVG) et remplace chaque « a/b » par la fraction superposée.
+   Le « / » reste caché dans la fraction : le texte lu par le programme (textContent) ne change pas. */
+(function () {
+  "use strict";
+  if (window.__fractionsEcrites) return; window.__fractionsEcrites = 1;
+  var RE = /(\d+|…+|\?|_+|\.{2,})\s*\/\s*(\d+|…+|\?)(?![\d\/])/g;
+  var SAUTE = /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|TITLE|NOSCRIPT|CODE)$/;
+  var NS = "http://www.w3.org/2000/svg";
+  var ZONE = window.FRACTIONS_ZONE || "";   // Classe.html : seulement l'écran des élèves (#ec-contenu), jamais les dates de l'Agenda
+  function dansZone(n) { if (!ZONE) return true; var e = n.nodeType === 1 ? n : n.parentElement; return !!(e && e.closest && e.closest(ZONE)); }
+  var st = document.createElement("style");
+  st.textContent = ".fxe{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.02;margin:0 .1em;font-size:.82em;font-weight:inherit;white-space:nowrap}"
+    + ".fxe>.fxh{border-bottom:max(2px,.08em) solid currentColor;padding:0 .14em .04em;align-self:stretch;text-align:center}"
+    + ".fxe>.fxb{padding:.04em .14em 0}.fxe>.fxs{font-size:0;width:0;height:0;overflow:hidden;position:absolute}";
+  (document.head || document.documentElement).appendChild(st);
+  function date(txt, i) {   // « le 30/11 » : une date, pas une fraction
+    var av = txt.slice(Math.max(0, i - 4), i).toLowerCase();
+    return /(le|du|au|ce) $/.test(av) || txt.charAt(i - 1) === "/";
+  }
+  function texteHTML(n) {
+    if (!dansZone(n)) return;
+    var t = n.nodeValue; RE.lastIndex = 0; if (!RE.test(t)) return; RE.lastIndex = 0;
+    var frag = document.createDocumentFragment(), k = 0, m, touche = false;
+    while ((m = RE.exec(t))) {
+      if (date(t, m.index)) continue;
+      touche = true;
+      if (m.index > k) frag.appendChild(document.createTextNode(t.slice(k, m.index)));
+      var s = document.createElement("span"); s.className = "fxe";
+      s.innerHTML = '<span class="fxh"></span><span class="fxs">/</span><span class="fxb"></span>';
+      s.firstChild.textContent = m[1]; s.lastChild.textContent = m[2];
+      frag.appendChild(s); k = m.index + m[0].length;
+    }
+    if (!touche) return;
+    if (k < t.length) frag.appendChild(document.createTextNode(t.slice(k)));
+    n.parentNode.replaceChild(frag, n);
+  }
+  function texteSVG(el) {   // <text>3/4</text> → le numérateur, la barre, le dénominateur, centrés au même endroit
+    if (el.getAttribute("data-fxe") || el.children.length || !dansZone(el)) return;
+    var t = el.textContent, m = /^\s*(\d+|…+|\?)\s*\/\s*(\d+|…+|\?)\s*$/.exec(t);
+    if (!m) return;
+    var fs = parseFloat(el.getAttribute("font-size") || getComputedStyle(el).fontSize) || 20;
+    var x = parseFloat(el.getAttribute("x") || 0), y = parseFloat(el.getAttribute("y") || 0);
+    var anc = el.getAttribute("text-anchor") || getComputedStyle(el).textAnchor || "start";
+    var f = fs * 0.8, larg = Math.max(m[1].length, m[2].length) * f * 0.62 + f * 0.3;
+    var cx = anc === "middle" ? x : anc === "end" ? x - larg / 2 : x + larg / 2;
+    var g = document.createElementNS(NS, "g"); g.setAttribute("data-fxe", "1");
+    var haut = el.cloneNode(false), bas = el.cloneNode(false);
+    [haut, bas].forEach(function (e) { e.setAttribute("data-fxe", "1"); e.setAttribute("font-size", f); e.setAttribute("text-anchor", "middle"); e.setAttribute("x", cx); e.removeAttribute("dx"); });
+    var yBarre = y - fs * 0.32;
+    haut.setAttribute("y", yBarre - f * 0.14); haut.textContent = m[1];
+    bas.setAttribute("y", yBarre + f * 0.86); bas.textContent = m[2];
+    var l = document.createElementNS(NS, "line");
+    l.setAttribute("x1", cx - larg / 2); l.setAttribute("x2", cx + larg / 2); l.setAttribute("y1", yBarre); l.setAttribute("y2", yBarre);
+    l.setAttribute("stroke", el.getAttribute("fill") || getComputedStyle(el).fill || "#17252b"); l.setAttribute("stroke-width", Math.max(2, fs * 0.07)); l.setAttribute("stroke-linecap", "round");
+    g.appendChild(haut); g.appendChild(l); g.appendChild(bas);
+    el.parentNode.replaceChild(g, el);
+  }
+  function parcourt(racine) {
+    if (!racine) return;
+    if (racine.nodeType === 3) { var p = racine.parentNode; if (p && !SAUTE.test(p.nodeName) && !(p.closest && p.closest("svg, .fxe, [contenteditable]"))) texteHTML(racine); else if (p && p.nodeName.toLowerCase() === "text") texteSVG(p); return; }
+    if (racine.nodeType !== 1 || SAUTE.test(racine.nodeName) || racine.isContentEditable) return;
+    if (racine.nodeName.toLowerCase() === "text") { texteSVG(racine); return; }
+    if (racine.classList && racine.classList.contains("fxe")) return;
+    var svgs = racine.querySelectorAll ? racine.querySelectorAll("text:not([data-fxe])") : [];
+    for (var i = 0; i < svgs.length; i++) texteSVG(svgs[i]);
+    var w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, null), n, a = [];
+    while ((n = w.nextNode())) { var q = n.parentNode; if (q && !SAUTE.test(q.nodeName) && !(q.closest && q.closest("svg, .fxe, [contenteditable]"))) a.push(n); }
+    a.forEach(texteHTML);
+  }
+  var occupe = false;
+  function lance() {
+    parcourt(document.body);
+    new MutationObserver(function (ms) {
+      if (occupe) return; occupe = true;
+      try { ms.forEach(function (m) { if (m.type === "characterData") parcourt(m.target); else m.addedNodes.forEach(parcourt); }); } finally { occupe = false; }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.body) lance(); else document.addEventListener("DOMContentLoaded", lance);
+})();
+</script>
+<!-- ½ fractions écrites (fin) -->
 </body>
 </html>

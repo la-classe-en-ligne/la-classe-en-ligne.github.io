@@ -79,6 +79,20 @@ button{font-family:inherit;cursor:pointer} [hidden]{display:none !important}
 #indice{position:absolute;left:30px;bottom:30px;width:74px;height:74px;border-radius:50%;font-size:38px;border:2px solid #d4b106;background:#fff8c4;z-index:5}
 #bulle{position:absolute;left:120px;bottom:118px;max-width:900px;background:#fff8c4;border:2px solid #d4b106;border-radius:18px;padding:14px 24px;font-size:26px;display:none;z-index:6;cursor:pointer}
 #bulle::after{content:"  ✕";color:#a1887f;font-size:.8em}
+#fab{position:absolute;right:30px;top:110px;width:560px;display:flex;flex-direction:column;gap:14px;align-items:center}
+#fab .carte{background:#fff;border:5px solid #6d4c41;border-radius:24px;padding:18px 30px;text-align:center;box-shadow:0 6px 0 #a1887f;cursor:pointer;width:100%}
+#fab .carte small{font-size:22px;color:#6d4c41;letter-spacing:2px;text-transform:uppercase}
+#fab .carte .gros{font-size:96px;font-weight:800;color:#3e2723;line-height:1.1}
+#fab .carte .cache{font-size:30px;margin-top:6px}
+#fab .carte .cache.vide{color:#9e9e9e;font-style:italic;font-size:26px}
+#fab h3{margin:4px 0 0;font-size:24px}
+#fab .casier{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#fab .tu{font-size:36px;font-weight:800;padding:6px 16px;border-radius:12px;border:4px solid;background:#fff;cursor:pointer;min-width:84px;text-align:center}
+#fab .tu.p{color:var(--orange);border-color:var(--orange)} #fab .tu.s{color:var(--vert);border-color:var(--vert)}
+#fab .tu.p.on{background:var(--orange);color:#fff} #fab .tu.s.on{background:var(--vert);color:#fff}
+#fab .motfab{font-size:62px;font-weight:800;min-height:80px;background:rgba(255,255,255,.85);border-radius:18px;padding:0 24px;color:#3e2723}
+#fab .bt{display:flex;gap:14px} #fab .bt button,#fab .suite{font:inherit;font-size:28px;font-weight:700;padding:10px 24px;border-radius:30px;border:0;color:#fff;cursor:pointer}
+#fab .oui{background:#2e7d32} #fab .non{background:#c62828} #fab .suite{background:#1f7a8c}
 #legende{position:absolute;left:30px;top:84px;font-size:22px;background:rgba(255,255,255,.75);border-radius:14px;padding:6px 14px}
 /* ---- 🌷 notre jardin ---- */
 #jardin{position:absolute;inset:0}
@@ -131,6 +145,7 @@ button{font-family:inherit;cursor:pointer} [hidden]{display:none !important}
     <div id="legende"><span class="pre">préfixe</span> · <b>radical</b> · <span class="suf">suffixe</span></div>
     <div id="grande"></div>
     <div id="panier"></div>
+    <div id="fab" hidden></div>
     <div id="message"></div>
     <div id="especes" hidden><b>Quelle fleur ?</b><div id="esp-liste"></div><p id="esp-fait"></p></div>
     <button id="planterBtn" hidden>🌷 Planter dans notre jardin</button>
@@ -157,6 +172,18 @@ const FAMILLES = [
   { base: "le jardin", rad: "jardin", mots: ["jardin/ier", "jardin/ière", "jardin/er", "jardin/age", "jardin/et", "jardin/erie"], intrus: [["jargon", "Le jargon, ce sont des mots compliqués : rien à voir avec le jardin."]] },
   { base: "la dent", rad: "dent", mots: ["dent/iste", "dent/aire", "dent/ier", "dent/ition", "é/dent/é"], intrus: [["accident", "« dent » est caché dedans, mais un accident n'a rien à voir avec les dents."]] },
   { base: "la terre", rad: "terr", mots: ["terr/ain", "terr/ier", "en/terr/er", "dé/terr/er", "terr/estre", "terr/asse"], intrus: [["terrible", "Terrible vient de « terreur » (la peur), pas de la terre."]] },
+  // 29/11 (Karim, 24 et 26/11) : 🧩 Je fabrique : le radical et son origine d'abord ; les élèves fabriquent les mots avec les préfixes et suffixes proposés ;
+  // le maître valide ; puis les intrus (trois, plus un seul). Étymologies : Trésor de la langue française, Le Robert.
+  { fab: true, base: "la terre", rad: "terr", latin: "terra", sens: "« la terre, le sol »",
+    pre: ["en", "dé", "at", "sou", "extra"], suf: ["er", "ir", "ain", "ier", "asse", "estre", "eux", "ine"],
+    mots: ["terr/ain", "terr/ier", "terr/asse", "terr/estre", "terr/eux", "terr/ine", "en/terr/er", "dé/terr/er", "at/terr/ir", "sou/terr/ain", "extra/terr/estre"],
+    pieges: ["terr/itoire"],
+    intrus: [["terrible", "Terrible vient de « terreur », la grande peur, pas de la terre."], ["le terminus", "Terminus veut dire « la fin » (term-), comme terminer : rien à voir avec la terre."]] },
+  { fab: true, base: "porter", rad: "port", latin: "portare", sens: "« porter »",
+    pre: ["ap", "em", "re", "trans", "ex", "im", "sup", "dé"], suf: ["er", "eur", "able", "age", "ée"],
+    mots: ["port/er", "port/eur", "port/able", "port/ée", "port/age", "ap/port/er", "em/port/er", "re/port/er", "trans/port/er", "ex/port/er", "im/port/er", "sup/port/er", "dé/port/er", "re/port/age", "trans/port/eur"],
+    pieges: ["trans/port"],
+    intrus: [["le porc", "Le porc, c'est le cochon (latin porcus) : rien à voir avec porter."], ["un portrait", "Portrait vient du vieux verbe « portraire », dessiner."], ["une portion", "Une portion, c'est une part (latin portio)."]] },
   { base: "le lait", rad: "lait", mots: ["lait/ier", "lait/ière", "lait/age", "lait/erie", "al/lait/er"], intrus: [["laid", "Laid se prononce pareil, mais veut dire « pas beau » : ce n'est pas la même famille."]] },
   { base: "la fleur", rad: "fleur", mots: ["fleur/iste", "fleur/ir", "fleur/i", "dé/fleur/ir", "re/fleur/ir"], intrus: [["fleuve", "Un fleuve, c'est une grande rivière : rien à voir avec les fleurs."]] }
 ];
@@ -260,13 +287,13 @@ function fleurSVG(f, mots, vides, esp, id, grand, sansMots) {
   // le cœur
   s += '<circle class="coeur" cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="url(#c' + id + ')" stroke="' + k3 + '" stroke-width="5"/>';
   for (let k = 0; k < 22; k++) { const a = k * 2.4, r = 20 + (k * 37) % 80; s += '<circle cx="' + (CX + Math.cos(a) * r) + '" cy="' + (CY + Math.sin(a) * r) + '" r="3.5" fill="' + k3 + '" opacity=".3"/>'; }
-  if (!sansMots) s += '<text x="' + CX + '" y="' + (CY + 12) + '" text-anchor="middle" class="mot" font-size="' + (sansMots ? Math.min(78, Math.floor(420 / Math.max(4, f.base.length))) : Math.min(54, Math.floor(300 / Math.max(4, f.base.length)))) + '" fill="' + (sp.coeur[2] < "#6" ? "#fff" : "#3e2723") + '" stroke="' + (sp.coeur[2] < "#6" ? "rgba(0,0,0,.35)" : "#fff") + '" stroke-width="8" paint-order="stroke">' + esc(f.base) + "</text>"
-    + (sansMots ? "" : '<text x="' + CX + '" y="' + (CY + 58) + '" text-anchor="middle" font-size="22" fill="#3e2723" stroke="#fff" stroke-width="5" paint-order="stroke" font-family="Segoe UI,Arial">radical : <tspan font-weight="700">' + esc(f.rad) + "</tspan></text>");
+  if (!sansMots) s += '<text x="' + CX + '" y="' + (CY + 12) + '" text-anchor="middle" class="mot" font-size="' + (sansMots ? Math.min(78, Math.floor(420 / Math.max(4, f.base.length))) : Math.min(54, Math.floor(300 / Math.max(4, f.base.length)))) + '" fill="' + (sp.coeur[2] < "#6" ? "#fff" : "#3e2723") + '" stroke="' + (sp.coeur[2] < "#6" ? "rgba(0,0,0,.35)" : "#fff") + '" stroke-width="8" paint-order="stroke">' + esc(f.fab ? f.rad : f.base) + "</text>"
+    + (sansMots ? "" : '<text x="' + CX + '" y="' + (CY + 58) + '" text-anchor="middle" font-size="22" fill="#3e2723" stroke="#fff" stroke-width="5" paint-order="stroke" font-family="Segoe UI,Arial">' + (f.fab ? "le radical" : 'radical : <tspan font-weight="700">' + esc(f.rad) + "</tspan>") + "</text>");
   return s;
 }
 // ---- 🌱 planter ----
 function dessineGrande() {
-  const restants = etat.panier.filter(m => !m.intrus).length;
+  const restants = etat.f && etat.f.fab && fab.etape && fab.etape !== "intrus" ? Math.min(3, etat.f.mots.filter(m => !etat.pose.includes(m)).length) : etat.panier.filter(m => !m.intrus).length;
   $("grande").innerHTML = '<svg viewBox="0 0 1240 960">' + dessin(etat.f, etat.pose, restants, etat.espece, "g", true) + "</svg>";
 }
 function dessinePanier() {
@@ -283,7 +310,7 @@ function especes() {   // la classe choisit l'espèce de sa fleur, et apprend so
   $("esp-liste").querySelectorAll("button").forEach(b => b.onclick = () => { etat.espece = +b.dataset.k; dessineGrande(); especes(); });
 }
 function nouvelle(f, esp) {
-  $("especes").hidden = true;
+  $("especes").hidden = true; if (typeof fab !== "undefined") { fab.etape = ""; $("fab").hidden = true; }
   etat.f = f; etat.pose = []; etat.choisie = null; etat.espece = esp ?? Math.max(0, (f.type === "arbre" ? THEMES : FAMILLES).indexOf(f)) % (f.type === "arbre" ? ARBRES : ESPECES).length; $("planterBtn").hidden = true; message("");
   etat.panier = f.mots.map(m => ({ m })).concat((f.intrus || []).map(([m, pourquoi]) => ({ m, intrus: true, pourquoi }))).sort(() => Math.random() - .5);
   $("consigne").textContent = f.type === "arbre" ? "Quels mots parlent de « " + f.base + " » ?" : "Quels mots sont de la famille de « " + f.base + " » ?";
@@ -363,6 +390,51 @@ $("z-retire").onclick = () => {   // deux touchers : « Sûr ? » puis on retire
 function imprime(x, mots, vides) { $("impr").innerHTML = '<svg viewBox="0 0 1240 960">' + dessin(x, mots, vides, x.espece ?? etat.espece, "i") + "</svg>"; setTimeout(() => print(), 60); }
 $("imprimer").onclick = () => imprime(etat.f, etat.pose, etat.panier.filter(m => !m.intrus).length);
 $("z-impr").onclick = () => { const x = jardin.lire()[zk]; if (x) imprime(x, x.mots, 0); };
+// ---- 🧩 Je fabrique (29/11) : 1. d'où vient le radical ; 2. je fabrique avec les préfixes et les suffixes, le maître valide ; 3. les intrus (le panier habituel) ----
+const fab = { etape: "", pre: "", suf: "", vu: false };
+function fabrique(f) {
+  nouvelle(f); etat.panier = []; dessinePanier(); fab.etape = "etym"; fab.pre = ""; fab.suf = ""; fab.vu = false; dessineFab();
+}
+function dessineFab() {
+  const F = $("fab"), f = etat.f; F.hidden = !f || !f.fab || !fab.etape || fab.etape === "intrus";
+  if (F.hidden) return;
+  if (fab.etape === "etym") {
+    $("consigne").textContent = "Le radical : c'est un mot ? D'où vient-il ?";
+    F.innerHTML = '<div class="carte" id="f-carte"><small>le radical</small><div class="gros">' + esc(f.rad) + '</div><div class="cache' + (fab.vu ? "" : " vide") + '">'
+      + (fab.vu ? "Il vient du latin <b>" + esc(f.latin) + "</b>, qui veut dire " + esc(f.sens) + ".<br>Ce n'est pas un mot : c'est le morceau que tous les mots de la famille gardent." : "Je touche : d'où vient-il ?") + "</div></div>"
+      + (fab.vu ? '<button class="suite" id="f-suite">🧩 Je fabrique les mots ▶</button>' : "");
+    $("f-carte").onclick = () => { fab.vu = !fab.vu; dessineFab(); };
+    if ($("f-suite")) $("f-suite").onclick = () => { fab.etape = "fab"; dessineFab(); };
+    return;
+  }
+  const connus = f.mots.filter(m => !etat.pose.includes(m)).length;
+  $("consigne").textContent = "Un préfixe, un suffixe : le mot existe-t-il ?";
+  const cle = (fab.pre ? fab.pre + "/" : "") + f.rad + (fab.suf ? "/" + fab.suf : ""), mot = f.mots.includes(cle) || !fab.pre && !fab.suf;
+  F.innerHTML = '<h3 class="pre">les préfixes (devant)</h3><div class="casier">' + f.pre.map(x => '<div class="tu p' + (x === fab.pre ? " on" : "") + '" data-p="' + x + '">' + x + "-</div>").join("") + "</div>"
+    + '<h3 class="suf">les suffixes (derrière)</h3><div class="casier">' + f.suf.map(x => '<div class="tu s' + (x === fab.suf ? " on" : "") + '" data-s="' + x + '">-' + x + "</div>").join("") + "</div>"
+    + '<div class="motfab">' + (fab.pre || fab.suf ? morceaux(cle, f.rad).map(([x, c]) => '<span class="' + (c === "rad" ? "" : c) + '">' + esc(x) + "</span>").join("") : "&nbsp;") + "</div>"
+    + '<div class="bt">' + (fab.pre || fab.suf ? '<button class="oui" id="f-oui">✔ Il existe</button><button class="non" id="f-non">✘ Il n\'existe pas</button>' : "") + "</div>"
+    + '<div style="font-size:24px;color:#33691e;background:rgba(255,255,255,.8);border-radius:14px;padding:2px 14px">Encore ' + connus + " mot" + (connus > 1 ? "s" : "") + " que je connais</div>"
+    + '<button class="suite" id="f-intrus">🤔 Les intrus ▶</button>';
+  F.querySelectorAll("[data-p]").forEach(e => e.onclick = () => { fab.pre = fab.pre === e.dataset.p ? "" : e.dataset.p; message(""); dessineFab(); });
+  F.querySelectorAll("[data-s]").forEach(e => e.onclick = () => { fab.suf = fab.suf === e.dataset.s ? "" : e.dataset.s; message(""); dessineFab(); });
+  const ecrit = brut(cle).replace(/^at(terr)/, "at$1");
+  if ($("f-oui")) $("f-oui").onclick = () => {
+    if (etat.pose.includes(cle)) { message("« " + esc(ecrit) + " » est déjà sur la fleur.", "ko"); return; }
+    etat.pose.push(cle); message(f.mots.includes(cle) ? "✅ « " + esc(ecrit) + " » : un mot de la famille !" : "✅ La classe le garde : on vérifiera dans le dictionnaire.", "ok");
+    fab.pre = ""; fab.suf = ""; dessineGrande(); dessineFab();
+  };
+  if ($("f-non")) $("f-non").onclick = () => {
+    if (f.mots.includes(cle)) { message("Attention : « " + esc(ecrit) + " » existe ! Dis-le dans une phrase.", "ko"); return; }
+    message("🤪 « " + esc(ecrit) + " » n'existe pas. On essaie autre chose.", "ko"); fab.pre = ""; fab.suf = ""; dessineFab();
+  };
+  $("f-intrus").onclick = () => {   // le panier habituel : les intrus et un mot piège qui EST de la famille ; on les glisse sur la fleur
+    fab.etape = "intrus"; dessineFab();
+    etat.panier = (f.pieges || []).map(m => ({ m })).concat(f.intrus.map(([m, pourquoi]) => ({ m, intrus: true, pourquoi }))).sort(() => Math.random() - .5);
+    $("consigne").textContent = "De la famille, ou intrus ? Je glisse sur la fleur.";
+    dessinePanier(); message("");
+  };
+}
 // ---- les vues, le menu ----
 function vue(v, nouvelleBase) {
   etat.vue = v === "jardin" ? "jardin" : "planter";   // #planter, #arbre (planter un arbre), #jardin
@@ -372,12 +444,14 @@ function vue(v, nouvelleBase) {
 }
 document.querySelectorAll("#onglets button").forEach(b => b.onclick = () => vue(b.dataset.v));
 function menu() {
-  $("choix").innerHTML = '<small style="color:#78909c;padding:0 14px">🌼 une fleur = une famille de mots</small>' + FAMILLES.map((f, k) => '<button data-k="' + k + '">🌼 ' + f.base + "</button>").join("")
+  $("choix").innerHTML = '<small style="color:#78909c;padding:0 14px">🌼 une fleur = une famille de mots</small>' + FAMILLES.map((f, k) => f.fab ? "" : '<button data-k="' + k + '">🌼 ' + f.base + "</button>").join("")
+    + '<hr><small style="color:#78909c;padding:0 14px">🧩 je fabrique les mots de la famille</small>' + FAMILLES.map((f, k) => f.fab ? '<button data-f="' + k + '">🧩 ' + f.base + "</button>" : "").join("")
     + '<hr><small style="color:#78909c;padding:0 14px">🌳 un arbre = les mots d\'un thème</small>' + THEMES.map((f, k) => '<button data-t="' + k + '">🌳 ' + f.base + "</button>").join("")
     + '<hr><button data-a="notre">✏️ Une famille ou un thème trouvé en classe…</button><button data-a="vierge">🖨️ Une fleur vierge, à remplir à la main</button><button data-a="viergeA">🖨️ Un arbre vierge, à remplir à la main</button>';
   $("choix").querySelectorAll("[data-t]").forEach(b => b.onclick = () => { $("choix").classList.remove("ouvert"); vue("planter"); nouvelle(THEMES[+b.dataset.t]); });
   $("choix").querySelector('[data-a="viergeA"]').onclick = () => { $("choix").classList.remove("ouvert"); imprime({ type: "arbre", base: " " }, [], 8); };
   $("choix").querySelectorAll("[data-k]").forEach(b => b.onclick = () => { $("choix").classList.remove("ouvert"); vue("planter"); nouvelle(FAMILLES[+b.dataset.k]); });
+  $("choix").querySelectorAll("[data-f]").forEach(b => b.onclick = () => { $("choix").classList.remove("ouvert"); vue("planter"); fabrique(FAMILLES[+b.dataset.f]); });
   $("choix").querySelector('[data-a="notre"]').onclick = () => { $("choix").classList.remove("ouvert"); saisie(); };
   $("choix").querySelector('[data-a="vierge"]').onclick = () => { $("choix").classList.remove("ouvert"); imprime({ base: " ", rad: " " }, [], 6); };
 }
@@ -413,7 +487,9 @@ function ajuste() {
   s.style.transform = "scale(" + e + ")"; s.style.left = ((innerWidth - 1920 * e) / 2) + "px"; s.style.top = ((innerHeight - 1080 * e) / 2) + "px"; s.dataset.ech = e;
 }
 addEventListener("resize", ajuste); ajuste();
-menu(); nouvelle(location.hash === "#arbre" ? THEMES[0] : FAMILLES[0]); vue(location.hash.slice(1));
+menu(); const H0 = decodeURIComponent(location.hash.slice(1));
+if (/^fabrique/.test(H0)) { vue("planter"); fabrique(FAMILLES.find(f => f.fab && (H0.includes("porter") ? f.rad === "port" : f.rad === "terr"))); }
+else { nouvelle(H0 === "arbre" ? THEMES[0] : FAMILLES[0]); vue(H0); }
 </script>
 </body>
 </html>

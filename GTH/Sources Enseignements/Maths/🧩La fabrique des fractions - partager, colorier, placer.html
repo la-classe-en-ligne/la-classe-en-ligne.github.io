@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🧩 La fabrique des fractions</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23fff' stroke='%2317252b' stroke-width='4'/%3E%3Cpath d='M32 32 L32 4 A28 28 0 0 1 60 32Z' fill='%23ef6c00' stroke='%2317252b' stroke-width='3'/%3E%3Cpath d='M32 32 L60 32 A28 28 0 0 1 32 60Z' fill='%23ef6c00' stroke='%2317252b' stroke-width='3'/%3E%3C/svg%3E">
+<!--
+  🧩 La fabrique des fractions (Karim, 2/12 : « au lieu de tes 10 000 diapos, j'ai besoin d'une activité qui montre ça : je peux choisir l'unité, un cercle ou autre,
+  ensuite je la partage et je colorie certaines zones, et je montre que quand j'ai rempli une unité, ça fait 1 en dessous. Quand je partage l'unité, le choix du nombre
+  de parts affiche une fraction avec le dénominateur adéquat. Pareil pour la bande graduée : il faut une activité »).
+  Onglet « Je partage, je colorie » (#partage) : l'unité (bande, disque, rectangle), le nombre de parts (2 à 12) → « chaque part = 1/n », 1 à 4 unités ; je touche
+  une part pour la colorier ; sous chaque unité : sa fraction, et « 1 » quand elle est pleine ; en bas : 7/4 = 4/4 + 3/4 = 1 + 3/4.
+  Onglet « La droite graduée » (#droite) : 1 à 5 unités, 2 à 12 parts par unité ; je touche une graduation : la bande se colorie de 0 au point, la fraction s'écrit,
+  avec l'écriture « entier + fraction » et l'encadrement (1 < 7/4 < 2). 🎲 : un point au hasard. 👁 : les écritures cachées (les élèves répondent à l'ardoise), un toucher
+  sur le « ? » les montre.
+  Outil du maître pour la classe entière (démonstration et questions à l'ardoise) : pas de score.
+-->
+<style>
+* { box-sizing:border-box; }
+html,body { margin:0; height:100%; overflow:hidden; background:#e9f1f3; font-family:"Segoe UI",Calibri,Arial,sans-serif; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+#scene { position:absolute; width:1920px; height:1080px; transform-origin:0 0; background:#f7fbfc; }
+#barre { height:90px; display:flex; align-items:center; gap:22px; padding:0 30px; background:#17252b; color:#fff; }
+#barre svg { width:60px; height:60px; flex:none; }
+#barre h1 { margin:0; font-size:40px; font-weight:800; white-space:nowrap; }
+.onglets { display:flex; gap:10px; margin-left:20px; }
+.onglets button, .tg { font:700 26px "Segoe UI",Arial; padding:12px 24px; border-radius:14px; border:3px solid #4f6d78; background:#26383f; color:#cfe3e8; cursor:pointer; }
+.onglets button.on { background:#fff; color:#17252b; border-color:#fff; }
+.tg { margin-left:auto; }
+.tg.cache { background:#ef6c00; border-color:#ef6c00; color:#fff; }
+#consigne { height:80px; display:flex; align-items:center; justify-content:center; font-size:38px; font-weight:700; color:#17252b; }
+#jeu { position:absolute; top:170px; left:0; right:0; bottom:0; }
+.cmd { position:absolute; left:24px; top:10px; width:330px; display:flex; flex-direction:column; gap:14px; }
+.cmd h3 { margin:6px 0 0; font-size:24px; color:#4f6d78; text-transform:uppercase; letter-spacing:.5px; }
+.rang { display:flex; flex-wrap:wrap; gap:8px; }
+.rang button { font:800 30px "Segoe UI",Arial; min-width:70px; height:64px; padding:0 10px; border-radius:14px; border:3px solid #b0c7ce; background:#fff; color:#17252b; cursor:pointer; }
+.rang button.on { background:#1f7a8c; border-color:#1f7a8c; color:#fff; }
+.rang button.forme { min-width:100px; font-size:24px; }
+.compteur { display:flex; align-items:center; gap:14px; }
+.compteur button { width:70px; height:64px; font:800 40px Arial; border-radius:14px; border:3px solid #b0c7ce; background:#fff; cursor:pointer; color:#17252b; }
+.compteur b { font-size:44px; min-width:40px; text-align:center; }
+.petit { font:700 24px "Segoe UI",Arial; padding:12px 16px; border-radius:14px; border:3px solid #b0c7ce; background:#fff; color:#17252b; cursor:pointer; }
+.zone { position:absolute; left:380px; right:30px; top:0; bottom:110px; }
+#annonce { position:absolute; left:380px; right:30px; top:0; height:90px; display:flex; align-items:center; justify-content:center; font-size:40px; color:#17252b; }
+#annonce .fr, .fr { display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1; font-weight:800; margin:0 6px; }
+.fr span:first-child { border-bottom:4px solid currentColor; padding:0 6px 2px; }
+.fr span:last-child { padding-top:2px; }
+#unites { position:absolute; left:380px; right:30px; top:100px; height:560px; display:flex; justify-content:center; align-items:center; gap:40px; }
+.unite { display:flex; flex-direction:column; align-items:center; gap:18px; }
+.unite svg { display:block; }
+.unite svg .part { cursor:pointer; transition:fill .15s; }
+.sous { height:110px; display:flex; align-items:center; justify-content:center; font-size:56px; color:#1f7a8c; }
+.sous.plein { color:#fff; background:#2e7d32; border-radius:50%; width:110px; font-size:72px; font-weight:800; }
+#total { position:absolute; left:380px; right:30px; bottom:120px; height:130px; display:flex; align-items:center; justify-content:center; gap:10px; font-size:52px; color:#17252b; }
+.cache-txt { display:inline-flex; align-items:center; justify-content:center; min-width:90px; height:100px; border:4px dashed #ef6c00; border-radius:16px; color:#ef6c00; font-weight:800; font-size:60px; cursor:pointer; padding:0 16px; }
+#bas { position:absolute; left:0; right:0; bottom:20px; display:flex; justify-content:center; gap:18px; }
+#indice { font:700 26px "Segoe UI",Arial; padding:12px 26px; border-radius:16px; border:3px solid #f6c544; background:#fffbe6; color:#5d4800; cursor:pointer; }
+#bulle { display:none; position:absolute; bottom:90px; left:50%; transform:translateX(-50%); max-width:1300px; background:#fffbe6; border:3px solid #f6c544; border-radius:18px; padding:16px 26px; font-size:30px; color:#3e3300; text-align:center; z-index:5; }
+#droite { position:absolute; left:380px; right:30px; top:60px; height:640px; }
+#droite svg { width:100%; height:100%; }
+</style>
+</head>
+<body>
+<div id="scene">
+  <div id="barre">
+    <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#fff" stroke="#9fc2cb" stroke-width="4"/><path d="M32 32 L32 4 A28 28 0 0 1 60 32Z" fill="#ef6c00" stroke="#17252b" stroke-width="3"/><path d="M32 32 L60 32 A28 28 0 0 1 32 60Z" fill="#ef6c00" stroke="#17252b" stroke-width="3"/><path d="M32 4 V60 M4 32 H60" stroke="#17252b" stroke-width="3"/></svg>
+    <h1>La fabrique des fractions</h1>
+    <div class="onglets"><button data-o="partage">✂️ Je partage, je colorie</button><button data-o="droite">📏 La droite graduée</button></div>
+    <button class="tg" id="voir">👁 Écritures montrées</button>
+  </div>
+  <div id="consigne"></div>
+  <div id="jeu"></div>
+  <div id="bulle"></div>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const NOMS = { 2: ["demi", "demis"], 3: ["tiers", "tiers"], 4: ["quart", "quarts"] };
+const nom = (n, k) => { if (NOMS[n]) return NOMS[n][k > 1 ? 1 : 0]; const b = ["", "", "", "", "", "cinquième", "sixième", "septième", "huitième", "neuvième", "dixième", "onzième", "douzième"][n]; return b + (k > 1 ? "s" : ""); };
+const FR = (a, b) => '<span class="fr"><span>' + a + '</span><span>' + b + '</span></span>';
+const COUL = "#ef6c00", VIDE = "#ffffff", TRAIT = "#17252b";
+const CLE = "fabrique-fractions";
+let E; try { E = JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { E = {}; }
+E = Object.assign({ onglet: "partage", forme: "bande", n: 4, u: 2, col: [], dn: 4, du: 3, pt: null, montre: true, revele: false }, E);
+const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(E)); } catch (e) {} };
+if (/droite/.test(location.hash)) E.onglet = "droite"; else if (/partage/.test(location.hash)) E.onglet = "partage";
+const INDICE = {
+  partage: "Une unité partagée en 4 parts égales : chaque part est un quart, 1/4. Quand les 4 quarts sont coloriés, l'unité est pleine : 4/4 = 1. Pour 7/4, je fais un paquet de 4 quarts (1 unité) et il reste 3/4 : 7/4 = 1 + 3/4.",
+  droite: "Je compte les parts depuis 0. Chaque fois que j'arrive à une unité (4/4, 8/4, 12/4…), je suis sur un nombre entier. 9/4 : 8/4 = 2, il reste 1/4 ; le point est entre 2 et 3."
+};
+// ---------- les dessins d'une unité partagée en n parts ----------
+function grille(n) { const g = { 4: [2, 2], 6: [2, 3], 8: [2, 4], 9: [3, 3], 10: [2, 5], 12: [3, 4] }[n]; return g || [1, n]; }
+function dessinUnite(forme, n, coloriees, taille) {
+  const L = taille, parts = [];
+  let svg, w, h;
+  if (forme === "disque") {
+    w = h = L; const r = L / 2 - 6, c = L / 2;
+    for (let i = 0; i < n; i++) {
+      const a1 = -Math.PI / 2 + 2 * Math.PI * i / n, a2 = a1 + 2 * Math.PI / n;
+      const d = n === 1 ? "" : "M" + c + " " + c + " L" + (c + r * Math.cos(a1)).toFixed(1) + " " + (c + r * Math.sin(a1)).toFixed(1) + " A" + r + " " + r + " 0 " + (a2 - a1 > Math.PI ? 1 : 0) + " 1 " + (c + r * Math.cos(a2)).toFixed(1) + " " + (c + r * Math.sin(a2)).toFixed(1) + "Z";
+      parts.push('<path class="part" data-i="' + i + '" d="' + d + '" fill="' + (coloriees[i] ? COUL : VIDE) + '" stroke="' + TRAIT + '" stroke-width="4" stroke-linejoin="round"/>');
+    }
+  } else if (forme === "rectangle") {
+    w = L; h = Math.round(L * 0.7); const [lg, cl] = grille(n), pw = (w - 12) / cl, ph = (h - 12) / lg;
+    for (let i = 0; i < n; i++) { const x = 6 + (i % cl) * pw, y = 6 + Math.floor(i / cl) * ph;
+      parts.push('<rect class="part" data-i="' + i + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + pw.toFixed(1) + '" height="' + ph.toFixed(1) + '" fill="' + (coloriees[i] ? COUL : VIDE) + '" stroke="' + TRAIT + '" stroke-width="4"/>'); }
+  } else {
+    w = L; h = Math.round(L * 0.34); const pw = (w - 12) / n;
+    for (let i = 0; i < n; i++) parts.push('<rect class="part" data-i="' + i + '" x="' + (6 + i * pw).toFixed(1) + '" y="6" width="' + pw.toFixed(1) + '" height="' + (h - 12) + '" fill="' + (coloriees[i] ? COUL : VIDE) + '" stroke="' + TRAIT + '" stroke-width="4"/>');
+  }
+  svg = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + parts.join("") + '</svg>';
+  return svg;
+}
+// ---------- onglet 1 : je partage, je colorie ----------
+function cache(txt, cle) { return E.montre || E.revele ? txt : '<span class="cache-txt" data-rev="1">?</span>'; }
+function vuePartage() {
+  $("consigne").textContent = "Je choisis l'unité et le nombre de parts, puis je touche les parts pour les colorier.";
+  while (E.col.length < E.u) E.col.push([]);
+  const tailles = { bande: [560, 480, 360, 270], disque: [430, 400, 330, 260], rectangle: [460, 400, 330, 260] };
+  const T = tailles[E.forme][E.u - 1];
+  let h = '<div class="cmd">'
+    + '<h3>L\'unité</h3><div class="rang">' + [["bande", "▬ Bande"], ["disque", "⬤ Disque"], ["rectangle", "▦ Rectangle"]].map(([f, t]) => '<button class="forme' + (E.forme === f ? " on" : "") + '" data-f="' + f + '">' + t + '</button>').join("") + '</div>'
+    + '<h3>Je partage en</h3><div class="rang">' + [2, 3, 4, 5, 6, 8, 10, 12].map(n => '<button data-n="' + n + '"' + (E.n === n ? ' class="on"' : "") + '>' + n + '</button>').join("") + '</div>'
+    + '<h3>Nombre d\'unités</h3><div class="compteur"><button data-u="-1">−</button><b>' + E.u + '</b><button data-u="1">+</button></div>'
+    + '<button class="petit" id="effacer">🧽 Tout effacer</button></div>';
+  h += '<div id="annonce">Chaque unité est partagée en ' + E.n + ' parts égales : chaque part = ' + FR(1, E.n) + ' (un ' + nom(E.n, 1) + ')</div>';
+  h += '<div id="unites">' + Array.from({ length: E.u }, (_, k) => {
+    const c = E.col[k], nb = c.filter(Boolean).length;
+    const sous = nb === E.n ? '<div class="sous plein">' + cache("1") + '</div>' : '<div class="sous">' + (nb ? cache(FR(nb, E.n)) : "") + '</div>';
+    return '<div class="unite" data-k="' + k + '">' + dessinUnite(E.forme, E.n, c, T) + sous + '</div>';
+  }).join("") + '</div>';
+  // le total : 7/4 = 4/4 + 3/4 = 1 + 3/4
+  const tot = E.col.slice(0, E.u).reduce((s, c) => s + c.filter(Boolean).length, 0);
+  let t = "";
+  if (tot) {
+    const q = Math.floor(tot / E.n), r = tot % E.n;
+    t = 'J\'ai colorié ' + tot + ' ' + nom(E.n, tot) + ' : ' + cache(FR(tot, E.n));
+    if (q >= 1) {
+      const paquets = Array.from({ length: q }, () => FR(E.n, E.n)).join(" + ") + (r ? " + " + FR(r, E.n) : "");
+      t += ' = ' + cache(paquets) + ' = ' + cache(q + (r ? " + " + FR(r, E.n) : ""));
+    }
+  }
+  h += '<div id="total">' + t + '</div>';
+  $("jeu").innerHTML = h + bas();
+  $("jeu").querySelectorAll("[data-f]").forEach(b => b.onclick = () => { E.forme = b.dataset.f; dessine(); });
+  $("jeu").querySelectorAll("[data-n]").forEach(b => b.onclick = () => { E.n = +b.dataset.n; E.col = []; dessine(); });
+  $("jeu").querySelectorAll("[data-u]").forEach(b => b.onclick = () => { E.u = Math.max(1, Math.min(4, E.u + +b.dataset.u)); dessine(); });
+  $("effacer").onclick = () => { E.col = []; dessine(); };
+  $("jeu").querySelectorAll(".unite").forEach(u => u.querySelectorAll(".part").forEach(p => p.onclick = () => {
+    const k = +u.dataset.k, i = +p.dataset.i; E.col[k][i] = !E.col[k][i]; E.revele = false; dessine(); }));
+}
+// ---------- onglet 2 : la droite graduée ----------
+function vueDroite() {
+  $("consigne").textContent = "Je touche une graduation : la fraction s'écrit, et je dis entre quels nombres entiers elle se trouve.";
+  let h = '<div class="cmd">'
+    + '<h3>Chaque unité en</h3><div class="rang">' + [2, 3, 4, 5, 6, 8, 10, 12].map(n => '<button data-n="' + n + '"' + (E.dn === n ? ' class="on"' : "") + '>' + n + '</button>').join("") + '</div>'
+    + '<h3>Nombre d\'unités</h3><div class="compteur"><button data-u="-1">−</button><b>' + E.du + '</b><button data-u="1">+</button></div>'
+    + '<button class="petit" id="hasard">🎲 Un point au hasard</button><button class="petit" id="effacer">🧽 Effacer le point</button></div>';
+  h += '<div id="droite">' + svgDroite() + '</div>';
+  let t = "";
+  if (E.pt != null) {
+    const k = E.pt, n = E.dn, q = Math.floor(k / n), r = k % n;
+    t = cache(FR(k, n)) + (r && q ? ' = ' + cache(q + " + " + FR(r, n)) : "") + (r ? ' &nbsp; ; &nbsp; ' + cache(q + ' &lt; ' + FR(k, n).replace(/<span class="fr">/, '<span class="fr">') + ' &lt; ' + (q + 1)) : ' = ' + cache(String(q)));
+  }
+  h += '<div id="total">' + t + '</div>';
+  $("jeu").innerHTML = h + bas();
+  $("jeu").querySelectorAll("[data-n]").forEach(b => b.onclick = () => { E.dn = +b.dataset.n; E.pt = null; dessine(); });
+  $("jeu").querySelectorAll("[data-u]").forEach(b => b.onclick = () => { E.du = Math.max(1, Math.min(5, E.du + +b.dataset.u)); E.pt = null; dessine(); });
+  $("hasard").onclick = () => { let k; do { k = 1 + Math.floor(Math.random() * (E.dn * E.du - 1)); } while (k % E.dn === 0 && Math.random() < .8); E.pt = k; E.revele = false; dessine(); };
+  $("effacer").onclick = () => { E.pt = null; dessine(); };
+  $("jeu").querySelectorAll(".grad").forEach(g => g.onclick = () => { E.pt = +g.dataset.k; E.revele = false; dessine(); });
+}
+function svgDroite() {
+  const W = 1480, H = 640, x0 = 60, x1 = W - 60, y = 400, n = E.dn, U = E.du, pas = (x1 - x0) / (n * U);
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+  // la bande coloriée de 0 au point : une unité pleine = un bloc avec « 1 »
+  if (E.pt != null) {
+    for (let i = 0; i < E.pt; i++) s += '<rect x="' + (x0 + i * pas).toFixed(1) + '" y="' + (y - 150) + '" width="' + pas.toFixed(1) + '" height="90" fill="' + COUL + '" stroke="' + TRAIT + '" stroke-width="3"/>';
+    for (let q = 0; q < Math.floor(E.pt / n); q++) s += '<rect x="' + (x0 + q * n * pas + 4).toFixed(1) + '" y="' + (y - 154) + '" width="' + (n * pas - 8).toFixed(1) + '" height="98" fill="none" stroke="#2e7d32" stroke-width="7" rx="6"/>'
+      + (E.montre || E.revele ? '<circle cx="' + (x0 + (q + .5) * n * pas).toFixed(1) + '" cy="' + (y - 190) + '" r="28" fill="#2e7d32"/><text x="' + (x0 + (q + .5) * n * pas).toFixed(1) + '" y="' + (y - 178) + '" font-size="36" font-weight="800" fill="#fff" text-anchor="middle">1</text>' : "");
+    const xp = x0 + E.pt * pas;
+    s += '<line x1="' + xp + '" y1="' + (y - 50) + '" x2="' + xp + '" y2="' + (y + 4) + '" stroke="#c62828" stroke-width="6"/><circle cx="' + xp + '" cy="' + y + '" r="14" fill="#c62828"/>';
+  }
+  // la droite et ses graduations
+  s += '<line x1="' + (x0 - 20) + '" y1="' + y + '" x2="' + (x1 + 40) + '" y2="' + y + '" stroke="' + TRAIT + '" stroke-width="6"/><polygon points="' + (x1 + 40) + ',' + (y - 14) + ' ' + (x1 + 62) + ',' + y + ' ' + (x1 + 40) + ',' + (y + 14) + '" fill="' + TRAIT + '"/>';
+  for (let k = 0; k <= n * U; k++) {
+    const x = x0 + k * pas, ent = k % n === 0;
+    s += '<line x1="' + x + '" y1="' + (y - (ent ? 34 : 20)) + '" x2="' + x + '" y2="' + (y + (ent ? 34 : 20)) + '" stroke="' + TRAIT + '" stroke-width="' + (ent ? 6 : 3) + '"/>';
+    if (ent) s += '<text x="' + x + '" y="' + (y + 90) + '" font-size="60" font-weight="800" fill="' + TRAIT + '" text-anchor="middle">' + (k / n) + '</text>';
+    s += '<rect class="grad" data-k="' + k + '" x="' + (x - pas / 2) + '" y="' + (y - 60) + '" width="' + pas + '" height="120" fill="transparent" style="cursor:pointer"/>';
+  }
+  return s + '</svg>';
+}
+function bas() { return '<div id="bas"><button id="indice">💡 Indice</button></div>'; }
+function dessine() {
+  document.querySelectorAll(".onglets button").forEach(b => b.classList.toggle("on", b.dataset.o === E.onglet));
+  $("voir").textContent = E.montre ? "👁 Écritures montrées" : "🙈 Écritures cachées"; $("voir").classList.toggle("cache", !E.montre);
+  $("bulle").style.display = "none";
+  if (E.onglet === "droite") vueDroite(); else vuePartage();
+  $("indice").onclick = () => { const b = $("bulle"); b.textContent = INDICE[E.onglet]; b.style.display = b.style.display === "block" ? "none" : "block"; };
+  document.querySelectorAll("[data-rev]").forEach(c => c.onclick = () => { E.revele = true; dessine(); });
+  garde();
+}
+document.querySelectorAll(".onglets button").forEach(b => b.onclick = () => { E.onglet = b.dataset.o; E.revele = false; history.replaceState(null, "", "#" + E.onglet); dessine(); });
+$("voir").onclick = () => { E.montre = !E.montre; E.revele = false; dessine(); };
+function ajuste() { const e = Math.min(innerWidth / 1920, innerHeight / 1080), s = $("scene"); s.style.transform = "scale(" + e + ")"; s.style.left = ((innerWidth - 1920 * e) / 2) + "px"; s.style.top = ((innerHeight - 1080 * e) / 2) + "px"; }
+addEventListener("resize", ajuste); ajuste(); dessine();
+</script>
+<!-- ½ fractions écrites (début) -->
+<script>
+/* ½ Les fractions écrites comme au cahier (Karim, 3/12 : « il faut absolument qu'elles soient écrites avec le dénominateur en bas,
+   le numérateur en haut et la barre de fraction, pareil pour les APC ») : jamais « 3/4 » sur une ligne, dans aucune activité.
+   Copié tel quel dans chaque activité qui affiche des fractions (.claude/outils/activites_fractions_ecrites.js) : il guette ce qui
+   s'écrit à l'écran (texte HTML et texte des dessins SVG) et remplace chaque « a/b » par la fraction superposée.
+   Le « / » reste caché dans la fraction : le texte lu par le programme (textContent) ne change pas. */
+(function () {
+  "use strict";
+  if (window.__fractionsEcrites) return; window.__fractionsEcrites = 1;
+  var RE = /(\d+|…+|\?|_+|\.{2,})\s*\/\s*(\d+|…+|\?)(?![\d\/])/g;
+  var SAUTE = /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|TITLE|NOSCRIPT|CODE)$/;
+  var NS = "http://www.w3.org/2000/svg";
+  var ZONE = window.FRACTIONS_ZONE || "";   // Classe.html : seulement l'écran des élèves (#ec-contenu), jamais les dates de l'Agenda
+  function dansZone(n) { if (!ZONE) return true; var e = n.nodeType === 1 ? n : n.parentElement; return !!(e && e.closest && e.closest(ZONE)); }
+  var st = document.createElement("style");
+  st.textContent = ".fxe{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.02;margin:0 .1em;font-size:.82em;font-weight:inherit;white-space:nowrap}"
+    + ".fxe>.fxh{border-bottom:max(2px,.08em) solid currentColor;padding:0 .14em .04em;align-self:stretch;text-align:center}"
+    + ".fxe>.fxb{padding:.04em .14em 0}.fxe>.fxs{font-size:0;width:0;height:0;overflow:hidden;position:absolute}";
+  (document.head || document.documentElement).appendChild(st);
+  function date(txt, i) {   // « le 30/11 » : une date, pas une fraction
+    var av = txt.slice(Math.max(0, i - 4), i).toLowerCase();
+    return /(le|du|au|ce) $/.test(av) || txt.charAt(i - 1) === "/";
+  }
+  function texteHTML(n) {
+    if (!dansZone(n)) return;
+    var t = n.nodeValue; RE.lastIndex = 0; if (!RE.test(t)) return; RE.lastIndex = 0;
+    var frag = document.createDocumentFragment(), k = 0, m, touche = false;
+    while ((m = RE.exec(t))) {
+      if (date(t, m.index)) continue;
+      touche = true;
+      if (m.index > k) frag.appendChild(document.createTextNode(t.slice(k, m.index)));
+      var s = document.createElement("span"); s.className = "fxe";
+      s.innerHTML = '<span class="fxh"></span><span class="fxs">/</span><span class="fxb"></span>';
+      s.firstChild.textContent = m[1]; s.lastChild.textContent = m[2];
+      frag.appendChild(s); k = m.index + m[0].length;
+    }
+    if (!touche) return;
+    if (k < t.length) frag.appendChild(document.createTextNode(t.slice(k)));
+    n.parentNode.replaceChild(frag, n);
+  }
+  function texteSVG(el) {   // <text>3/4</text> → le numérateur, la barre, le dénominateur, centrés au même endroit
+    if (el.getAttribute("data-fxe") || el.children.length || !dansZone(el)) return;
+    var t = el.textContent, m = /^\s*(\d+|…+|\?)\s*\/\s*(\d+|…+|\?)\s*$/.exec(t);
+    if (!m) return;
+    var fs = parseFloat(el.getAttribute("font-size") || getComputedStyle(el).fontSize) || 20;
+    var x = parseFloat(el.getAttribute("x") || 0), y = parseFloat(el.getAttribute("y") || 0);
+    var anc = el.getAttribute("text-anchor") || getComputedStyle(el).textAnchor || "start";
+    var f = fs * 0.8, larg = Math.max(m[1].length, m[2].length) * f * 0.62 + f * 0.3;
+    var cx = anc === "middle" ? x : anc === "end" ? x - larg / 2 : x + larg / 2;
+    var g = document.createElementNS(NS, "g"); g.setAttribute("data-fxe", "1");
+    var haut = el.cloneNode(false), bas = el.cloneNode(false);
+    [haut, bas].forEach(function (e) { e.setAttribute("data-fxe", "1"); e.setAttribute("font-size", f); e.setAttribute("text-anchor", "middle"); e.setAttribute("x", cx); e.removeAttribute("dx"); });
+    var yBarre = y - fs * 0.32;
+    haut.setAttribute("y", yBarre - f * 0.14); haut.textContent = m[1];
+    bas.setAttribute("y", yBarre + f * 0.86); bas.textContent = m[2];
+    var l = document.createElementNS(NS, "line");
+    l.setAttribute("x1", cx - larg / 2); l.setAttribute("x2", cx + larg / 2); l.setAttribute("y1", yBarre); l.setAttribute("y2", yBarre);
+    l.setAttribute("stroke", el.getAttribute("fill") || getComputedStyle(el).fill || "#17252b"); l.setAttribute("stroke-width", Math.max(2, fs * 0.07)); l.setAttribute("stroke-linecap", "round");
+    g.appendChild(haut); g.appendChild(l); g.appendChild(bas);
+    el.parentNode.replaceChild(g, el);
+  }
+  function parcourt(racine) {
+    if (!racine) return;
+    if (racine.nodeType === 3) { var p = racine.parentNode; if (p && !SAUTE.test(p.nodeName) && !(p.closest && p.closest("svg, .fxe, [contenteditable]"))) texteHTML(racine); else if (p && p.nodeName.toLowerCase() === "text") texteSVG(p); return; }
+    if (racine.nodeType !== 1 || SAUTE.test(racine.nodeName) || racine.isContentEditable) return;
+    if (racine.nodeName.toLowerCase() === "text") { texteSVG(racine); return; }
+    if (racine.classList && racine.classList.contains("fxe")) return;
+    var svgs = racine.querySelectorAll ? racine.querySelectorAll("text:not([data-fxe])") : [];
+    for (var i = 0; i < svgs.length; i++) texteSVG(svgs[i]);
+    var w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, null), n, a = [];
+    while ((n = w.nextNode())) { var q = n.parentNode; if (q && !SAUTE.test(q.nodeName) && !(q.closest && q.closest("svg, .fxe, [contenteditable]"))) a.push(n); }
+    a.forEach(texteHTML);
+  }
+  var occupe = false;
+  function lance() {
+    parcourt(document.body);
+    new MutationObserver(function (ms) {
+      if (occupe) return; occupe = true;
+      try { ms.forEach(function (m) { if (m.type === "characterData") parcourt(m.target); else m.addedNodes.forEach(parcourt); }); } finally { occupe = false; }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.body) lance(); else document.addEventListener("DOMContentLoaded", lance);
+})();
+</script>
+<!-- ½ fractions écrites (fin) -->
+</body>
+</html>

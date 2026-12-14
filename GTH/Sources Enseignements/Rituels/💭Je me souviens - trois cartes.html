@@ -45,6 +45,13 @@ h1 { position:absolute; top:80px; left:0; right:0; margin:0; text-align:center; 
 #boite button { font:inherit; font-size:38px; font-weight:700; padding:10px 40px; border-radius:20px; border:3px solid #f9a825; background:#fff; color:#e65100; cursor:pointer; margin-top:20px; }
 #boite .ferme { position:absolute; top:18px; right:24px; margin:0; border:0; font-size:46px; color:#90a4ae; padding:0 10px; }
 #boite svg { display:block; margin:10px auto; }
+/* 9/12 : 4 ou 5 cartes : plus serrées, le texte un peu plus petit */
+#cartes.n4 { left:50px; right:50px; gap:30px; } #cartes.n5 { left:30px; right:30px; gap:20px; }
+#cartes.n4 .dos { font-size:200px; } #cartes.n5 .dos { font-size:170px; }
+#cartes.n4 .q { font-size:46px; } #cartes.n5 .q { font-size:38px; } #cartes.n5 .q .cm { font-size:32px; }
+#cartes.n4 .r { font-size:46px; } #cartes.n5 .r { font-size:38px; margin-top:26px; }
+#cartes.n5 .dom, #cartes.n4 .dom { font-size:28px; } #cartes.n5 .face { padding:22px; } #cartes.n5 .voir { font-size:28px; padding:8px 22px; }
+#cartes.n5 .dos small { font-size:34px; }
 </style>
 </head>
 <body>
@@ -58,7 +65,7 @@ h1 { position:absolute; top:80px; left:0; right:0; margin:0; text-align:center; 
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const FR = "#c62828", MA = "#1565c0", HG = "#2e7d32";
+const FR = "#c62828", MA = "#1565c0", HG = "#2e7d32", AN = "#f9a825";   // 9/12 (Karim) : parfois 5 cartes, avec l'anglais (jaune) ou l'HGEMC (vert)
 // les questions de chaque jour (3 notions faites dans la journée ou la semaine)
 const JOURS = {
   "2026-11-23": { nom: "Lundi 23", Q: [
@@ -72,7 +79,40 @@ const JOURS = {
   "2026-11-27": { nom: "Vendredi 27", Q: [
     { c: FR, dom: "La dictée", q: "« Elle grandit. »<br>Écris la phrase avec <b>elles</b>.", r: "Elles grandissent." },
     { c: MA, dom: "Le calcul mental", q: "<span class=\"cm\">CM1 : 7 + ? = 10 · 60 + ? = 100</span><span class=\"cm\">CM2 : 24 × 25</span>", r: "3 · 40 · 600" },
-    { c: MA, dom: "L'heure", q: "Combien de minutes dans 2 heures ?<br>Et dans une demi-heure ?", r: "120 minutes · 30 minutes" } ] }
+    { c: MA, dom: "L'heure", q: "Combien de minutes dans 2 heures ?<br>Et dans une demi-heure ?", r: "120 minutes · 30 minutes" } ] },
+  // semaine du 30/11 (Karim, 2/12 : « avant, il y avait 3 grandes tuiles, on cliquait dessus et ça se retournait avec la réponse ») : les notions du jour et de la semaine
+  "2026-12-03": { nom: "Jeudi 3", Q: [
+    { c: FR, dom: "L'imparfait d'être et d'avoir", q: "<b>nous</b> + être, à l'imparfait.<br><b>ils</b> + avoir, à l'imparfait.", r: "nous étions · ils avaient" },
+    { c: MA, dom: "Les fractions", q: "7/4 = 1 + … ?<br>9/4 est entre quels nombres entiers ?", r: "7/4 = 1 + 3/4 · 2 < 9/4 < 3" },
+    { c: MA, dom: "Le calcul mental", q: "<span class=\"cm\">CM1 : 7 + ? = 10 · 16 × 5</span><span class=\"cm\">CM2 : 12 × 25</span>", r: "3 · 80 · 300" } ] },
+  "2026-12-04": { nom: "Vendredi 4", Q: [
+    { c: FR, dom: "L'imparfait du 1er groupe", q: "<b>nous</b> + chanter, à l'imparfait.<br><b>ils</b> + jouer, à l'imparfait.", r: "nous chantions · ils jouaient" },   // 3/12 : la chèvre glisse (pas faite)
+    { c: FR, dom: "L'imparfait d'être et d'avoir", q: "<b>tu</b> + avoir, à l'imparfait.<br><b>vous</b> + être, à l'imparfait.", r: "tu avais · vous étiez" },
+    { c: MA, dom: "Les fractions", q: "5/3 = 1 + … ?<br>5/3 est entre quels nombres entiers ?", r: "5/3 = 1 + 2/3 · 1 < 5/3 < 2" } ] },
+  // 6/12 : lundi 7 (jms-s6) ; Karim : « le Je me souviens, c'est le truc avec les tuiles »
+  "2026-12-07": { nom: "Lundi 7", Q: [
+    { c: MA, dom: "Les fractions", q: "Entre quels nombres entiers ?<span class=\"cm\">CM1 : 7/4</span><span class=\"cm\">CM2 : 11/3</span>", r: "7/4 : entre 1 et 2 · 11/3 : entre 3 et 4" },
+    { c: FR, dom: "Le livre dont vous êtes le héros", q: "Comment se termine une page<br>qui n'est pas une fin ?", r: "Par des choix : « Si tu…, va à la page… »" },
+    { c: FR, dom: "La dictée", q: "Écris : <i>Le fermier et sa fille</i><br>(regarder) <i>par la fenêtre.</i>", r: "Le fermier et sa fille regardent par la fenêtre." } ] },
+  // 9/12 : jeudi 10 et vendredi 11 (mardi 8 : CC et dictée faits ; jeudi : l'imparfait, les fractions)
+  "2026-12-10": { nom: "Jeudi 10", Q: [
+    { c: FR, dom: "Les compléments circonstanciels", q: "<i>Le soir, Léa lit dans son lit.</i><br>Quels sont les compléments circonstanciels ?", r: "Le soir · dans son lit (je peux les enlever, les déplacer)" },
+    { c: FR, dom: "La dictée", q: "Écris : <i>Tu (regarder) la neige<br>et tu (sourire).</i>", r: "Tu regardes la neige et tu souris." },
+    { c: MA, dom: "Les fractions", q: "&lt;, = ou &gt; ?<span class=\"cm\">CM1 : 7/4 … 1 · 3/5 … 1</span><span class=\"cm\">CM2 : 9/9 … 1 · 11/8 … 1</span>", r: "7/4 > 1 · 3/5 < 1 · 9/9 = 1 · 11/8 > 1" },
+    { c: AN, dom: "English · Christmas", q: "Comment dit-on<br><i>« un bonhomme de neige »</i><br>en anglais ?", r: "a snowman · It's a snowman!" },
+    { c: HG, dom: "Histoire (CM2)", q: "Il y a 200 ans, avec quoi<br>faisait-on marcher les machines ?", r: "le charbon : il chauffe l'eau, la vapeur fait bouger la machine" } ] },
+  "2026-12-11": { nom: "Vendredi 11", Q: [
+    { c: FR, dom: "Pourquoi l'imparfait ?", q: "<i>Les enfants (jouer) dehors quand, tout à coup,<br>l'orage a éclaté.</i>", r: "Les enfants jouaient : ça dure, c'est le décor (imparfait)" },
+    { c: HG, dom: "Géographie", q: "Sur une carte, pour montrer<br>où il y a <b>beaucoup</b> ou <b>peu</b> d'habitants,<br>quelles couleurs je choisis ?", r: "une seule couleur, du clair (peu) au foncé (beaucoup)" },   // 10/12 au soir (Karim : « je veux du vert, donc HGEMC »)
+    { c: MA, dom: "Les fractions égales", q: "1/2 = …/4<br>2/3 = …/6", r: "2/4 · 4/6" },
+    { c: HG, dom: "Histoire (CM2) · évaluation lundi", q: "L'école de Jules Ferry :<br>quels sont ses trois mots ?", r: "gratuite, laïque, obligatoire" },
+    { c: AN, dom: "English · Christmas", q: "Comment dit-on<br><i>« des cadeaux »</i><br>en anglais ?", r: "presents · They're presents!" } ] },
+  // 📅 7, lundi 14 (13/12, Karim : « toujours rouge, bleu, jaune et vert ») : une carte par couleur, sur ce qui a vraiment été fait
+  "2026-12-14": { nom: "Lundi 14", Q: [
+    { c: FR, dom: "Notre livre (vendredi)", q: "Dans notre livre, comment s'écrit<br>une <b>sortie</b> en bas d'une page ?", r: "« Pour …, va à la page … » (jamais « Si »)" },
+    { c: MA, dom: "Le cercle (vendredi)", q: "La chèvre est attachée à un piquet<br>par une corde de <b>5 m</b>.<br>Quelle forme a l'herbe qu'elle peut brouter ?", r: "un disque : le cercle de centre le piquet et de rayon 5 m, et tout l'intérieur" },
+    { c: AN, dom: "English · Christmas", q: "Comment dit-on<br><i>« un renne »</i><br>en anglais ?", r: "a reindeer · It's a reindeer!" },
+    { c: HG, dom: "Géographie (mardi dernier)", q: "Sur la carte des habitants,<br>une région en couleur <b>très foncée</b> :<br>qu'est-ce que ça veut dire ?", r: "il y a beaucoup d'habitants (la couleur la plus foncée = le plus d'habitants)" } ] }
 };
 
 // 🎁 La récompense, quand les trois réponses sont montrées (Karim, 21/11 : « une petite récompense différente des fois :
@@ -119,6 +159,7 @@ function cartes() {
   const D = JOURS[J];
   $("jours").innerHTML = Object.entries(JOURS).map(([k, v]) => '<button data-j="' + k + '" class="' + (k === J ? "on" : "") + '">' + v.nom + "</button>").join("");
   $("jours").querySelectorAll("button").forEach(b => b.onclick = () => { J = b.dataset.j; cartes(); });
+  $("cartes").className = "n" + D.Q.length; $("cartes").style.gridTemplateColumns = "repeat(" + D.Q.length + ", 1fr)";
   $("cartes").innerHTML = D.Q.map((x, i) => '<div class="carte" style="--c:' + x.c + '"><div><div class="face dos">' + (i + 1) + '<small>' + x.dom + '</small></div>'
     + '<div class="face recto"><div class="dom">' + x.dom + '</div><div class="q">' + x.q + '</div><div class="r"></div><button class="voir">Réponse</button></div></div></div>').join("");
   $("cartes").querySelectorAll(".carte").forEach((c, i) => {
@@ -133,5 +174,91 @@ cartes();
 function ajuste() { const e = Math.min(innerWidth / 1920, innerHeight / 1080), s = $("scene"); s.style.transform = "scale(" + e + ")"; s.style.left = ((innerWidth - 1920 * e) / 2) + "px"; s.style.top = ((innerHeight - 1080 * e) / 2) + "px"; }
 addEventListener("resize", ajuste); ajuste();
 </script>
+<!-- ½ fractions écrites (début) -->
+<script>
+/* ½ Les fractions écrites comme au cahier (Karim, 3/12 : « il faut absolument qu'elles soient écrites avec le dénominateur en bas,
+   le numérateur en haut et la barre de fraction, pareil pour les APC ») : jamais « 3/4 » sur une ligne, dans aucune activité.
+   Copié tel quel dans chaque activité qui affiche des fractions (.claude/outils/activites_fractions_ecrites.js) : il guette ce qui
+   s'écrit à l'écran (texte HTML et texte des dessins SVG) et remplace chaque « a/b » par la fraction superposée.
+   Le « / » reste caché dans la fraction : le texte lu par le programme (textContent) ne change pas. */
+(function () {
+  "use strict";
+  if (window.__fractionsEcrites) return; window.__fractionsEcrites = 1;
+  var RE = /(\d+|…+|\?|_+|\.{2,})\s*\/\s*(\d+|…+|\?)(?![\d\/])/g;
+  var SAUTE = /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|TITLE|NOSCRIPT|CODE)$/;
+  var NS = "http://www.w3.org/2000/svg";
+  var ZONE = window.FRACTIONS_ZONE || "";   // Classe.html : seulement l'écran des élèves (#ec-contenu), jamais les dates de l'Agenda
+  function dansZone(n) { if (!ZONE) return true; var e = n.nodeType === 1 ? n : n.parentElement; return !!(e && e.closest && e.closest(ZONE)); }
+  var st = document.createElement("style");
+  st.textContent = ".fxe{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.02;margin:0 .1em;font-size:.82em;font-weight:inherit;white-space:nowrap}"
+    + ".fxe>.fxh{border-bottom:max(2px,.08em) solid currentColor;padding:0 .14em .04em;align-self:stretch;text-align:center}"
+    + ".fxe>.fxb{padding:.04em .14em 0}.fxe>.fxs{font-size:0;width:0;height:0;overflow:hidden;position:absolute}";
+  (document.head || document.documentElement).appendChild(st);
+  function date(txt, i) {   // « le 30/11 » : une date, pas une fraction
+    var av = txt.slice(Math.max(0, i - 4), i).toLowerCase();
+    return /(le|du|au|ce) $/.test(av) || txt.charAt(i - 1) === "/";
+  }
+  function texteHTML(n) {
+    if (!dansZone(n)) return;
+    var t = n.nodeValue; RE.lastIndex = 0; if (!RE.test(t)) return; RE.lastIndex = 0;
+    var frag = document.createDocumentFragment(), k = 0, m, touche = false;
+    while ((m = RE.exec(t))) {
+      if (date(t, m.index)) continue;
+      touche = true;
+      if (m.index > k) frag.appendChild(document.createTextNode(t.slice(k, m.index)));
+      var s = document.createElement("span"); s.className = "fxe";
+      s.innerHTML = '<span class="fxh"></span><span class="fxs">/</span><span class="fxb"></span>';
+      s.firstChild.textContent = m[1]; s.lastChild.textContent = m[2];
+      frag.appendChild(s); k = m.index + m[0].length;
+    }
+    if (!touche) return;
+    if (k < t.length) frag.appendChild(document.createTextNode(t.slice(k)));
+    n.parentNode.replaceChild(frag, n);
+  }
+  function texteSVG(el) {   // <text>3/4</text> → le numérateur, la barre, le dénominateur, centrés au même endroit
+    if (el.getAttribute("data-fxe") || el.children.length || !dansZone(el)) return;
+    var t = el.textContent, m = /^\s*(\d+|…+|\?)\s*\/\s*(\d+|…+|\?)\s*$/.exec(t);
+    if (!m) return;
+    var fs = parseFloat(el.getAttribute("font-size") || getComputedStyle(el).fontSize) || 20;
+    var x = parseFloat(el.getAttribute("x") || 0), y = parseFloat(el.getAttribute("y") || 0);
+    var anc = el.getAttribute("text-anchor") || getComputedStyle(el).textAnchor || "start";
+    var f = fs * 0.8, larg = Math.max(m[1].length, m[2].length) * f * 0.62 + f * 0.3;
+    var cx = anc === "middle" ? x : anc === "end" ? x - larg / 2 : x + larg / 2;
+    var g = document.createElementNS(NS, "g"); g.setAttribute("data-fxe", "1");
+    var haut = el.cloneNode(false), bas = el.cloneNode(false);
+    [haut, bas].forEach(function (e) { e.setAttribute("data-fxe", "1"); e.setAttribute("font-size", f); e.setAttribute("text-anchor", "middle"); e.setAttribute("x", cx); e.removeAttribute("dx"); });
+    var yBarre = y - fs * 0.32;
+    haut.setAttribute("y", yBarre - f * 0.14); haut.textContent = m[1];
+    bas.setAttribute("y", yBarre + f * 0.86); bas.textContent = m[2];
+    var l = document.createElementNS(NS, "line");
+    l.setAttribute("x1", cx - larg / 2); l.setAttribute("x2", cx + larg / 2); l.setAttribute("y1", yBarre); l.setAttribute("y2", yBarre);
+    l.setAttribute("stroke", el.getAttribute("fill") || getComputedStyle(el).fill || "#17252b"); l.setAttribute("stroke-width", Math.max(2, fs * 0.07)); l.setAttribute("stroke-linecap", "round");
+    g.appendChild(haut); g.appendChild(l); g.appendChild(bas);
+    el.parentNode.replaceChild(g, el);
+  }
+  function parcourt(racine) {
+    if (!racine) return;
+    if (racine.nodeType === 3) { var p = racine.parentNode; if (p && !SAUTE.test(p.nodeName) && !(p.closest && p.closest("svg, .fxe, [contenteditable]"))) texteHTML(racine); else if (p && p.nodeName.toLowerCase() === "text") texteSVG(p); return; }
+    if (racine.nodeType !== 1 || SAUTE.test(racine.nodeName) || racine.isContentEditable) return;
+    if (racine.nodeName.toLowerCase() === "text") { texteSVG(racine); return; }
+    if (racine.classList && racine.classList.contains("fxe")) return;
+    var svgs = racine.querySelectorAll ? racine.querySelectorAll("text:not([data-fxe])") : [];
+    for (var i = 0; i < svgs.length; i++) texteSVG(svgs[i]);
+    var w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, null), n, a = [];
+    while ((n = w.nextNode())) { var q = n.parentNode; if (q && !SAUTE.test(q.nodeName) && !(q.closest && q.closest("svg, .fxe, [contenteditable]"))) a.push(n); }
+    a.forEach(texteHTML);
+  }
+  var occupe = false;
+  function lance() {
+    parcourt(document.body);
+    new MutationObserver(function (ms) {
+      if (occupe) return; occupe = true;
+      try { ms.forEach(function (m) { if (m.type === "characterData") parcourt(m.target); else m.addedNodes.forEach(parcourt); }); } finally { occupe = false; }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.body) lance(); else document.addEventListener("DOMContentLoaded", lance);
+})();
+</script>
+<!-- ½ fractions écrites (fin) -->
 </body>
 </html>
