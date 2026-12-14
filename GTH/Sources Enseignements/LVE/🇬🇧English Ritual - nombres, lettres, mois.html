@@ -277,6 +277,10 @@
     align-items: center; justify-content: center; color: #1c2b3a; box-shadow: inset 0 3px 8px rgba(0,0,0,.15); text-align: center; }
   .grosse-boule .mot { font-size: 2.1rem; font-weight: 900; line-height: 1.05; padding: 0 8px; word-break: break-word; }
   .grosse-boule .chiffre { font-size: 1.5rem; font-weight: 800; color: #63758a; min-height: 1.2em; }
+  .grosse-boule.ouvre .rond { animation: rondOuvre .55s cubic-bezier(.34,1.5,.64,1); }
+  @keyframes rondOuvre { 0% { transform: scale(0) rotate(-90deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+  .grosse-boule.ouvre { animation: bouleSaute .5s ease-out; }
+  @keyframes bouleSaute { 0% { transform: scale(1.12); } 40% { transform: scale(.94); } 100% { transform: scale(1); } }
   .grosse-boule.arrive { animation: bouleArrive .75s cubic-bezier(.34,1.3,.64,1); }
   @keyframes bouleArrive { 0% { transform: translate(-260px, 40px) scale(.15) rotate(-200deg); } 70% { transform: translate(0,0) scale(1.08) rotate(10deg); } 100% { transform: scale(1) rotate(0); } }
   .sortis { display: flex; flex-wrap: wrap; gap: 8px; max-width: 380px; justify-content: center; min-height: 150px; align-content: flex-start; }
@@ -908,9 +912,9 @@
   // ---- Mode Bingo : machine de loto, 20 boules (1 à 20), tirées sans remise ----
   // 14/12 (Karim : « pourquoi tu n'as pas utilisé l'activité d'anglais du rituel pour le bingo ? ») : les boules « Family, animals, Christmas »,
   // les 12 mots des grilles imprimées (Classeur, S07) ; la machine dit la phrase-indice, la boule montre le mot. Lien : …html#bingo-noel
-  const NOEL = [["mum", "This is my mum."], ["dad", "This is my dad."], ["brother", "This is my brother."], ["sister", "This is my sister."],
-    ["dog", "I have a dog."], ["cat", "I have a cat."], ["rabbit", "I have a rabbit."],
-    ["Christmas tree", "It's a Christmas tree."], ["present", "I have a present."], ["Santa Claus", "It's Santa Claus."], ["reindeer", "It's a reindeer."], ["stocking", "I have a stocking."]];
+  const NOEL = [["my mum", "This is my mum."], ["my dad", "This is my dad."], ["my brother", "This is my brother."], ["my sister", "This is my sister."],
+    ["a dog", "I have a dog."], ["a cat", "I have a cat."], ["a rabbit", "I have a rabbit."],
+    ["a Christmas tree", "It's a Christmas tree."], ["a present", "I have a present."], ["Santa Claus", "It's Santa Claus."], ["a reindeer", "It's a reindeer."], ["a stocking", "I have a stocking."]];
   const bingo = { billes: [], sortis: [], courant: null, chiffres: false, enCours: false, theme: "nombres" };
   const motBingo = n => bingo.theme === "noel" ? NOEL[n - 1][0] : WORDS[n];
   const direBingo = n => bingo.theme === "noel" ? NOEL[n - 1][1] : WORDS[n];
@@ -944,7 +948,7 @@
     if (bingo.courant === null) { g.className = "grosse-boule vide"; g.innerHTML = ""; }
     else {
       g.className = "grosse-boule " + couleurBoule(bingo.courant);
-      g.innerHTML = '<div class="rond"><div class="mot">' + motBingo(bingo.courant) + '</div><div class="chiffre">' + (bingo.chiffres ? (bingo.theme === "noel" ? direBingo(bingo.courant) : bingo.courant) : "") + "</div></div>";
+      g.innerHTML = '<div class="rond"><div class="mot"' + (motBingo(bingo.courant).length > 9 ? ' style="font-size:1.55rem;word-break:normal"' : '') + '>' + motBingo(bingo.courant) + '</div><div class="chiffre">' + (bingo.chiffres ? (bingo.theme === "noel" ? direBingo(bingo.courant) : bingo.courant) : "") + "</div></div>";
     }
     const sortis = document.getElementById("sortis"); sortis.innerHTML = "";
     bingo.sortis.slice(0, -1).forEach(n => {
@@ -953,31 +957,58 @@
     });
     document.getElementById("restant").textContent = bingo.billes.length ? bingo.billes.length + " balls left" : "🏁 No more balls!";
   }
+  // 14/12 (Karim : « améliore l'animation du mélange ou de la sortie de la boule ») : les boules tourbillonnent dans la sphère (de plus en plus vite,
+  // puis elles ralentissent), une boule sort par le bas, roule jusqu'à la grande boule en grossissant, et la grande boule s'ouvre.
   function tirerBoule() {
     if (bingo.enCours || !bingo.billes.length) return;
     bingo.enCours = true;
     const globe = document.getElementById("globe");
     globe.classList.add("tourne");
-    const debut = Date.now();
-    const brasse = setInterval(() => {
-      bingo.billes.forEach(b => placerAuHasard(b, false));
-      jouerBip(180 + Math.random() * 260, 0.05, 0);
-    }, 140);
-    setTimeout(() => {
-      clearInterval(brasse);
+    const D = 2300, t0 = performance.now();
+    const B = bingo.billes.map(b => ({ b, a: Math.random() * 6.283, r: 30 + Math.random() * 85, w: (Math.random() < .5 ? -1 : 1) * (2 + Math.random() * 3), ph: Math.random() * 6.283 }));
+    B.forEach(o => o.b.style.transition = "none");
+    let bip = 0;
+    function tour(now) {
+      const p = Math.min(1, (now - t0) / D), v = Math.sin(Math.PI * p);       // vitesse : monte, puis redescend
+      B.forEach(o => {
+        o.a += o.w * v * 0.06;
+        const r = o.r + 14 * Math.sin(now / 180 + o.ph) * v;
+        const cx = 140 + r * Math.cos(o.a), cy = 140 + r * Math.sin(o.a) + (1 - v) * 40;
+        o.b.style.left = (cx - 19) + "px"; o.b.style.top = (Math.min(cy, 240) - 19) + "px";
+      });
+      if (now - bip > 90 + (1 - v) * 220) { bip = now; jouerBip(220 + Math.random() * 300, 0.04, 0); }
+      if (p < 1) requestAnimationFrame(tour); else sortir();
+    }
+    requestAnimationFrame(tour);
+    function sortir() {
       globe.classList.remove("tourne");
       const i = Math.floor(Math.random() * bingo.billes.length);
       const b = bingo.billes.splice(i, 1)[0];
-      b.remove();
-      bingo.billes.forEach(x => placerAuHasard(x, true));
-      bingo.courant = Number(b.dataset.n);
-      bingo.sortis.push(bingo.courant);
-      rendreBingo();
-      const g = document.getElementById("grosseBoule");
-      g.classList.remove("arrive"); void g.offsetWidth; g.classList.add("arrive");
-      jouerBip(520, 0.12, 0.55); jouerBip(780, 0.2, 0.68);
-      setTimeout(() => { speakPhrase(direBingo(bingo.courant)); bingo.enCours = false; }, 800);
-    }, 1900);
+      bingo.billes.forEach(x => { x.style.transition = ""; placerAuHasard(x, true); });
+      const rb = b.getBoundingClientRect(), g = document.getElementById("grosseBoule"), rg = g.getBoundingClientRect();
+      const volante = document.createElement("div"); volante.className = "bille " + couleurBoule(Number(b.dataset.n));
+      volante.style.cssText = "position:fixed;z-index:50;transition:none;transform-origin:50% 50%;left:" + rb.left + "px;top:" + rb.top + "px";
+      document.body.appendChild(volante); b.remove();
+      const gr = globe.getBoundingClientRect(), bx = gr.left + gr.width / 2 - 19, by = gr.bottom - 10;
+      const fx = rg.left + rg.width / 2 - 19, fy = rg.top + rg.height / 2 - 19, k = rg.width / 38;
+      g.className = "grosse-boule vide"; g.innerHTML = "";
+      jouerBip(330, 0.08, 0);
+      const anim = volante.animate([
+        { transform: "translate(0,0) rotate(0)" },
+        { transform: `translate(${bx - rb.left}px,${by - rb.top}px) rotate(180deg)`, offset: .3 },
+        { transform: `translate(${(bx + fx) / 2 - rb.left}px,${Math.min(by, fy) - 90 - rb.top}px) rotate(420deg) scale(${(1 + k) / 2.4})`, offset: .65 },
+        { transform: `translate(${fx - rb.left}px,${fy - rb.top}px) rotate(720deg) scale(${k})` }
+      ], { duration: 1100, easing: "ease-in-out", fill: "forwards" });
+      anim.onfinish = () => {
+        volante.remove();
+        bingo.courant = Number(b.dataset.n);
+        bingo.sortis.push(bingo.courant);
+        rendreBingo();
+        g.classList.remove("ouvre"); void g.offsetWidth; g.classList.add("ouvre");
+        jouerBip(520, 0.12, 0); jouerBip(780, 0.2, 0.12);
+        setTimeout(() => { speakPhrase(direBingo(bingo.courant)); bingo.enCours = false; }, 450);
+      };
+    }
   }
   document.getElementById("btnBingoNouveau").addEventListener("click", nouvellePartieBingo);
 
