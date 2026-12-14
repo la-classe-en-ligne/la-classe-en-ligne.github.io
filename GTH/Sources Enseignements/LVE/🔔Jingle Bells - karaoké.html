@@ -184,41 +184,41 @@ const CHANSONS = [
 ];
 // [chanson, début, fin, texte] (secondes)
 const L = [
-  [0, 0.95, 2.73, "Dashing through the snow,"],
-  [0, 2.73, 5.0, "In a one-horse open sleigh,"],
-  [0, 5.0, 7.03, "O'er the fields we go,"],
-  [0, 7.04, 9.08, "Laughing all the way."],
-  [0, 9.08, 11.11, "Bells on bobtails ring,"],
-  [0, 11.1, 13.13, "Making spirits bright."],
-  [0, 12.96, 14.99, "What fun it is to ride and sing"],
-  [0, 15.15, 17.19, "A sleighing song tonight! Oh!"],
-  [1, 17.29, 19.32, "Jingle bells, jingle bells,"],
-  [1, 19.26, 21.29, "Jingle all the way!"],
-  [1, 21.35, 23.13, "Oh what fun it is to ride"],
-  [1, 23.13, 25.39, "In a one-horse open sleigh, hey!"],
-  [1, 25.37, 27.4, "Jingle bells, jingle bells,"],
-  [1, 27.41, 29.45, "Jingle all the way!"],
-  [1, 29.36, 31.14, "Oh what fun it is to ride"],
-  [1, 31.14, 33.51, "In a one-horse open sleigh!"],
-  [2, 33.48, 35.26, "Dashing through the snow,"],
-  [2, 35.26, 37.53, "In a one-horse open sleigh,"],
-  [2, 37.52, 39.56, "O'er the fields we go,"],
-  [2, 39.64, 41.67, "Laughing all the way."],
-  [2, 41.61, 43.64, "Bells on bobtails ring,"],
-  [2, 43.64, 45.68, "Making spirits bright."],
-  [2, 45.49, 47.52, "What fun it is to ride and sing"],
-  [2, 47.7, 49.74, "A sleighing song tonight! Oh!"],
-  [3, 49.78, 51.82, "Jingle bells, jingle bells,"],
-  [3, 51.83, 53.87, "Jingle all the way!"],
-  [3, 53.83, 55.61, "Oh what fun it is to ride"],
-  [3, 55.61, 57.95, "In a one-horse open sleigh, hey!"],
-  [3, 57.92, 59.96, "Jingle bells, jingle bells,"],
-  [3, 59.93, 61.97, "Jingle all the way!"],
-  [3, 61.91, 63.69, "Oh what fun it is to ride"],
-  [3, 63.69, 66.02, "In a one-horse open sleigh!"],
+  [0, 0.8, 2.58, "Dashing through the snow,"],
+  [0, 2.58, 4.85, "In a one-horse open sleigh,"],
+  [0, 4.85, 6.88, "O'er the fields we go,"],
+  [0, 6.89, 8.93, "Laughing all the way."],
+  [0, 8.93, 10.96, "Bells on bobtails ring,"],
+  [0, 10.95, 12.98, "Making spirits bright."],
+  [0, 12.81, 14.84, "What fun it is to ride and sing"],
+  [0, 15.0, 17.04, "A sleighing song tonight! Oh!"],
+  [1, 17.14, 19.17, "Jingle bells, jingle bells,"],
+  [1, 19.11, 21.14, "Jingle all the way!"],
+  [1, 21.2, 22.98, "Oh what fun it is to ride"],
+  [1, 22.98, 25.24, "In a one-horse open sleigh, hey!"],
+  [1, 25.22, 27.25, "Jingle bells, jingle bells,"],
+  [1, 27.26, 29.3, "Jingle all the way!"],
+  [1, 29.21, 30.99, "Oh what fun it is to ride"],
+  [1, 30.99, 33.36, "In a one-horse open sleigh!"],
+  [2, 33.33, 35.11, "Dashing through the snow,"],
+  [2, 35.11, 37.38, "In a one-horse open sleigh,"],
+  [2, 37.37, 39.41, "O'er the fields we go,"],
+  [2, 39.49, 41.52, "Laughing all the way."],
+  [2, 41.46, 43.49, "Bells on bobtails ring,"],
+  [2, 43.49, 45.53, "Making spirits bright."],
+  [2, 45.34, 47.37, "What fun it is to ride and sing"],
+  [2, 47.55, 49.59, "A sleighing song tonight! Oh!"],
+  [3, 49.63, 51.67, "Jingle bells, jingle bells,"],
+  [3, 51.68, 53.72, "Jingle all the way!"],
+  [3, 53.68, 55.46, "Oh what fun it is to ride"],
+  [3, 55.46, 57.8, "In a one-horse open sleigh, hey!"],
+  [3, 57.77, 59.81, "Jingle bells, jingle bells,"],
+  [3, 59.78, 61.82, "Jingle all the way!"],
+  [3, 61.76, 63.54, "Oh what fun it is to ride"],
+  [3, 63.54, 65.87, "In a one-horse open sleigh!"],
 ].map(([c, d, f, t], i) => ({ i, c, d, f, t }));
 // le départ de chaque mot (le dernier nombre : la fin de la ligne)
-const T = [[0.95, 1.46, 1.71, 1.97, 2.73], [2.73, 2.86, 2.96, 3.47, 3.98, 5.0], [5.0, 5.25, 5.51, 5.76, 6.02, 7.03], [7.04, 7.55, 7.81, 8.06, 9.08], [9.08, 9.33, 9.59, 10.1, 11.11], [11.1, 11.6, 12.11, 13.13], [12.96, 13.21, 13.47, 13.72, 13.98, 14.23, 14.49, 14.74, 14.99], [15.15, 15.41, 15.92, 16.17, 16.94, 17.19], [17.29, 17.8, 18.31, 18.82, 19.32], [19.26, 19.76, 20.15, 20.27, 21.29], [21.35, 21.6, 21.86, 22.24, 22.37, 22.62, 22.88, 23.13], [23.13, 23.26, 23.35, 23.86, 24.37, 24.88, 25.39], [25.37, 25.88, 26.39, 26.9, 27.4], [27.41, 27.92, 28.31, 28.43, 29.45], [29.36, 29.61, 29.87, 30.25, 30.38, 30.63, 30.89, 31.14], [31.14, 31.27, 31.48, 31.98, 32.49, 33.51], [33.48, 33.99, 34.24, 34.5, 35.26], [35.26, 35.39, 35.49, 36.0, 36.51, 37.53], [37.52, 37.77, 38.03, 38.28, 38.54, 39.56], [39.64, 40.14, 40.4, 40.65, 41.67], [41.61, 41.86, 42.12, 42.63, 43.64], [43.64, 44.15, 44.66, 45.68], [45.49, 45.74, 46.0, 46.25, 46.51, 46.76, 47.02, 47.27, 47.52], [47.7, 47.96, 48.47, 48.72, 49.49, 49.74], [49.78, 50.29, 50.8, 51.31, 51.82], [51.83, 52.34, 52.73, 52.85, 53.87], [53.83, 54.08, 54.34, 54.72, 54.85, 55.1, 55.36, 55.61], [55.61, 55.74, 55.91, 56.42, 56.93, 57.44, 57.95], [57.92, 58.43, 58.94, 59.45, 59.96], [59.93, 60.44, 60.83, 60.95, 61.97], [61.91, 62.16, 62.42, 62.8, 62.93, 63.18, 63.44, 63.69], [63.69, 63.82, 63.98, 64.49, 65.0, 66.02]];
+const T = [[0.8, 1.31, 1.56, 1.82, 2.58], [2.58, 2.71, 2.81, 3.32, 3.83, 4.85], [4.85, 5.1, 5.36, 5.61, 5.87, 6.88], [6.89, 7.4, 7.66, 7.91, 8.93], [8.93, 9.18, 9.44, 9.95, 10.96], [10.95, 11.45, 11.96, 12.98], [12.81, 13.06, 13.32, 13.57, 13.83, 14.08, 14.34, 14.59, 14.84], [15.0, 15.26, 15.77, 16.02, 16.79, 17.04], [17.14, 17.65, 18.16, 18.67, 19.17], [19.11, 19.61, 20.0, 20.12, 21.14], [21.2, 21.45, 21.71, 22.09, 22.22, 22.47, 22.73, 22.98], [22.98, 23.11, 23.2, 23.71, 24.22, 24.73, 25.24], [25.22, 25.73, 26.24, 26.75, 27.25], [27.26, 27.77, 28.16, 28.28, 29.3], [29.21, 29.46, 29.72, 30.1, 30.23, 30.48, 30.74, 30.99], [30.99, 31.12, 31.33, 31.83, 32.34, 33.36], [33.33, 33.84, 34.09, 34.35, 35.11], [35.11, 35.24, 35.34, 35.85, 36.36, 37.38], [37.37, 37.62, 37.88, 38.13, 38.39, 39.41], [39.49, 39.99, 40.25, 40.5, 41.52], [41.46, 41.71, 41.97, 42.48, 43.49], [43.49, 44.0, 44.51, 45.53], [45.34, 45.59, 45.85, 46.1, 46.36, 46.61, 46.87, 47.12, 47.37], [47.55, 47.81, 48.32, 48.57, 49.34, 49.59], [49.63, 50.14, 50.65, 51.16, 51.67], [51.68, 52.19, 52.58, 52.7, 53.72], [53.68, 53.93, 54.19, 54.57, 54.7, 54.95, 55.21, 55.46], [55.46, 55.59, 55.76, 56.27, 56.78, 57.29, 57.8], [57.77, 58.28, 58.79, 59.3, 59.81], [59.78, 60.29, 60.68, 60.8, 61.82], [61.76, 62.01, 62.27, 62.65, 62.78, 63.03, 63.29, 63.54], [63.54, 63.67, 63.83, 64.34, 64.85, 65.87]];
 // la ligne s'affiche un peu avant son premier mot, mais jamais avant que la précédente soit chantée
 L.forEach((l, i) => { l.on = T[i]; l.f = T[i][T[i].length - 1]; const p = T[i - 1]; l.d = Math.max(T[i][0] - 0.8, p ? p[p.length - 2] + 0.35 : 0); });
 const TRAD = {
@@ -336,7 +336,7 @@ function montre(k, t) {
   if (!l) { $("pause").textContent = ""; if (E.vue === "generale") $("indiceScene").textContent = "🎭 " + SCENE[0]; return; }
   // chaque mot se remplit pendant qu'on le chante, de son départ au départ du suivant
   const on = l.on, ws = $("ligne").querySelectorAll(".w");
-  ws.forEach((w, j) => { const a = on[j], b = Math.min(on[j + 1], a + 1.2), p = Math.max(0, Math.min(1, (t - a) / Math.max(0.15, b - a)));
+  ws.forEach((w, j) => { const a = on[j], b = Math.min(on[j + 1], a + 0.3), p = Math.max(0, Math.min(1, (t - a) / Math.max(0.15, b - a)));
     w.style.setProperty("--p", (p * 100).toFixed(1) + "%"); w.classList.toggle("dit", t >= a); });
   // entre deux chansons : celle qui arrive
   const n = L[k + 1];
